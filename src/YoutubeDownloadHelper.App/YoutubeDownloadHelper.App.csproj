@@ -9,11 +9,43 @@
     <!-- Must match AppIdentity.AppExecutableName (tested). -->
     <AssemblyName>YoutubeDownloadHelper</AssemblyName>
     <RootNamespace>YoutubeDownloadHelper.App</RootNamespace>
+    <!-- Strings.resx is Turkish (PLAN.md §7.5); English is the en satellite assembly. -->
+    <NeutralLanguage>tr-TR</NeutralLanguage>
+    <!-- Program.Main checks for a running instance before WPF starts. -->
+    <StartupObject>YoutubeDownloadHelper.App.Program</StartupObject>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Strongly typed accessors, generated at build time into obj\ (never edited by hand). -->
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <StronglyTypedNamespace>YoutubeDownloadHelper.App.Resources</StronglyTypedNamespace>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- XAML that uses the app's own types (the Loc extension) is first compiled in a temporary project that runs
+       CoreCompile without ResGen; generate the accessors there too. In the real build ResGen has already run. -->
+  <Target Name="GenerateStringsBeforeCompile" BeforeTargets="CoreCompile" DependsOnTargets="PrepareResourceNames;ResGen" />
 
   <ItemGroup>
     <ProjectReference Include="..\YoutubeDownloadHelper.Contracts\YoutubeDownloadHelper.Contracts.csproj" />
     <ProjectReference Include="..\YoutubeDownloadHelper.Client\YoutubeDownloadHelper.Client.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,143 @@
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using YoutubeDownloadHelper.App.Resources;
+using YoutubeDownloadHelper.App.Services;
+using YoutubeDownloadHelper.Client.Store;
+using YoutubeDownloadHelper.Contracts;
+using YoutubeDownloadHelper.Contracts.Settings;
+using YoutubeDownloadHelper.Contracts.Tools;
+
+namespace YoutubeDownloadHelper.App.ViewModels;
+
+/// <summary>A UI language as the picker shows it: in its own language, so it is found whatever the current one is.</summary>
+public sealed record LanguageOption(string Code, string NativeName);
+
+/// <summary>
+/// The main window's shell (PLAN.md §7.1, §7.4): the status bar (engine connection, yt-dlp version), the
+/// "Reconnecting…" banner, and the error panel when the engine cannot be started. The queue (#52) goes in its middle.
+/// </summary>
+public sealed partial class MainWindowViewModel : ObservableObject
+{
+    private readonly EngineSession _session;
+    private readonly LocalizationService _localization;
+    private readonly LanguageSwitcher _languages;
+    private readonly IDiagnosticsExporter _diagnostics;
+    private readonly IShellLauncher _shell;
+    private readonly AppPaths _paths;
+    private readonly EngineSupervisorOptions _supervisorOptions;
+
+    public MainWindowViewModel(
+        EngineSession session,
+        LocalizationService localization,
+        LanguageSwitcher languages,
+        IDiagnosticsExporter diagnostics,
+        IShellLauncher shell,
+        AppPaths paths,
+        EngineSupervisorOptions? supervisorOptions = null)
+    {
+        _session = session;
+        _localization = localization;
+        _languages = languages;
+        _diagnostics = diagnostics;
+        _shell = shell;
+        _paths = paths;
+        _supervisorOptions = supervisorOptions ?? new EngineSupervisorOptions();
+        _session.PropertyChanged += (_, _) => Refresh();
+        _session.Store.PropertyChanged += OnStorePropertyChanged;
+        _localization.LanguageChanged += (_, _) => Refresh();
+    }
+
+    public static string Title => AppIdentity.DisplayName;
+
+    public IReadOnlyList<LanguageOption> Languages { get; } =
+    [
+        new(UiLanguages.Turkish, "Türkçe"),
+        new(UiLanguages.English, "English"),
+    ];
+
+    public EngineConnectionStatus Status => _session.Status;
+
+    public bool IsConnected => Status == EngineConnectionStatus.Connected;
+
+    public bool IsStarting => Status == EngineConnectionStatus.Starting;
+
+    public bool ShowReconnectBanner => Status == EngineConnectionStatus.Reconnecting;
+
+    public bool ShowErrorPanel => Status == EngineConnectionStatus.Failed;
+
+    public bool CanExportDiagnostics => _diagnostics.IsAvailable;
+
+    /// <summary>The status bar's connection text.</summary>
+    public string ConnectionText => _localization[Status switch
+    {
+        EngineConnectionStatus.Connected => nameof(Strings.Status_Connected),
+        EngineConnectionStatus.Reconnecting => nameof(Strings.Status_Reconnecting),
+        EngineConnectionStatus.Failed => nameof(Strings.Status_Failed),
+        _ => nameof(Strings.Status_Starting),
+    }];
+
+    /// <summary>The banner's text while reconnecting: which restart attempt is running, if any.</summary>
+    public string ReconnectText => _session.SupervisorStatus is { State: SupervisorState.Starting, IsRestart: true } restart
+        ? _localization.Format(nameof(Strings.Banner_Restarting), restart.Attempt, restart.MaxAttempts)
+        : _localization[nameof(Strings.Banner_Reconnecting)];
+
+    /// <summary>Why the engine could not be started (the error panel).</summary>
+    public string ErrorText => _session.SupervisorStatus switch
+    {
+        { Failure: EngineFailure.EngineMissing } => _localization.Format(nameof(Strings.Error_EngineMissing), AppIdentity.EngineExecutableName),
+        { Failure: EngineFailure.EngineExited, ExitCode: { } code } => _localization.Format(nameof(Strings.Error_EngineExited), code),
+        { Failure: EngineFailure.Incompatible } => _localization[nameof(Strings.Error_Incompatible)],
+        { Failure: EngineFailure.EngineLost } => _localization[nameof(Strings.Error_EngineLost)],
+        _ => _localization.Format(nameof(Strings.Error_StartTimeout), (int)_supervisorOptions.StartTimeout.TotalSeconds),
+    };
+
+    /// <summary>The status bar's yt-dlp version; empty until the engine has told it.</summary>
+    public string YtDlpText
+    {
+        get
+        {
+            if (_session.Store.Info is null)
+            {
+                return string.Empty;
+            }
+
+            var ytDlp = _session.Store.Tools.FirstOrDefault(t => string.Equals(t.Tool, ToolNames.YtDlp, StringComparison.Ordinal));
+            return ytDlp is { Installed: true }
+                ? _localization.Format(nameof(Strings.Status_YtDlpVersion), ytDlp.Version ?? "?")
+                : _localization[nameof(Strings.Status_YtDlpMissing)];
+        }
+    }
+
+    public LanguageOption SelectedLanguage
+    {
+        get => Languages.FirstOrDefault(l => string.Equals(l.Code, _localization.Language, StringComparison.OrdinalIgnoreCase)) ?? Languages[0];
+        set
+        {
+            if (value is not null && !string.Equals(value.Code, _localization.Language, StringComparison.OrdinalIgnoreCase))
+            {
+                _ = _languages.SwitchAsync(value.Code);
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void Retry() => _session.Supervisor.Retry();
+
+    [RelayCommand]
+    private void OpenLogs() => _shell.OpenFolder(_paths.LogsDir);
+
+    [RelayCommand(CanExecute = nameof(CanExportDiagnostics))]
+    private Task ExportDiagnosticsAsync() => _diagnostics.ExportAsync();
+
+    private void OnStorePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(EngineStore.Tools) or nameof(EngineStore.Info))
+        {
+            OnPropertyChanged(nameof(YtDlpText));
+        }
+    }
+
+    /// <summary>Every derived text changes with the status and the language.</summary>
+    private void Refresh() => OnPropertyChanged(string.Empty);
+}

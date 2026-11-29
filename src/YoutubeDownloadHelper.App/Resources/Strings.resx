@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Turkish: the neutral (default) language (PLAN.md 7.5). Every key must also be in Strings.en.resx, with the same placeholders (tested). -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Status_Starting" xml:space="preserve">
+    <value>Motor başlatılıyor…</value>
+    <comment>Status bar: no engine connection yet.</comment>
+  </data>
+  <data name="Status_Connected" xml:space="preserve">
+    <value>Motor bağlı</value>
+    <comment>Status bar.</comment>
+  </data>
+  <data name="Status_Reconnecting" xml:space="preserve">
+    <value>Yeniden bağlanılıyor…</value>
+    <comment>Status bar: the connection was lost.</comment>
+  </data>
+  <data name="Status_Failed" xml:space="preserve">
+    <value>Motor çalışmıyor</value>
+    <comment>Status bar: the supervisor gave up.</comment>
+  </data>
+  <data name="Status_YtDlpVersion" xml:space="preserve">
+    <value>yt-dlp {0}</value>
+    <comment>Status bar. {0}: the yt-dlp version.</comment>
+  </data>
+  <data name="Status_YtDlpMissing" xml:space="preserve">
+    <value>yt-dlp kurulu değil</value>
+    <comment>Status bar.</comment>
+  </data>
+  <data name="Status_Language" xml:space="preserve">
+    <value>Dil</value>
+    <comment>Status bar: the language picker's label.</comment>
+  </data>
+  <data name="Banner_Reconnecting" xml:space="preserve">
+    <value>Motorla bağlantı kesildi. Yeniden bağlanılıyor…</value>
+    <comment>Banner.</comment>
+  </data>
+  <data name="Banner_Restarting" xml:space="preserve">
+    <value>Motor yeniden başlatılıyor (deneme {0}/{1})…</value>
+    <comment>Banner. {0}: attempt, {1}: attempts allowed.</comment>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Motor başlatılamadı</value>
+    <comment>Error panel heading.</comment>
+  </data>
+  <data name="Error_EngineMissing" xml:space="preserve">
+    <value>{0} bulunamadı. Uygulamayı yeniden yüklemeyi deneyin.</value>
+    <comment>{0}: the engine's file name.</comment>
+  </data>
+  <data name="Error_EngineExited" xml:space="preserve">
+    <value>Motor başlarken kapandı (çıkış kodu {0}). Ayrıntılar günlük dosyalarında.</value>
+    <comment>{0}: the exit code.</comment>
+  </data>
+  <data name="Error_StartTimeout" xml:space="preserve">
+    <value>Motor {0} saniye içinde yanıt vermedi.</value>
+    <comment>{0}: seconds.</comment>
+  </data>
+  <data name="Error_Incompatible" xml:space="preserve">
+    <value>Motorun uyumsuz bir sürümü çalışıyor. Bilgisayarı yeniden başlatıp tekrar deneyin.</value>
+  </data>
+  <data name="Error_EngineLost" xml:space="preserve">
+    <value>Motor her başlatıldığında kısa süre sonra yeniden kapandı. Ayrıntılar günlük dosyalarında.</value>
+  </data>
+  <data name="Error_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Error_OpenLogs" xml:space="preserve">
+    <value>Günlükleri aç</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Error_ExportDiagnostics" xml:space="preserve">
+    <value>Tanılama bilgilerini dışa aktar</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Main_Placeholder" xml:space="preserve">
+    <value>İndirme kuyruğu burada görünecek.</value>
+  </data>
+  <data name="Format_Speed" xml:space="preserve">
+    <value>{0}/sn</value>
+    <comment>{0}: a size, e.g. 1,5 MB.</comment>
+  </data>
+  <data name="Format_EtaSeconds" xml:space="preserve">
+    <value>{0} sn</value>
+    <comment>Time left. {0}: seconds.</comment>
+  </data>
+  <data name="Format_EtaMinutes" xml:space="preserve">
+    <value>{0} dk {1} sn</value>
+    <comment>Time left. {0}: minutes, {1}: seconds.</comment>
+  </data>
+  <data name="Format_EtaHours" xml:space="preserve">
+    <value>{0} sa {1} dk</value>
+    <comment>Time left. {0}: hours, {1}: minutes.</comment>
+  </data>
+  <data name="Format_EtaDays" xml:space="preserve">
+    <value>{0} g {1} sa</value>
+    <comment>Time left. {0}: days, {1}: hours.</comment>
+  </data>
+  <data name="Format_EtaUnknown" xml:space="preserve">
+    <value>∞</value>
+    <comment>Time left, when it is not known.</comment>
+  </data>
+  <data name="error.transient.rateLimited" xml:space="preserve">
+    <value>YouTube bu bağlantıdan gelen istekleri geçici olarak sınırlıyor.</value>
+  </data>
+  <data name="error.transient.serverError" xml:space="preserve">
+    <value>YouTube sunucusu bir hata döndürdü (HTTP {status}).</value>
+  </data>
+  <data name="error.transient.forbidden" xml:space="preserve">
+    <value>YouTube indirmeyi reddetti (HTTP 403).</value>
+  </data>
+  <data name="error.transient.network" xml:space="preserve">
+    <value>YouTube ile bağlantı kurulamadı.</value>
+  </data>
+  <data name="error.transient.fragment" xml:space="preserve">
+    <value>Videonun bir parçası indirilemedi.</value>
+  </data>
+  <data name="error.auth.membersOnly" xml:space="preserve">
+    <value>Bu video yalnızca kanal üyelerine açık. Üye olan bir hesapla giriş yapın.</value>
+  </data>
+  <data name="error.auth.premiumOnly" xml:space="preserve">
+    <value>Bu video YouTube Premium gerektiriyor. Premium bir hesapla giriş yapın.</value>
+  </data>
+  <data name="error.auth.ageRestricted" xml:space="preserve">
+    <value>Bu videoda yaş sınırı var. Videoyu izleyebilen bir hesapla giriş yapın.</value>
+  </data>
+  <data name="error.auth.botCheck" xml:space="preserve">
+    <value>YouTube bot olmadığınızı doğrulamak istiyor. Yeniden giriş yapmak genellikle sorunu çözer.</value>
+  </data>
+  <data name="error.auth.loginRequired" xml:space="preserve">
+    <value>Bunu indirmek için YouTube'a giriş yapmanız gerekiyor.</value>
+  </data>
+  <data name="error.unavailable.private" xml:space="preserve">
+    <value>Bu video gizli.</value>
+  </data>
+  <data name="error.unavailable.removed" xml:space="preserve">
+    <value>Bu video kaldırılmış ya da artık erişilebilir değil.</value>
+  </data>
+  <data name="error.unavailable.copyright" xml:space="preserve">
+    <value>Bu video bir telif hakkı talebi nedeniyle kaldırıldı.</value>
+  </data>
+  <data name="error.unavailable.geoBlocked" xml:space="preserve">
+    <value>Bu video ülkenizde kullanılamıyor.</value>
+  </data>
+  <data name="error.unavailable.upcoming" xml:space="preserve">
+    <value>Bu canlı yayın ya da prömiyer henüz başlamadı.</value>
+  </data>
+  <data name="error.unavailable.notFound" xml:space="preserve">
+    <value>Video bulunamadı (HTTP 404).</value>
+  </data>
+  <data name="error.unavailable.playlistNotFound" xml:space="preserve">
+    <value>Bu oynatma listesi ya da kanal yok.</value>
+  </data>
+  <data name="error.unavailable.unsupportedUrl" xml:space="preserve">
+    <value>Bu adres desteklenmiyor: {url}</value>
+  </data>
+  <data name="error.toolBroken.extractor" xml:space="preserve">
+    <value>yt-dlp YouTube sayfasını okuyamadı. Bir yt-dlp güncellemesi genellikle bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.signature" xml:space="preserve">
+    <value>yt-dlp YouTube'un video imzasını çözemedi. Bir yt-dlp güncellemesi genellikle bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.jsRuntimeMissing" xml:space="preserve">
+    <value>yt-dlp JavaScript çalışma ortamını (Deno) bulamadı. Araçları onarmak bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.ffmpegMissing" xml:space="preserve">
+    <value>ffmpeg eksik. Araçları onarmak bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.badOptions" xml:space="preserve">
+    <value>yt-dlp komut satırını kabul etmedi. Bir yt-dlp güncellemesi genellikle bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.crashed" xml:space="preserve">
+    <value>yt-dlp çöktü ya da başlatılamadı (kod {exitCode}). Araçları onarmak bunu düzeltebilir.</value>
+  </data>
+  <data name="error.localIo.diskFull" xml:space="preserve">
+    <value>Disk dolu. Yer açın ya da başka bir indirme klasörü seçin.</value>
+  </data>
+  <data name="error.localIo.accessDenied" xml:space="preserve">
+    <value>Windows erişime izin vermedi. Başka bir indirme klasörü seçin ya da klasörün izinlerini denetleyin.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.fileInUse" xml:space="preserve">
+    <value>Dosyayı başka bir program kullanıyor. Programı kapatıp yeniden deneyin.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.pathTooLong" xml:space="preserve">
+    <value>Dosya yolu çok uzun. Daha kısa bir indirme klasörü ya da dosya adı seçin.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.pathNotFound" xml:space="preserve">
+    <value>Klasör yok ya da oluşturulamıyor. Başka bir indirme klasörü seçin.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.unknown" xml:space="preserve">
+    <value>yt-dlp başarısız oldu (çıkış kodu {exitCode}). Çıktısı ayrıntılarda.</value>
+  </data>
+  <data name="api.unauthorized" xml:space="preserve">
+    <value>Motor isteği reddetti: erişim anahtarı geçersiz.</value>
+  </data>
+  <data name="api.hostNotAllowed" xml:space="preserve">
+    <value>Motor isteği reddetti: izin verilmeyen adres.</value>
+  </data>
+  <data name="api.originNotAllowed" xml:space="preserve">
+    <value>Motor bir web sayfasından gelen isteği reddetti.</value>
+  </data>
+  <data name="api.notFound" xml:space="preserve">
+    <value>Motor bu isteği tanımıyor.</value>
+  </data>
+  <data name="api.methodNotAllowed" xml:space="preserve">
+    <value>Motor bu isteği kabul etmiyor.</value>
+  </data>
+  <data name="api.badRequest" xml:space="preserve">
+    <value>Motor isteği anlayamadı.</value>
+  </data>
+  <data name="api.invalidParameter" xml:space="preserve">
+    <value>Geçersiz değer: {parameter}</value>
+  </data>
+  <data name="api.httpError" xml:space="preserve">
+    <value>Motor bir hatayla yanıt verdi (HTTP {status}).</value>
+  </data>
+  <data name="api.internal" xml:space="preserve">
+    <value>Motorda beklenmeyen bir hata oluştu. Ayrıntılar motorun günlük dosyasında.</value>
+  </data>
+  <data name="queue.itemNotFound" xml:space="preserve">
+    <value>Bu öğe artık kuyrukta değil.</value>
+  </data>
+  <data name="queue.invalidTransition" xml:space="preserve">
+    <value>Bu öğe şu anki durumunda bunu yapamaz.</value>
+  </data>
+  <data name="queue.invalidMove" xml:space="preserve">
+    <value>Öğe oraya taşınamaz.</value>
+  </data>
+  <data name="queue.notRunning" xml:space="preserve">
+    <value>Bu öğe şu anda indirilmiyor.</value>
+  </data>
+  <data name="queue.paused" xml:space="preserve">
+    <value>Kuyruk duraklatıldı.</value>
+  </data>
+  <data name="queue.block.diskFull" xml:space="preserve">
+    <value>Disk dolu. Yer açıldığında indirmeler devam eder.</value>
+  </data>
+  <data name="queue.block.waitingForNetwork" xml:space="preserve">
+    <value>YouTube'a bağlantı yok. Bağlantı geri geldiğinde indirmeler devam eder.</value>
+  </data>
+  <data name="queue.block.toolsMissing" xml:space="preserve">
+    <value>İndirme araçları eksik ya da onarılıyor.</value>
+  </data>
+  <data name="item.invalidUrl" xml:space="preserve">
+    <value>Geçerli bir adres değil: {input}</value>
+  </data>
+  <data name="item.invalidVideoId" xml:space="preserve">
+    <value>Geçerli bir YouTube video kimliği değil: {input}</value>
+  </data>
+  <data name="item.alreadyQueued" xml:space="preserve">
+    <value>Zaten kuyrukta: {input}</value>
+  </data>
+  <data name="item.alreadyDownloaded" xml:space="preserve">
+    <value>Zaten indirildi: {input}</value>
+  </data>
+  <data name="item.duplicateInRequest" xml:space="preserve">
+    <value>Birden fazla kez eklendi: {input}</value>
+  </data>
+  <data name="item.playlistEmpty" xml:space="preserve">
+    <value>Bu listede video yok: {input}</value>
+  </data>
+  <data name="item.playlistTooLarge" xml:space="preserve">
+    <value>Bu liste tek seferde eklenemeyecek kadar büyük (en fazla {limit} video): {input}. Videoları seçerek ekleyin.</value>
+  </data>
+  <data name="resolve.toolsMissing" xml:space="preserve">
+    <value>İndirme araçları henüz hazır değil. Biraz sonra yeniden deneyin.</value>
+  </data>
+  <data name="resolve.unsupported" xml:space="preserve">
+    <value>Bu adreste video ya da oynatma listesi bulunamadı: {input}</value>
+  </data>
+  <data name="tool.install.downloadFailed" xml:space="preserve">
+    <value>{tool} indirilemedi.</value>
+  </data>
+  <data name="tool.install.assetMissing" xml:space="preserve">
+    <value>{tool} sürümünde Windows için dosya yok.</value>
+  </data>
+  <data name="tool.install.checksumMissing" xml:space="preserve">
+    <value>{tool} sürümü bir sağlama toplamı yayımlamıyor, bu yüzden kurulmadı.</value>
+  </data>
+  <data name="tool.install.checksumMismatch" xml:space="preserve">
+    <value>İndirilen {tool} dosyası yayımlanan sağlama toplamıyla eşleşmiyor, bu yüzden kurulmadı.</value>
+  </data>
+  <data name="tool.install.smokeTestFailed" xml:space="preserve">
+    <value>Yeni {tool} sürümü sınamadan geçemedi ({file}).</value>
+  </data>
+  <data name="tool.install.failed" xml:space="preserve">
+    <value>{tool} kurulamadı.</value>
+  </data>
+  <data name="tool.unknown" xml:space="preserve">
+    <value>Böyle bir araç yok: {tool}</value>
+  </data>
+  <data name="tool.notManaged" xml:space="preserve">
+    <value>{tool} motor yapılandırmasında elle ayarlandığı için uygulama tarafından yönetilmiyor.</value>
+  </data>
+  <data name="tool.rollback.noPreviousVersion" xml:space="preserve">
+    <value>{tool} için geri dönülecek önceki bir sürüm yok.</value>
+  </data>
+  <data name="tool.rollback.previousVersionBroken" xml:space="preserve">
+    <value>{tool} aracının önceki sürümü eksik ya da çalışmıyor.</value>
+  </data>
+  <data name="preset.best" xml:space="preserve">
+    <value>En iyi kalite</value>
+  </data>
+  <data name="preset.1080p" xml:space="preserve">
+    <value>1080p</value>
+  </data>
+  <data name="preset.720p" xml:space="preserve">
+    <value>720p</value>
+  </data>
+  <data name="preset.audioM4a" xml:space="preserve">
+    <value>Yalnızca ses (M4A)</value>
+  </data>
+  <data name="preset.audioMp3" xml:space="preserve">
+    <value>Yalnızca ses (MP3)</value>
+  </data>
+  <data name="notify.item.completed" xml:space="preserve">
+    <value>İndirildi: {title}</value>
+  </data>
+  <data name="notify.item.failed" xml:space="preserve">
+    <value>İndirilemedi: {title}</value>
+    <comment>The optional arg errorCode is localized separately.</comment>
+  </data>
+  <data name="notify.auth.loginNeeded" xml:space="preserve">
+    <value>YouTube oturumunuzun süresi doldu. Üyelere özel ve yaş sınırlı videoları indirmek için yeniden giriş yapın.</value>
+  </data>
+  <data name="auth.noYouTubeCookies" xml:space="preserve">
+    <value>Çerezlerin arasında youtube.com çerezi yok.</value>
+  </data>
+  <data name="auth.notLoggedIn" xml:space="preserve">
+    <value>YouTube'a giriş yapılmamış.</value>
+  </data>
+  <data name="auth.refresh.inProgress" xml:space="preserve">
+    <value>Oturum zaten yenileniyor.</value>
+  </data>
+  <data name="auth.refresh.noLease" xml:space="preserve">
+    <value>Oturum yenileme zaman aşımına uğradı.</value>
+  </data>
+  <data name="auth.refresh.superseded" xml:space="preserve">
+    <value>Yenileme sürerken oturum değişti; yenilenen çerezler kullanılmadı.</value>
+  </data>
+  <data name="auth.refresh.rejected" xml:space="preserve">
+    <value>Yenilenen çerezlerle giriş yapılamadı; kayıtlı çerezler kullanılmaya devam ediyor.</value>
+  </data>
+  <data name="auth.refresh.unverified" xml:space="preserve">
+    <value>Yenilenen çerezler doğrulanamadı; kayıtlı çerezler kullanılmaya devam ediyor.</value>
+  </data>
+</root>

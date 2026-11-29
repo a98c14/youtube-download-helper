@@ -16,10 +16,10 @@ SDK pinned in `global.json` (10.0.403, `latestFeature`). Tests are xUnit v3 on M
 dotnet build -c Release
 dotnet test -c Release
 
-# Core, Engine and Client tests also run under tr-TR (as CI does). The canary test fails if the culture
+# Core, Engine, Client and App tests also run under tr-TR (as CI does). The canary test fails if the culture
 # switch did not take effect. Environment variables can't set the culture on Windows; --culture can.
 $env:EXPECTED_TEST_CULTURE = 'tr-TR'
-foreach ($p in 'Core', 'Engine', 'Client') {
+foreach ($p in 'Core', 'Engine', 'Client', 'App') {
     dotnet test -c Release --no-build --project "tests/YoutubeDownloadHelper.$p.Tests" --culture tr-TR
 }
 Remove-Item Env:EXPECTED_TEST_CULTURE
@@ -52,6 +52,7 @@ Build warnings are errors, and that includes analyzers and the enforced style ru
 | `tests/YoutubeDownloadHelper.{Core,Engine,Client,App}.Tests` | as tested project (`Client.Tests`: `net10.0-windows`, it hosts the engine) | Unit and integration tests. |
 | `tests/YoutubeDownloadHelper.ArchTests` | `net10.0` | Dependency rules. |
 | `tools/YoutubeDownloadHelper.FakeYtDlp` | `net10.0` | Fake yt-dlp for tests and UI development. |
+| `scripts/` | | Developer scripts, e.g. `Start-DevApp.ps1` (the app on an engine with FakeYtDlp). |
 | `spikes/` | | Throwaway M0 harnesses. Opted out of the repo's props, CPM and analyzers. |
 
 Core and Engine target `net10.0-windows` for Job Objects, DPAPI, file ACLs and named mutexes.
@@ -100,7 +101,7 @@ Test projects may reference anything. `YoutubeDownloadHelper.ArchTests` enforces
 4. **Contracts:** add DTOs in new files per feature. Route constants live in the routes class. Avoid reshaping
    DTOs owned by other features.
 5. **Culture:** all non-display string operations are ordinal/invariant (the CA rules above are errors). Core,
-   Engine and Client tests must pass under `tr-TR`.
+   Engine, Client and App tests must pass under `tr-TR`.
 6. **Tests:** no real network or YouTube in automated tests. Use `YoutubeDownloadHelper.FakeYtDlp`, fake HTTP
    feeds and an injectable `TimeProvider`.
 7. **Language-neutral engine:** user-facing information from the engine is `{ code, args, message }`. UI strings

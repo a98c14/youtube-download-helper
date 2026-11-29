@@ -1,0 +1,59 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using YoutubeDownloadHelper.App.Services;
+using YoutubeDownloadHelper.App.ViewModels;
+using YoutubeDownloadHelper.App.Views;
+using YoutubeDownloadHelper.Client.Events;
+using YoutubeDownloadHelper.Client.Store;
+
+namespace YoutubeDownloadHelper.App;
+
+/// <summary>The app's services. Later chunks add theirs here (and replace the no-op seams).</summary>
+public static class AppServices
+{
+    /// <summary>
+    /// The store reconnects quickly: the engine is local, and after the error panel's Try again the engine should be
+    /// picked up within a couple of seconds.
+    /// </summary>
+    public static ReconnectPolicy StoreReconnect { get; } = new(TimeSpan.FromMilliseconds(250), TimeSpan.FromSeconds(2));
+
+    /// <param name="options">The command line.</param>
+    /// <param name="paths">The app's folders.</param>
+    /// <param name="loggerFactory">The app log (not disposed by the container).</param>
+    /// <param name="uiContext">The UI thread's context: the store changes its collections there.</param>
+    public static ServiceProvider Build(AppOptions options, AppPaths paths, ILoggerFactory loggerFactory, SynchronizationContext uiContext)
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(options);
+        services.AddSingleton(paths);
+        services.AddSingleton(loggerFactory);
+        services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+        services.AddSingleton(TimeProvider.System);
+
+        services.AddSingleton<LocalizationService>();
+        services.AddSingleton<DisplayFormatter>();
+        services.AddSingleton(new AppPreferencesStore(paths.PreferencesFile));
+
+        services.AddSingleton(new EngineSupervisorOptions());
+        services.AddSingleton<IEngineProbe>(new DiscoveryFileProbe(paths.EngineJson));
+        services.AddSingleton<IEngineLauncher>(new ProcessEngineLauncher(EngineLaunchOptions.From(options, paths)));
+        services.AddSingleton<EngineSupervisor>();
+        services.AddSingleton(sp => new EngineStore(
+            sp.GetRequiredService<EngineSupervisor>(),
+            new EngineStoreOptions { SynchronizationContext = uiContext, Reconnect = StoreReconnect }));
+        services.AddSingleton(sp => new EngineSession(
+            sp.GetRequiredService<EngineSupervisor>(),
+            sp.GetRequiredService<EngineStore>(),
+            uiContext,
+            sp.GetRequiredService<ILogger<EngineSession>>()));
+        services.AddSingleton<LanguageSwitcher>();
+
+        // Seam for a later chunk: Export diagnostics (#63) replaces the no-op.
+        services.AddSingleton<IDiagnosticsExporter, NoDiagnosticsExporter>();
+        services.AddSingleton<IShellLauncher, ShellLauncher>();
+
+        services.AddSingleton<MainWindowViewModel>();
+        services.AddSingleton<MainWindow>();
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    }
+}

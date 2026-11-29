@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- English. Every key must also be in Strings.resx, with the same placeholders (tested). -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Status_Starting" xml:space="preserve">
+    <value>Starting the engine…</value>
+    <comment>Status bar: no engine connection yet.</comment>
+  </data>
+  <data name="Status_Connected" xml:space="preserve">
+    <value>Engine connected</value>
+    <comment>Status bar.</comment>
+  </data>
+  <data name="Status_Reconnecting" xml:space="preserve">
+    <value>Reconnecting…</value>
+    <comment>Status bar: the connection was lost.</comment>
+  </data>
+  <data name="Status_Failed" xml:space="preserve">
+    <value>Engine not running</value>
+    <comment>Status bar: the supervisor gave up.</comment>
+  </data>
+  <data name="Status_YtDlpVersion" xml:space="preserve">
+    <value>yt-dlp {0}</value>
+    <comment>Status bar. {0}: the yt-dlp version.</comment>
+  </data>
+  <data name="Status_YtDlpMissing" xml:space="preserve">
+    <value>yt-dlp not installed</value>
+    <comment>Status bar.</comment>
+  </data>
+  <data name="Status_Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>Status bar: the language picker's label.</comment>
+  </data>
+  <data name="Banner_Reconnecting" xml:space="preserve">
+    <value>Lost the connection to the engine. Reconnecting…</value>
+    <comment>Banner.</comment>
+  </data>
+  <data name="Banner_Restarting" xml:space="preserve">
+    <value>Restarting the engine (attempt {0} of {1})…</value>
+    <comment>Banner. {0}: attempt, {1}: attempts allowed.</comment>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>The engine could not be started</value>
+    <comment>Error panel heading.</comment>
+  </data>
+  <data name="Error_EngineMissing" xml:space="preserve">
+    <value>{0} was not found. Try reinstalling the app.</value>
+    <comment>{0}: the engine's file name.</comment>
+  </data>
+  <data name="Error_EngineExited" xml:space="preserve">
+    <value>The engine closed while starting (exit code {0}). The logs have the details.</value>
+    <comment>{0}: the exit code.</comment>
+  </data>
+  <data name="Error_StartTimeout" xml:space="preserve">
+    <value>The engine did not respond within {0} seconds.</value>
+    <comment>{0}: seconds.</comment>
+  </data>
+  <data name="Error_Incompatible" xml:space="preserve">
+    <value>An incompatible version of the engine is running. Restart the computer and try again.</value>
+  </data>
+  <data name="Error_EngineLost" xml:space="preserve">
+    <value>The engine stopped again soon after each start. The logs have the details.</value>
+  </data>
+  <data name="Error_Retry" xml:space="preserve">
+    <value>Try again</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Error_OpenLogs" xml:space="preserve">
+    <value>Open logs</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Error_ExportDiagnostics" xml:space="preserve">
+    <value>Export diagnostics</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Main_Placeholder" xml:space="preserve">
+    <value>The download queue will appear here.</value>
+  </data>
+  <data name="Format_Speed" xml:space="preserve">
+    <value>{0}/s</value>
+    <comment>{0}: a size, e.g. 1,5 MB.</comment>
+  </data>
+  <data name="Format_EtaSeconds" xml:space="preserve">
+    <value>{0}s</value>
+    <comment>Time left. {0}: seconds.</comment>
+  </data>
+  <data name="Format_EtaMinutes" xml:space="preserve">
+    <value>{0}m {1}s</value>
+    <comment>Time left. {0}: minutes, {1}: seconds.</comment>
+  </data>
+  <data name="Format_EtaHours" xml:space="preserve">
+    <value>{0}h {1}m</value>
+    <comment>Time left. {0}: hours, {1}: minutes.</comment>
+  </data>
+  <data name="Format_EtaDays" xml:space="preserve">
+    <value>{0}d {1}h</value>
+    <comment>Time left. {0}: days, {1}: hours.</comment>
+  </data>
+  <data name="Format_EtaUnknown" xml:space="preserve">
+    <value>∞</value>
+    <comment>Time left, when it is not known.</comment>
+  </data>
+  <data name="error.transient.rateLimited" xml:space="preserve">
+    <value>YouTube is temporarily limiting requests from this connection.</value>
+  </data>
+  <data name="error.transient.serverError" xml:space="preserve">
+    <value>YouTube's server answered with an error (HTTP {status}).</value>
+  </data>
+  <data name="error.transient.forbidden" xml:space="preserve">
+    <value>YouTube refused the download (HTTP 403).</value>
+  </data>
+  <data name="error.transient.network" xml:space="preserve">
+    <value>The connection to YouTube failed.</value>
+  </data>
+  <data name="error.transient.fragment" xml:space="preserve">
+    <value>Part of the video could not be downloaded.</value>
+  </data>
+  <data name="error.auth.membersOnly" xml:space="preserve">
+    <value>This video is for channel members only. Log in with an account that is a member.</value>
+  </data>
+  <data name="error.auth.premiumOnly" xml:space="preserve">
+    <value>This video needs YouTube Premium. Log in with a Premium account.</value>
+  </data>
+  <data name="error.auth.ageRestricted" xml:space="preserve">
+    <value>This video is age-restricted. Log in with an account that can watch it.</value>
+  </data>
+  <data name="error.auth.botCheck" xml:space="preserve">
+    <value>YouTube wants to confirm this is not a bot. Logging in again usually fixes it.</value>
+  </data>
+  <data name="error.auth.loginRequired" xml:space="preserve">
+    <value>YouTube needs you to log in to download this.</value>
+  </data>
+  <data name="error.unavailable.private" xml:space="preserve">
+    <value>This video is private.</value>
+  </data>
+  <data name="error.unavailable.removed" xml:space="preserve">
+    <value>This video has been removed or is no longer available.</value>
+  </data>
+  <data name="error.unavailable.copyright" xml:space="preserve">
+    <value>This video was taken down because of a copyright claim.</value>
+  </data>
+  <data name="error.unavailable.geoBlocked" xml:space="preserve">
+    <value>This video is not available in your country.</value>
+  </data>
+  <data name="error.unavailable.upcoming" xml:space="preserve">
+    <value>This live stream or premiere has not started yet.</value>
+  </data>
+  <data name="error.unavailable.notFound" xml:space="preserve">
+    <value>The video was not found (HTTP 404).</value>
+  </data>
+  <data name="error.unavailable.playlistNotFound" xml:space="preserve">
+    <value>This playlist or channel does not exist.</value>
+  </data>
+  <data name="error.unavailable.unsupportedUrl" xml:space="preserve">
+    <value>This address is not supported: {url}</value>
+  </data>
+  <data name="error.toolBroken.extractor" xml:space="preserve">
+    <value>yt-dlp could not read YouTube's page. A yt-dlp update usually fixes this.</value>
+  </data>
+  <data name="error.toolBroken.signature" xml:space="preserve">
+    <value>yt-dlp could not decode YouTube's video signature. A yt-dlp update usually fixes this.</value>
+  </data>
+  <data name="error.toolBroken.jsRuntimeMissing" xml:space="preserve">
+    <value>yt-dlp could not find its JavaScript runtime (Deno). Repairing the tools fixes this.</value>
+  </data>
+  <data name="error.toolBroken.ffmpegMissing" xml:space="preserve">
+    <value>ffmpeg is missing. Repairing the tools fixes this.</value>
+  </data>
+  <data name="error.toolBroken.badOptions" xml:space="preserve">
+    <value>yt-dlp did not accept the command line. A yt-dlp update usually fixes this.</value>
+  </data>
+  <data name="error.toolBroken.crashed" xml:space="preserve">
+    <value>yt-dlp crashed or could not start (code {exitCode}). Repairing the tools may fix this.</value>
+  </data>
+  <data name="error.localIo.diskFull" xml:space="preserve">
+    <value>The disk is full. Free up space or choose another download folder.</value>
+  </data>
+  <data name="error.localIo.accessDenied" xml:space="preserve">
+    <value>Windows denied access. Choose another download folder or check its permissions.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.fileInUse" xml:space="preserve">
+    <value>Another program is using the file. Close it and retry.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.pathTooLong" xml:space="preserve">
+    <value>The file path is too long. Choose a shorter download folder or file name.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.pathNotFound" xml:space="preserve">
+    <value>The folder does not exist or cannot be created. Choose another download folder.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.unknown" xml:space="preserve">
+    <value>yt-dlp failed (exit code {exitCode}). See the details for its output.</value>
+  </data>
+  <data name="api.unauthorized" xml:space="preserve">
+    <value>The engine refused the request: the access token is not valid.</value>
+  </data>
+  <data name="api.hostNotAllowed" xml:space="preserve">
+    <value>The engine refused the request: the address is not allowed.</value>
+  </data>
+  <data name="api.originNotAllowed" xml:space="preserve">
+    <value>The engine refused a request from a web page.</value>
+  </data>
+  <data name="api.notFound" xml:space="preserve">
+    <value>The engine does not know this request.</value>
+  </data>
+  <data name="api.methodNotAllowed" xml:space="preserve">
+    <value>The engine does not accept this request.</value>
+  </data>
+  <data name="api.badRequest" xml:space="preserve">
+    <value>The engine could not understand the request.</value>
+  </data>
+  <data name="api.invalidParameter" xml:space="preserve">
+    <value>Invalid value: {parameter}</value>
+  </data>
+  <data name="api.httpError" xml:space="preserve">
+    <value>The engine answered with an error (HTTP {status}).</value>
+  </data>
+  <data name="api.internal" xml:space="preserve">
+    <value>An unexpected engine error occurred. See the engine log.</value>
+  </data>
+  <data name="queue.itemNotFound" xml:space="preserve">
+    <value>This item is no longer in the queue.</value>
+  </data>
+  <data name="queue.invalidTransition" xml:space="preserve">
+    <value>This item cannot do that in its current state.</value>
+  </data>
+  <data name="queue.invalidMove" xml:space="preserve">
+    <value>The item cannot be moved there.</value>
+  </data>
+  <data name="queue.notRunning" xml:space="preserve">
+    <value>This item is not downloading right now.</value>
+  </data>
+  <data name="queue.paused" xml:space="preserve">
+    <value>The queue is paused.</value>
+  </data>
+  <data name="queue.block.diskFull" xml:space="preserve">
+    <value>The disk is full. Downloads continue when there is room again.</value>
+  </data>
+  <data name="queue.block.waitingForNetwork" xml:space="preserve">
+    <value>There is no connection to YouTube. Downloads continue when it is back.</value>
+  </data>
+  <data name="queue.block.toolsMissing" xml:space="preserve">
+    <value>The download tools are missing or being repaired.</value>
+  </data>
+  <data name="item.invalidUrl" xml:space="preserve">
+    <value>Not a valid address: {input}</value>
+  </data>
+  <data name="item.invalidVideoId" xml:space="preserve">
+    <value>Not a valid YouTube video ID: {input}</value>
+  </data>
+  <data name="item.alreadyQueued" xml:space="preserve">
+    <value>Already in the queue: {input}</value>
+  </data>
+  <data name="item.alreadyDownloaded" xml:space="preserve">
+    <value>Already downloaded: {input}</value>
+  </data>
+  <data name="item.duplicateInRequest" xml:space="preserve">
+    <value>Added more than once: {input}</value>
+  </data>
+  <data name="item.playlistEmpty" xml:space="preserve">
+    <value>This list has no videos: {input}</value>
+  </data>
+  <data name="item.playlistTooLarge" xml:space="preserve">
+    <value>This list is too large to add at once (at most {limit} videos): {input}. Pick the videos to add instead.</value>
+  </data>
+  <data name="resolve.toolsMissing" xml:space="preserve">
+    <value>The download tools are not ready yet. Try again in a moment.</value>
+  </data>
+  <data name="resolve.unsupported" xml:space="preserve">
+    <value>No video or playlist was found at this address: {input}</value>
+  </data>
+  <data name="tool.install.downloadFailed" xml:space="preserve">
+    <value>{tool} could not be downloaded.</value>
+  </data>
+  <data name="tool.install.assetMissing" xml:space="preserve">
+    <value>The {tool} release has no file for Windows.</value>
+  </data>
+  <data name="tool.install.checksumMissing" xml:space="preserve">
+    <value>The {tool} release publishes no checksum, so it was not installed.</value>
+  </data>
+  <data name="tool.install.checksumMismatch" xml:space="preserve">
+    <value>The downloaded {tool} file does not match its published checksum, so it was not installed.</value>
+  </data>
+  <data name="tool.install.smokeTestFailed" xml:space="preserve">
+    <value>The new {tool} release failed its test ({file}).</value>
+  </data>
+  <data name="tool.install.failed" xml:space="preserve">
+    <value>{tool} could not be installed.</value>
+  </data>
+  <data name="tool.unknown" xml:space="preserve">
+    <value>There is no such tool: {tool}</value>
+  </data>
+  <data name="tool.notManaged" xml:space="preserve">
+    <value>{tool} is set by hand in the engine configuration, so the app does not manage it.</value>
+  </data>
+  <data name="tool.rollback.noPreviousVersion" xml:space="preserve">
+    <value>{tool} has no previous version to roll back to.</value>
+  </data>
+  <data name="tool.rollback.previousVersionBroken" xml:space="preserve">
+    <value>The previous version of {tool} is incomplete or does not run.</value>
+  </data>
+  <data name="preset.best" xml:space="preserve">
+    <value>Best quality</value>
+  </data>
+  <data name="preset.1080p" xml:space="preserve">
+    <value>1080p</value>
+  </data>
+  <data name="preset.720p" xml:space="preserve">
+    <value>720p</value>
+  </data>
+  <data name="preset.audioM4a" xml:space="preserve">
+    <value>Audio only (M4A)</value>
+  </data>
+  <data name="preset.audioMp3" xml:space="preserve">
+    <value>Audio only (MP3)</value>
+  </data>
+  <data name="notify.item.completed" xml:space="preserve">
+    <value>Downloaded: {title}</value>
+  </data>
+  <data name="notify.item.failed" xml:space="preserve">
+    <value>Download failed: {title}</value>
+    <comment>The optional arg errorCode is localized separately.</comment>
+  </data>
+  <data name="notify.auth.loginNeeded" xml:space="preserve">
+    <value>Your YouTube login expired. Log in again to download members-only and age-restricted videos.</value>
+  </data>
+  <data name="auth.noYouTubeCookies" xml:space="preserve">
+    <value>There are no youtube.com cookies among the cookies.</value>
+  </data>
+  <data name="auth.notLoggedIn" xml:space="preserve">
+    <value>You are not logged in to YouTube.</value>
+  </data>
+  <data name="auth.refresh.inProgress" xml:space="preserve">
+    <value>The login is already being refreshed.</value>
+  </data>
+  <data name="auth.refresh.noLease" xml:space="preserve">
+    <value>The login refresh timed out.</value>
+  </data>
+  <data name="auth.refresh.superseded" xml:space="preserve">
+    <value>The login changed during the refresh; the refreshed cookies were not used.</value>
+  </data>
+  <data name="auth.refresh.rejected" xml:space="preserve">
+    <value>The refreshed cookies are not logged in; the stored ones stay.</value>
+  </data>
+  <data name="auth.refresh.unverified" xml:space="preserve">
+    <value>The refreshed cookies could not be verified; the stored ones stay.</value>
+  </data>
+</root>
