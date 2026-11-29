@@ -89,7 +89,7 @@ internal sealed partial class FakeRun(FakeOptions options, FakeRequest request, 
 
     private int Run() => request.Scenario switch
     {
-        "playlist" => Listing(tab: null),
+        "playlist" => Listing(request.Text("list") is { } list && list.StartsWith("UUMO", StringComparison.Ordinal) ? "members" : null),
         "channel" => Listing(request.Sub ?? "videos"),
         "subscriptions" => Subscriptions(),
         var s when VideoScenarios.Contains(s) => Video(),

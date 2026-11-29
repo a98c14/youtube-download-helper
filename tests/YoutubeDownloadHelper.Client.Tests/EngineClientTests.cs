@@ -9,6 +9,7 @@ using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Resolve;
 using YoutubeDownloadHelper.Contracts.Settings;
 using YoutubeDownloadHelper.Contracts.Tools;
+using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Core.Tools;
 using YoutubeDownloadHelper.Tests.Shared;
 using static YoutubeDownloadHelper.Client.Tests.TestKit;
@@ -119,6 +120,30 @@ public sealed class EngineClientTests
         Assert.Equal((HttpStatusCode.Conflict, ToolCodes.NoPreviousVersion), (noPrevious.StatusCode, noPrevious.Code));
     }
 
+    [Fact]
+    public async Task Watchers_can_be_created_listed_changed_checked_and_deleted()
+    {
+        await using var engine = await TestEngine.StartAsync(fakeTools: true);
+        using var client = CreateClient(engine);
+
+        var created = await client.CreateWatcherAsync(
+            new CreateWatcherRequest("https://fake.test/channel?count=3", new WatcherIncludes(Videos: true, Shorts: true), Enabled: false),
+            Ct);
+        var patched = await client.PatchWatcherAsync(created.Id, new WatcherPatch(IntervalMinutes: 120, PresetId: "audio-mp3"), Ct);
+        await client.CheckWatcherAsync(created.Id, Ct);
+        var listed = Assert.Single((await client.GetWatchersAsync(Ct)).Watchers);
+        var duplicate = await Assert.ThrowsAsync<EngineApiException>(
+            () => client.CreateWatcherAsync(new CreateWatcherRequest("https://fake.test/channel/streams"), Ct));
+        await client.DeleteWatcherAsync(created.Id, Ct);
+        var gone = await Assert.ThrowsAsync<EngineApiException>(() => client.GetWatcherAsync(created.Id, Ct));
+
+        Assert.Equal((WatcherKind.Channel, "Fake Channel", false), (created.Kind, created.Title, created.Enabled));
+        Assert.Equal((120, "audio-mp3", new WatcherIncludes(Videos: true, Shorts: true)), (patched.IntervalMinutes, patched.PresetId, patched.Include));
+        Assert.Equal(created.Id, listed.Id);
+        Assert.Equal((HttpStatusCode.Conflict, WatcherCodes.AlreadyWatched), (duplicate.StatusCode, duplicate.Code));
+        Assert.Equal((HttpStatusCode.NotFound, WatcherCodes.NotFound), (gone.StatusCode, gone.Code));
+        Assert.Empty((await client.GetWatchersAsync(Ct)).Watchers);
+    }
     [Fact]
     public async Task Errors_are_engine_messages()
     {

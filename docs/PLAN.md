@@ -103,7 +103,7 @@ src/
                                     host, Kestrel minimal-API endpoints → Core services, SSE, discovery file,
                                     single-instance mutex, logging.
   YoutubeDownloadHelper.Client/     net10.0. Typed .NET API client (HttpClient + SSE reader, reconnect/resync),
-                                    discovery-file checks, and an observable store (queue, blocks, tools, login,
+                                    discovery-file checks, and an observable store (queue, blocks, tools, login, watchers,
                                     connection state) that the view models bind to. It finds the engine through
                                     `IEngineLocator`, which the app's engine supervisor implements (§7.4).
   YoutubeDownloadHelper.App/        net10.0-windows10.0.19041.0, WPF → YoutubeDownloadHelper.exe
@@ -190,7 +190,7 @@ than `PausedByUser`) publishes `QueueBlockChangedEvent` with a `queue.block.*` m
             └──── Retry ── Failed            ← permanent (removed/private/geo) or retries exhausted
                            Skipped           ← already in the archive (unless forced)
  Removed (from any state; file deleted or left untracked; out of the queue, history and archive)
- Seen (watcher bookkeeping: a video it saw but did not queue; never downloaded, out of the queue and history)
+ Seen (watcher bookkeeping: a video it saw but did not queue; Added → Seen only; never downloaded, out of the queue and history)
  Reserved for v2: WaitingForStream, Recording
 ```
 
@@ -306,23 +306,52 @@ The argument-builder snapshot tests (`tests/…Core.Tests/Runner/Snapshots/`) pi
 ### 5.5 Watchers
 
 ```
-Watcher { id, url, channelId, title, kind (Channel|Playlist),
+Watcher { id, url, channelId, playlistId?, title, kind (Channel|Playlist),
           include: { Videos, Shorts, PastStreams, MembersOnly },
-          presetId, folderOverride?, intervalMinutes (default 60, min 30),
-          enabled, createdAt, backfill (None | LastN), lastCheckedAt, lastError }
+          presetId, folderOverride?, intervalMinutes (default 60, min 30, max 1 week),
+          enabled, createdAt, backfill (None | LastN, N ≤ 30), lastCheckedAt, lastError { code, args, message }?,
+          needsLogin, seededTabs (internal) }
 ```
 
-- **Poll:** `yt-dlp --flat-playlist -J --playlist-end 30` for each enabled tab: `/videos`, `/shorts`,
-  `/streams` (only finished streams, `was_live`), plus the channel's members-only uploads playlist
-  (`UUMO` + channel ID suffix) when logged in.
-- **Diff:** a candidate is queued only if no item exists for it (`extractor + video id`) in any state, `Removed`
-  and `Seen` included, so a video the user removed is not queued again. On creation we insert the current entries
-  as `Seen` items (with the watcher's id and preset), so the back catalog is not downloaded unless backfill = LastN.
-  There is no separate seen table. Deleting a watcher keeps its items, `Seen` ones included, with `watcher_id`
-  cleared.
-- New items are queued with the watcher's preset and folder. Polls are staggered across watchers with jitter.
-  Auth failures on the members tab mark the watcher "needs login" and do not fail the whole check.
-- **"Check now"** runs a poll immediately.
+- **Create** (`POST /watchers`): the engine resolves the URL (a flat listing of its first entry). A listing whose id
+  is its `channel_id` is a channel (a channel URL, or one of its tabs: the tab is dropped from the stored URL);
+  another listing is a playlist; a video is refused (`watcher.notChannelOrPlaylist`), and so is a channel or
+  playlist that already has a watcher (`409` `watcher.alreadyWatched`). The first poll runs at once.
+- **Poll:** `yt-dlp --flat-playlist -J --playlist-end 30` (`UrlResolver.ListAsync`, with the resolve cookies) for
+  each included source of a channel: the URL plus `/videos`, `/shorts`, `/streams` (only finished streams,
+  `was_live`), and the members-only uploads playlist `<host>/playlist?list=UUMO<channel id without UC>` when logged
+  in (status not `NotLoggedIn`/`Expired`). The URL's query is kept on all of them. A playlist watcher lists the
+  playlist itself (its first 30 entries) and ignores `include`. Sources are listed one after the other; one that fails
+  does not fail the others, and the first failure is the watcher's `lastError`.
+- **Candidates:** video entries with an extractor and id. Streams that are live, upcoming or still processing
+  (`is_live`, `is_upcoming`, `post_live`) are left out, not recorded, so a later poll picks them up once they are over.
+- **Diff** (`Core/Watchers/WatcherDiff.cs`, pure): a candidate is queued only if no item exists for it
+  (`extractor + video id`) in any state, `Removed` and `Seen` included, so a video the user removed is not queued
+  again. Each source remembers whether it was listed before (`seededTabs`). A source's first successful listing
+  inserts its entries as `Seen` items (with the watcher's id and preset), so the back catalog is not downloaded;
+  except on the watcher's first poll with backfill = LastN, which queues the N newest of them (ranked by their place
+  in their source, ties in source order; a video that already has an item counts as one of the N). There is no
+  separate seen table. A source included later is seeded the same way, without backfill; a source left out forgets
+  that it was seeded. A video also listed by a seeded source is new. The queue actor looks up the known videos and
+  adds the new ones in one step (`QueueActor.AddUnlessKnownAsync`), so a concurrent add cannot duplicate one.
+  Deleting a watcher (also through the actor) keeps its items, `Seen` ones included, with `watcher_id` cleared.
+- New items are queued oldest first, with the watcher's preset and folder (read when the poll is applied).
+- **Schedule** (`WatcherSchedule`, in memory): a watcher is due its interval after its last poll plus up to 10% of
+  it at random (a new one at once). Polls run one at a time, with a random 20–90 s gap between two polls of any
+  watchers, so watchers due together are staggered; the first poll after an engine start waits for a gap too. A
+  disabled watcher does not poll on its own. While yt-dlp is missing a poll is retried after 1 minute and records
+  nothing.
+- **Members-only access:** when the user is not logged in, or the members-only playlist fails with an Auth error or
+  "The playlist does not exist" (how YouTube shows it to non-members), the watcher is marked "needs login"; that is
+  not a `lastError` and the rest of the check goes on. An Auth error also asks for a cookie verification. When the
+  cookies become `Valid`, watchers that need login are due at once (after the gap).
+- **"Check now"** (`POST /watchers/{id}/check`, `202`) runs a poll as soon as no other poll runs, skipping the gap,
+  for a disabled watcher too.
+- Events: `watcher.updated` (created, changed, or a poll changed its status), `watcher.removed`, and
+  `watcher.checked` with the ids of the items queued (after their `item.added`); a check that queued items also
+  causes `notify` `notify.watcher.newItems` (args `watcherId`, `title`, `count`).
+- Known limit: a playlist that adds videos at its end (rather than the top) shows only its first 30 entries, so later
+  additions are not seen; channel tabs and uploads playlists list newest first.
 
 ### 5.6 Tool manager
 
@@ -551,7 +580,7 @@ document at `/openapi/v1.json` for non-.NET clients (no `servers` entry: the bas
 | `POST /items/{id}/move` `{to: "top"\|"bottom"\|"before", beforeId?}` | Reorder |
 | `DELETE /items/{id}?deleteFiles=` | Remove → `Removed`; also deletes the downloaded file when `deleteFiles` |
 | `POST /queue/pause` · `/queue/resume` | Global control |
-| `GET/POST /watchers` · `PATCH/DELETE /watchers/{id}` · `POST /watchers/{id}/check` | Watchers |
+| `GET/POST /watchers` · `GET/PATCH/DELETE /watchers/{id}` · `POST /watchers/{id}/check` | Watchers (§5.5). `POST` takes `{ url, include?, presetId?, folderOverride?, intervalMinutes?, enabled?, backfill?, backfillCount? }` and answers `201` with the watcher; `422` with the yt-dlp error or `watcher.notChannelOrPlaylist`, `409` `watcher.alreadyWatched`, `503` `resolve.toolsMissing`. `PATCH` changes `include`, `presetId`, `folderOverride` (empty clears it), `intervalMinutes`, `enabled`, all or nothing. `DELETE` answers `204` (its items stay); `check` answers `202` (`watcher.checked` follows). Unknown ids are `404` `watcher.notFound` |
 | `GET /auth` · `PUT /auth/cookies` · `DELETE /auth/cookies` · `POST /auth/verify` | Auth (status, import, log out, verify). `PUT` takes `{ cookies: [{ domain, path, name, value, secure, httpOnly, expires }] }` (the login window; a leading dot on the domain makes a domain cookie) or `{ netscape }` (a cookies.txt), exactly one; answers `{ auth, stored, skippedLines }`, `422` `auth.noYouTubeCookies` when nothing is on `youtube.com`. `DELETE` answers `204`. `verify` answers `{ auth, recovering }` (§5.7) |
 | `POST /auth/refresh/begin` · `PUT /auth/refresh/complete` | Browser-refresh lease (§5.7). `begin` answers `{ leaseId, expiresAt, cookies }` (`409` `auth.notLoggedIn`, `auth.refresh.inProgress`): any token holder can read the jar, which is no new exposure, since same-user processes can already decrypt DPAPI data. `complete` takes `{ leaseId, cookies }` and answers `{ auth, stored }`; `409` `auth.refresh.noLease` / `auth.refresh.superseded`, `422` `auth.refresh.rejected` (not logged in) / `auth.refresh.unverified` (could not verify) / `auth.noYouTubeCookies` |
 | `GET /settings` · `PATCH /settings` | Settings (stored in the DB). `PATCH` changes the fields present, all or nothing (`400` `api.invalidParameter`); `concurrency` is read-only |
@@ -576,20 +605,21 @@ replay or `resync`). Contracts: `Events/EventTypes` names every event and its da
 
 The .NET client's store (`YoutubeDownloadHelper.Client`) takes the equivalent route that needs no special first
 step: it opens the stream without `Last-Event-ID`, and on every `resync` fetches `GET /items` (all pages, keeping the
-first page's `sequence`) and then `GET /info`, applying only later events. It reconnects with backoff (250 ms
+first page's `sequence`) and then `GET /info` and `GET /watchers`, applying only later events. It reconnects with backoff (250 ms
 doubling to 10 s), treats 45 s without a line (three missed heartbeats) as a dead connection, and refetches when an
 event names an item it does not have (e.g. a `queue.reordered` after an item was missed between snapshot pages).
 
 `item.added` · `item.updated` (state/metadata) · `item.progress` (throttled: phase, bytes, total, speed, eta,
 fraction) · `item.removed` · `queue.reordered` · `queue.blocked`/`queue.unblocked` (`{ block, reason }`, also for
-`pausedByUser`) · `watcher.updated` · `watcher.checked` · `auth.changed` · `auth.refreshRequested` · `tools.changed`
+`pausedByUser`) · `watcher.updated` · `watcher.removed` · `watcher.checked` · `auth.changed` · `auth.refreshRequested` · `tools.changed`
 (an install or rollback finished, an update check finished, or the tools' health changed: every tool's status) · `tools.install` (install progress, or its
 failure) · `notify` (user-facing: completed, failed, login needed, watcher found N new) · `engine.stopping` ·
 `resync`.
 
 `notify` events are what the UI turns into toasts, so a future UI gets the same notifications for free. The stream
 derives them from other events and publishes them on the bus, so each has an id of its own (`notify.item.completed`,
-`notify.item.failed`, `notify.auth.loginNeeded` when the status becomes `Expired`; later `notify.watcher.*`).
+`notify.item.failed`, `notify.auth.loginNeeded` when the status becomes `Expired`, `notify.watcher.newItems` when a
+watcher's poll queued videos).
 
 **The API is language-neutral.** User-facing information travels as `{ code, args, message }`: `code` is a stable
 identifier (e.g. `error.unavailable.private`, `notify.watcher.newItems`), `args` are its parameters, and

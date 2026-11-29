@@ -52,6 +52,9 @@ public sealed record QueueResult(EngineMessage? Rejection)
 public static class ItemEventReasons
 {
     public const string Added = "added";
+
+    /// <summary>A watcher saw the video and recorded it without queuing it (<see cref="ItemTrigger.MarkSeen"/>).</summary>
+    public const string WatcherSeen = "watcher.seen";
     public const string UserPause = "user.pause";
     public const string UserResume = "user.resume";
     public const string UserRetry = "user.retry";

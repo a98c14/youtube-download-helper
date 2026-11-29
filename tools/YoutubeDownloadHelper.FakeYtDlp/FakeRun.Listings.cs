@@ -6,8 +6,9 @@ internal sealed partial class FakeRun
 {
     /// <summary>
     /// <c>--flat-playlist -J</c> for <c>playlist</c> and the channel tabs (<c>channel/videos</c>, <c>/shorts</c>,
-    /// <c>/streams</c>, <c>/members</c>). Entries are newest first and numbered <c>count</c> down to 1, so raising
-    /// <c>count</c> between two polls adds new uploads at the top.
+    /// <c>/streams</c>, <c>/members</c>; <c>playlist?list=UUMO…</c> is <c>members</c> too). Entries are newest first and
+    /// numbered <c>count</c> (or the number in <c>countfile</c>) down to 1, so raising it between two polls adds new uploads
+    /// at the top.
     /// </summary>
     private int Listing(string? tab)
     {
@@ -19,7 +20,14 @@ internal sealed partial class FakeRun
 
         if (tab == "members" && !LoggedIn)
         {
-            return Fail(YtDlpMessages.PlaylistDoesNotExist("UUMO" + VideoInfo.ChannelId[2..]));
+            return Fail(request.Text("membersfail") == "login"
+                ? YtDlpMessages.LoginRequired
+                : YtDlpMessages.PlaylistDoesNotExist("UUMO" + VideoInfo.ChannelId[2..]));
+        }
+
+        if (request.Text("failtab") is { } failing && failing == (tab ?? "playlist"))
+        {
+            return Fail(YtDlpMessages.HttpError((int)request.Number("status", 503)));
         }
 
         var letter = tab switch
@@ -91,7 +99,7 @@ internal sealed partial class FakeRun
             return Fail("ERROR: [fake] Only -J listings are simulated for playlists, channels and feeds.");
         }
 
-        var count = Math.Max(0, (int)request.Number("count", 5));
+        var count = Math.Max(0, (int)Count());
         var prefix = request.Text("prefix", "fk" + letter);
         var entryScenario = request.Text("entry", "success");
         var entries = Enumerable.Range(1, count).Reverse().Take(options.PlaylistEnd ?? count).Select(n =>
@@ -131,5 +139,17 @@ internal sealed partial class FakeRun
 
         console.Out(PyJson.Dumps(head));
         return 0;
+    }
+
+    /// <summary>The listing length: the number in the <c>countfile</c> file if given (a test changes it between polls), else <c>count</c>.</summary>
+    private double Count()
+    {
+        if (request.Text("countfile") is { Length: > 0 } path && File.Exists(path)
+            && double.TryParse(File.ReadAllText(path).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var fromFile))
+        {
+            return fromFile;
+        }
+
+        return request.Number("count", 5);
     }
 }

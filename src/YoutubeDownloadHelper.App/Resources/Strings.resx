@@ -385,4 +385,16 @@
   <data name="auth.refresh.unverified" xml:space="preserve">
     <value>Yenilenen çerezler doğrulanamadı; kayıtlı çerezler kullanılmaya devam ediyor.</value>
   </data>
+  <data name="watcher.notFound" xml:space="preserve">
+    <value>Bu izleyici artık yok.</value>
+  </data>
+  <data name="watcher.notChannelOrPlaylist" xml:space="preserve">
+    <value>Bu bir video. İzleyici bir kanalı ya da oynatma listesini takip eder: {input}</value>
+  </data>
+  <data name="watcher.alreadyWatched" xml:space="preserve">
+    <value>Bu kanal ya da oynatma listesi zaten izleniyor.</value>
+  </data>
+  <data name="notify.watcher.newItems" xml:space="preserve">
+    <value>{title}: {count} yeni video</value>
+  </data>
 </root>

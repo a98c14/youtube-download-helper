@@ -58,6 +58,9 @@ public enum ItemTrigger
 
     /// <summary>The user removes the item.</summary>
     Remove,
+
+    /// <summary>A watcher records a video it saw but does not queue (PLAN.md §5.5).</summary>
+    MarkSeen,
 }
 
 /// <summary>
@@ -96,6 +99,7 @@ public static class ItemStateMachine
         }
 
         Add(ItemTrigger.Enqueue, ItemState.Queued, ItemState.Added);
+        Add(ItemTrigger.MarkSeen, ItemState.Seen, ItemState.Added);
         Add(ItemTrigger.Pause, ItemState.Paused, [ItemState.Added, ItemState.Queued, .. Running, .. Waiting]);
         Add(ItemTrigger.Resume, ItemState.Queued, ItemState.Paused);
 

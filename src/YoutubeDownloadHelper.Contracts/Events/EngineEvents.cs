@@ -53,6 +53,15 @@ public static class EventTypes
     /// </summary>
     public const string AuthRefreshRequested = "auth.refreshRequested";
 
+    /// <summary><see cref="Watchers.WatcherUpdatedData"/>: a watcher was created or changed, or a poll changed its status.</summary>
+    public const string WatcherUpdated = "watcher.updated";
+
+    /// <summary><see cref="Watchers.WatcherRemovedData"/>: a watcher was deleted.</summary>
+    public const string WatcherRemoved = "watcher.removed";
+
+    /// <summary><see cref="Watchers.WatcherCheckedData"/>: a watcher's poll finished, with the items it queued.</summary>
+    public const string WatcherChecked = "watcher.checked";
+
     /// <summary><see cref="NotifyData"/>: something to tell the user (a toast).</summary>
     public const string Notify = "notify";
 
@@ -141,4 +150,10 @@ public static class NotifyCodes
 
     /// <summary>The YouTube login expired and could not be recovered: the user has to log in again. No args.</summary>
     public const string AuthLoginNeeded = "notify.auth.loginNeeded";
+
+    /// <summary>
+    /// A watcher's poll queued new videos. Args: <c>watcherId</c>, <c>title</c> (the watcher's URL when its title is
+    /// unknown), <c>count</c>.
+    /// </summary>
+    public const string WatcherNewItems = "notify.watcher.newItems";
 }

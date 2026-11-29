@@ -1,18 +1,27 @@
+using YoutubeDownloadHelper.Contracts.Watchers;
+using YoutubeDownloadHelper.Core.Watchers;
+
 namespace YoutubeDownloadHelper.Core.Persistence;
 
-/// <summary>A channel or playlist subscription (table <c>watchers</c>, PLAN.md §5.5). Behaviour lands in #58.</summary>
+/// <summary>
+/// A channel or playlist subscription (table <c>watchers</c>, PLAN.md §5.5). Written by the
+/// <see cref="WatcherManager"/>; deleting one goes through the queue actor, which clears the <c>watcher_id</c> of its items.
+/// </summary>
 public sealed class WatcherEntity : Entity
 {
-    public const int DefaultIntervalMinutes = 60;
+    public const int DefaultIntervalMinutes = WatcherLimits.DefaultIntervalMinutes;
 
+    /// <summary>The URL as given, without a channel tab (<see cref="WatcherSources"/> adds the tabs).</summary>
     public required string Url { get; set; }
 
     public string? ChannelId { get; set; }
 
+    /// <summary>The playlist id of a <see cref="WatcherKind.Playlist"/> watcher.</summary>
+    public string? PlaylistId { get; set; }
+
     public string? Title { get; set; }
 
-    /// <summary><c>Channel</c> or <c>Playlist</c> (#58 owns the enum).</summary>
-    public required string Kind { get; set; }
+    public WatcherKind Kind { get; set; }
 
     public bool IncludeVideos { get; set; } = true;
 
@@ -30,17 +39,30 @@ public sealed class WatcherEntity : Entity
 
     public bool Enabled { get; set; } = true;
 
-    /// <summary><c>None</c> or <c>LastN</c> (#58 owns the enum).</summary>
-    public string Backfill { get; set; } = "None";
+    public WatcherBackfill Backfill { get; set; } = WatcherBackfill.None;
 
-    /// <summary>N for <c>LastN</c>.</summary>
+    /// <summary>N for <see cref="WatcherBackfill.LastN"/>.</summary>
     public int? BackfillCount { get; set; }
 
+    /// <summary>
+    /// The sources whose current entries have been recorded (as seen, or queued by the backfill). A source's first
+    /// successful listing records them; later listings queue what is new (<see cref="WatcherDiff"/>).
+    /// </summary>
+    public WatcherTabs SeededTabs { get; set; }
+
+    /// <summary>When the last poll finished.</summary>
     public DateTimeOffset? LastCheckedAt { get; set; }
 
-    public string? LastError { get; set; }
+    /// <summary>Why part of the last poll failed: a stable message code, e.g. <c>error.transient.network</c>.</summary>
+    public string? LastErrorCode { get; set; }
 
-    /// <summary>The members tab failed with an auth error on the last check.</summary>
+    /// <summary>The message args as a JSON object.</summary>
+    public string? LastErrorArgsJson { get; set; }
+
+    /// <summary>English fallback message.</summary>
+    public string? LastErrorMessage { get; set; }
+
+    /// <summary>The members-only uploads could not be listed on the last poll (not logged in, or an auth error).</summary>
     public bool NeedsLogin { get; set; }
 
     public string AccountId { get; set; } = Accounts.Default;

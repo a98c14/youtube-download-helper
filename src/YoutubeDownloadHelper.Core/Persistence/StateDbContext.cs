@@ -57,7 +57,13 @@ public sealed class StateDbContext(DbContextOptions<StateDbContext> options) : D
             e.HasIndex(ev => new { ev.ItemId, ev.Id });
         });
 
-        modelBuilder.Entity<WatcherEntity>(e => e.ToTable("watchers"));
+        modelBuilder.Entity<WatcherEntity>(e =>
+        {
+            e.ToTable("watchers");
+            e.Property(w => w.Kind).HasConversion<string>();
+            e.Property(w => w.Backfill).HasConversion<string>();
+            e.Property(w => w.SeededTabs).HasConversion<string>();
+        });
 
         modelBuilder.Entity<SettingEntity>(e =>
         {

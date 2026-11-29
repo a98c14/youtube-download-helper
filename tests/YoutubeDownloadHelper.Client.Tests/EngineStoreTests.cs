@@ -7,6 +7,7 @@ using YoutubeDownloadHelper.Contracts;
 using YoutubeDownloadHelper.Contracts.Auth;
 using YoutubeDownloadHelper.Contracts.Events;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Engine.Events;
 using YoutubeDownloadHelper.Tests.Shared;
 using static YoutubeDownloadHelper.Client.Tests.TestKit;
@@ -76,6 +77,39 @@ public sealed class EngineStoreTests
         Assert.Single(network.To(HttpMethod.Get, ApiRoutes.Events));
     }
 
+    [Fact]
+    public async Task Watchers_are_in_the_snapshot_and_follow_live_updates()
+    {
+        await using var engine = await TestEngine.StartAsync(fakeTools: true);
+        using var client = CreateClient(engine);
+        var countFile = Path.Combine(engine.Paths.Root, "uploads.txt");
+        File.WriteAllText(countFile, "2");
+        var before = await client.CreateWatcherAsync(new CreateWatcherRequest("https://fake.test/playlist?count=2", Enabled: false), Ct);
+        await using var store = CreateStore(new DiscoveryFileLocator(engine.Paths.EngineJson), engine.Server.CreateHandler());
+        var checks = new ConcurrentQueue<WatcherCheckedData>();
+        store.WatcherChecked += (_, c) => checks.Enqueue(c);
+
+        store.Start();
+        await store.WaitUntilConnectedAsync(Ct).WaitAsync(WaitTimeout, Ct);
+        await WaitUntilAsync(store, () => store.Watchers.SingleOrDefault()?.LastCheckedAt is not null, "the first watcher's first poll");
+        Assert.Equal([before.Id], store.Watchers.Select(w => w.Id));
+
+        var channel = await client.CreateWatcherAsync(new CreateWatcherRequest($"https://fake.test/channel?countfile={Uri.EscapeDataString(countFile)}"), Ct);
+        await WaitUntilAsync(store, () => checks.Any(c => c.WatcherId == channel.Id), "the new watcher's first poll");
+        Assert.Equal([before.Id, channel.Id], store.Watchers.Select(w => w.Id));
+
+        File.WriteAllText(countFile, "3");
+        await client.CheckWatcherAsync(channel.Id, Ct);
+        await WaitUntilAsync(store, () => checks.Any(c => c.WatcherId == channel.Id && c.NewItemIds.Count == 1), "the new video");
+        var newId = checks.Last().NewItemIds.Single();
+        Assert.Equal(channel.Id, (await client.GetItemAsync(newId, Ct)).Item.WatcherId);
+
+        await client.PatchWatcherAsync(before.Id, new WatcherPatch(Enabled: true), Ct);
+        await WaitUntilAsync(store, () => store.Watchers[0].Enabled, "the change");
+        await client.DeleteWatcherAsync(before.Id, Ct);
+        await WaitUntilAsync(store, () => store.Watchers.Select(w => w.Id).SequenceEqual([channel.Id]), "the deletion");
+        Assert.Equal(1, store.ResyncCount);
+    }
     [Fact]
     public async Task A_refresh_request_is_raised_and_a_browser_refresh_through_the_client_recovers_the_login()
     {

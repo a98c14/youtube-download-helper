@@ -13,6 +13,7 @@ using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Resolve;
 using YoutubeDownloadHelper.Contracts.Settings;
 using YoutubeDownloadHelper.Contracts.Tools;
+using YoutubeDownloadHelper.Contracts.Watchers;
 
 namespace YoutubeDownloadHelper.Client;
 
@@ -237,6 +238,38 @@ public sealed class EngineClient : IDisposable
         return SendAsync(HttpMethod.Post, ApiRoutes.ToolPath(ApiRoutes.ToolRollback, tool), null, cancellationToken);
     }
 
+    /// <summary><c>GET /watchers</c>: every watcher, oldest first, with its status.</summary>
+    public Task<WatcherList> GetWatchersAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<WatcherList>(ApiRoutes.Watchers, cancellationToken);
+
+    /// <summary><c>GET /watchers/{id}</c>: one watcher.</summary>
+    public Task<WatcherInfo> GetWatcherAsync(long id, CancellationToken cancellationToken = default) =>
+        GetAsync<WatcherInfo>(ApiRoutes.WatcherPath(ApiRoutes.Watcher, id), cancellationToken);
+
+    /// <summary>
+    /// <c>POST /watchers</c>: watches a channel or playlist. The engine resolves the URL first, so this takes as long as a
+    /// <see cref="ResolveAsync"/>; the first poll then runs in the background (<c>watcher.checked</c> follows).
+    /// </summary>
+    public Task<WatcherInfo> CreateWatcherAsync(CreateWatcherRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return SendAsync<WatcherInfo>(HttpMethod.Post, ApiRoutes.Watchers, request, cancellationToken);
+    }
+
+    /// <summary><c>PATCH /watchers/{id}</c>: changes the fields the patch names, all or nothing; answers the watcher.</summary>
+    public Task<WatcherInfo> PatchWatcherAsync(long id, WatcherPatch patch, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(patch);
+        return SendAsync<WatcherInfo>(HttpMethod.Patch, ApiRoutes.WatcherPath(ApiRoutes.Watcher, id), patch, cancellationToken);
+    }
+
+    /// <summary><c>DELETE /watchers/{id}</c>: deletes the watcher; the items it queued stay.</summary>
+    public Task DeleteWatcherAsync(long id, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Delete, ApiRoutes.WatcherPath(ApiRoutes.Watcher, id), null, cancellationToken);
+
+    /// <summary><c>POST /watchers/{id}/check</c>: polls the watcher now and returns at once; <c>watcher.checked</c> follows.</summary>
+    public Task CheckWatcherAsync(long id, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Post, ApiRoutes.WatcherPath(ApiRoutes.WatcherCheck, id), null, cancellationToken);
     /// <summary>
     /// <c>GET /events</c>: opens the event stream. With <paramref name="lastEventId"/> the engine replays every later
     /// event, or starts with <c>resync</c> when it no longer can; without, the stream starts with <c>resync</c>.

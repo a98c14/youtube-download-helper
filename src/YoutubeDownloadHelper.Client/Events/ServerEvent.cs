@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Text.Json;
 using YoutubeDownloadHelper.Contracts.Auth;
 using YoutubeDownloadHelper.Contracts.Events;
+using YoutubeDownloadHelper.Contracts.Watchers;
 
 namespace YoutubeDownloadHelper.Client.Events;
 
@@ -24,6 +25,9 @@ public sealed record ServerEvent(long Id, string Type, string Data)
         [EventTypes.ToolInstall] = typeof(ToolInstallData),
         [EventTypes.AuthChanged] = typeof(AuthChangedData),
         [EventTypes.AuthRefreshRequested] = typeof(AuthRefreshRequestedData),
+        [EventTypes.WatcherUpdated] = typeof(WatcherUpdatedData),
+        [EventTypes.WatcherRemoved] = typeof(WatcherRemovedData),
+        [EventTypes.WatcherChecked] = typeof(WatcherCheckedData),
         [EventTypes.Notify] = typeof(NotifyData),
         [EventTypes.EngineStopping] = typeof(EngineStoppingData),
         [EventTypes.Resync] = typeof(ResyncData),
