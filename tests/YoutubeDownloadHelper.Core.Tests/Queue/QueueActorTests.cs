@@ -269,4 +269,49 @@ public sealed class QueueActorTests
         await h.Actor.PauseAsync(item.Id, Ct);
         Assert.Empty((await h.Actor.GetSnapshotAsync(Ct)).Progress);
     }
+
+    [Fact]
+    public async Task Adding_unless_known_skips_videos_with_an_item_in_any_state_and_adds_seen_markers_silently()
+    {
+        await using var h = await QueueHarness.StartAsync();
+        var removed = await h.Actor.AddAsync(Video("removed"), Ct);
+        Assert.True((await h.Actor.RemoveAsync(removed.Id, cancellationToken: Ct)).Succeeded);
+        var queued = await h.Actor.AddAsync(Video("queued"), Ct);
+        h.DrainEvents();
+        IReadOnlySet<VideoKey>? known = null;
+
+        var added = await h.Actor.AddUnlessKnownAsync(
+            [Key("removed"), Key("queued"), Key("new"), Key("old")],
+            k =>
+            {
+                known = k;
+                return [Video("removed"), Video("new"), Video("new"), Video("old", seen: true)];
+            },
+            Ct);
+
+        Assert.Equal(["queued", "removed"], known!.Select(k => k.VideoId).Order(StringComparer.Ordinal));
+        Assert.Equal([("new", ItemState.Queued, 2L), ("old", ItemState.Seen, 0L)], added.Select(i => (i.VideoId!, i.State, i.Position)));
+        var events = await h.ItemEventsAsync(added[1].Id);
+        Assert.Equal([(null, ItemState.Added, ItemEventReasons.Added), (ItemState.Added, ItemState.Seen, ItemEventReasons.WatcherSeen)], events.Select(e => (e.FromState, e.ToState, e.Reason)));
+
+        // Only the queued one is published; the seen marker is in neither the queue nor history.
+        Assert.Equal([added[0].Id], h.DrainEvents().Cast<ItemAddedEvent>().Select(e => e.Item.Id));
+        Assert.Equal([queued.Id, added[0].Id], (await h.Actor.GetSnapshotAsync(Ct)).Items.Select(i => i.Id));
+    }
+
+    [Fact]
+    public async Task Adding_nothing_unless_known_commits_nothing()
+    {
+        await using var h = await QueueHarness.StartAsync();
+
+        var added = await h.Actor.AddUnlessKnownAsync([], _ => [], Ct);
+
+        Assert.Empty(added);
+        Assert.Empty(h.DrainEvents());
+    }
+
+    private static VideoKey Key(string id) => new("youtube", id);
+
+    private static AddItemRequest Video(string id, bool seen = false) =>
+        new("https://www.youtube.com/watch?v=" + id, "best", Metadata: new ItemMetadata("youtube", id), Seen: seen);
 }

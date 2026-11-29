@@ -76,7 +76,37 @@ public sealed partial class UrlResolver(
         await _runs.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return await RunAsync(url, maxEntries, cancellationToken).ConfigureAwait(false);
+            return await RunAsync(url, maxEntries, listOnly: false, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _runs.Release();
+        }
+    }
+
+    /// <summary>
+    /// A flat listing of exactly the first <paramref name="playlistEnd"/> entries (<c>--flat-playlist -J --playlist-end N</c>),
+    /// whatever the URL; a watcher's poll (PLAN.md §5.5). <see cref="UrlResolution.Truncated"/> is always false: a
+    /// listing cut at N does not say whether there were more.
+    /// </summary>
+    /// <param name="url">An absolute http(s) URL.</param>
+    /// <param name="playlistEnd">How many entries to list.</param>
+    /// <param name="cancellationToken">Cancelling kills yt-dlp.</param>
+    /// <exception cref="OperationCanceledException">Cancelled.</exception>
+    public async Task<UrlResolution> ListAsync(string url, int playlistEnd, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+        ArgumentOutOfRangeException.ThrowIfLessThan(playlistEnd, 1);
+
+        if (!toolHealth.ToolsReady)
+        {
+            return ToolsMissing(url);
+        }
+
+        await _runs.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await RunAsync(url, playlistEnd, listOnly: true, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -86,16 +116,18 @@ public sealed partial class UrlResolver(
 
     public void Dispose() => _runs.Dispose();
 
-    private async Task<UrlResolution> RunAsync(string url, int maxEntries, CancellationToken cancellationToken)
+    private async Task<UrlResolution> RunAsync(string url, int maxEntries, bool listOnly, CancellationToken cancellationToken)
     {
         var cookiesFile = await cookies.BeforeResolveAsync(cancellationToken).ConfigureAwait(false);
         var failedWithAuth = false;
         try
         {
             // One more entry than asked shows whether the listing was cut short.
-            var command = YouTubeUrls.TryGetVideoId(url) is not null
-                ? builder.Resolve(url, cookiesFile)
-                : builder.FlatListing(url, maxEntries == int.MaxValue ? maxEntries : maxEntries + 1, cookiesFile);
+            var command = listOnly
+                ? builder.FlatListing(url, maxEntries, cookiesFile)
+                : YouTubeUrls.TryGetVideoId(url) is not null
+                    ? builder.Resolve(url, cookiesFile)
+                    : builder.FlatListing(url, maxEntries == int.MaxValue ? maxEntries : maxEntries + 1, cookiesFile);
 
             YtDlpJsonResult result;
             try

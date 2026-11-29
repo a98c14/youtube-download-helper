@@ -3,7 +3,11 @@ using YoutubeDownloadHelper.Contracts.Messages;
 
 namespace YoutubeDownloadHelper.Core.Queue;
 
-/// <summary>A new item. <paramref name="Metadata"/> is what <c>/resolve</c> already knows, if anything.</summary>
+/// <summary>
+/// A new item. <paramref name="Metadata"/> is what <c>/resolve</c> already knows, if anything. With
+/// <paramref name="Seen"/> it is only a watcher's marker (<see cref="Contracts.Queue.ItemState.Seen"/>): never queued, so
+/// the video is not queued later (PLAN.md §5.5).
+/// </summary>
 public sealed record AddItemRequest(
     string Url,
     string PresetId,
@@ -11,7 +15,14 @@ public sealed record AddItemRequest(
     bool Force = false,
     bool Paused = false,
     long? WatcherId = null,
-    ItemMetadata? Metadata = null);
+    ItemMetadata? Metadata = null,
+    bool Seen = false);
+
+/// <summary>
+/// A video as the download archive and the watchers key it (PLAN.md §5.4): yt-dlp's extractor key, lowercase, and the
+/// video id. Ids compare ordinally.
+/// </summary>
+public readonly record struct VideoKey(string Extractor, string VideoId);
 
 /// <summary>What resolving an item found (PLAN.md §5.1). Null fields leave the item's value unchanged.</summary>
 public sealed record ItemMetadata(

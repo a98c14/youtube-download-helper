@@ -3,11 +3,13 @@ using YoutubeDownloadHelper.Contracts.Auth;
 using YoutubeDownloadHelper.Contracts.Events;
 using YoutubeDownloadHelper.Contracts.Messages;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Core.Auth;
 using YoutubeDownloadHelper.Core.Events;
 using YoutubeDownloadHelper.Core.Queue;
 using YoutubeDownloadHelper.Core.Scheduling;
 using YoutubeDownloadHelper.Core.Tools;
+using YoutubeDownloadHelper.Core.Watchers;
 using YoutubeDownloadHelper.Engine.Endpoints;
 
 namespace YoutubeDownloadHelper.Engine.Events;
@@ -17,7 +19,7 @@ public sealed record StreamEvent(string Type, object Data);
 
 /// <summary>
 /// Maps the internal bus (<see cref="EngineEvent"/>) to the API's events (<see cref="EventTypes"/>, PLAN.md §6.3).
-/// Events the API does not show map to null. Later features (watchers) add their cases here.
+/// Events the API does not show map to null.
 /// </summary>
 public sealed class EventMapper(IToolStatusProvider tools, IToolHealth toolHealth)
 {
@@ -47,14 +49,38 @@ public sealed class EventMapper(IToolStatusProvider tools, IToolHealth toolHealt
         ToolHealthChangedEvent e => new(EventTypes.ToolsChanged, new ToolsChangedData(tools.GetTools(), e.ToolsReady)),
         AuthChangedEvent e => new(EventTypes.AuthChanged, new AuthChangedData(e.Auth)),
         AuthRefreshRequestedEvent => new(EventTypes.AuthRefreshRequested, new AuthRefreshRequestedData()),
+        WatcherUpdatedEvent e => new(EventTypes.WatcherUpdated, new WatcherUpdatedData(ApiMapper.ToInfo(e.Watcher))),
+        WatcherRemovedEvent e => new(EventTypes.WatcherRemoved, new WatcherRemovedData(e.WatcherId)),
+        WatcherCheckedEvent e => new(EventTypes.WatcherChecked, new WatcherCheckedData(e.Watcher.Id, e.NewItemIds, e.Error, e.Watcher.NeedsLogin)),
         NotifyEvent e => new(EventTypes.Notify, new NotifyData(e.Message, e.ItemId)),
         EngineStoppingEvent => new(EventTypes.EngineStopping, new EngineStoppingData()),
         _ => null,
     };
 
-    /// <summary>The notification an event causes (a download completed or failed for good, the login expired), if any.</summary>
+    /// <summary>
+    /// The notification an event causes (a download completed or failed for good, the login expired, a watcher found new
+    /// videos), if any.
+    /// </summary>
     public static NotifyEvent? NotificationFor(EngineEvent engineEvent)
     {
+        if (engineEvent is WatcherCheckedEvent { NewItemIds.Count: > 0 and var count } checkedEvent)
+        {
+            var watcher = checkedEvent.Watcher;
+            var title = watcher.Title ?? watcher.Url;
+            var countText = count.ToString(CultureInfo.InvariantCulture);
+            return new NotifyEvent(
+                new EngineMessage(
+                    NotifyCodes.WatcherNewItems,
+                    new Dictionary<string, string>(StringComparer.Ordinal)
+                    {
+                        ["watcherId"] = watcher.Id.ToString(CultureInfo.InvariantCulture),
+                        ["title"] = title,
+                        ["count"] = countText,
+                    },
+                    count == 1 ? $"{title}: 1 new video" : $"{title}: {countText} new videos"),
+                null);
+        }
+
         if (engineEvent is AuthChangedEvent { Auth.Status: AuthStatus.Expired, PreviousStatus: not AuthStatus.Expired and not null })
         {
             return new NotifyEvent(

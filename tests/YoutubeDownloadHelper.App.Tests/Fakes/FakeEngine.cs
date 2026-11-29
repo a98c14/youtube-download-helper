@@ -16,11 +16,12 @@ using YoutubeDownloadHelper.Contracts.Info;
 using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Settings;
 using YoutubeDownloadHelper.Contracts.Tools;
+using YoutubeDownloadHelper.Contracts.Watchers;
 
 namespace YoutubeDownloadHelper.App.Tests.Fakes;
 
 /// <summary>
-/// A fake engine behind an HTTP handler: <c>GET /info</c>, <c>GET /items</c>, <c>GET/PATCH /settings</c>,
+/// A fake engine behind an HTTP handler: <c>GET /info</c>, <c>GET /items</c>, <c>GET /watchers</c> (none), <c>GET/PATCH /settings</c>,
 /// <c>POST /engine/shutdown</c> and the event stream, enough for the shell. It writes its discovery file to a test data
 /// folder while it "runs" (with this test process's PID, so the PID check passes) and deletes it when it stops or is
 /// killed. Every start gets a new token, as a real engine restart does. Nothing touches the network.
@@ -128,6 +129,7 @@ public sealed class FakeEngine : HttpMessageHandler
         {
             ("GET", ApiRoutes.Info) => Json(Info()),
             ("GET", ApiRoutes.Items) => Json(new ItemList([], Interlocked.Read(ref _sequence), null)),
+            ("GET", ApiRoutes.Watchers) => Json(new WatcherList([])),
             ("GET", ApiRoutes.Settings) => Json(Settings),
             ("PATCH", ApiRoutes.Settings) => Json(await PatchAsync(request, cancellationToken)),
             ("POST", ApiRoutes.EngineShutdown) => Shutdown(),

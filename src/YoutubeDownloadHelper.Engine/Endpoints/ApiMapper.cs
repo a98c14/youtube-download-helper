@@ -1,8 +1,10 @@
 using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Settings;
+using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Core.Persistence;
 using YoutubeDownloadHelper.Core.Queue;
+using YoutubeDownloadHelper.Core.Watchers;
 
 namespace YoutubeDownloadHelper.Engine.Endpoints;
 
@@ -113,6 +115,30 @@ public static class ApiMapper
             settings.KeepDownloadingAfterExit,
             settings.UiLanguage,
             settings.CloseToTray);
+    }
+
+    public static WatcherInfo ToInfo(Watcher watcher)
+    {
+        ArgumentNullException.ThrowIfNull(watcher);
+        return new WatcherInfo(
+            watcher.Id,
+            watcher.Url,
+            watcher.ChannelId,
+            watcher.PlaylistId,
+            watcher.Title,
+            watcher.Kind,
+            watcher.Include,
+            watcher.PresetId,
+            watcher.FolderOverride,
+            watcher.IntervalMinutes,
+            watcher.Enabled,
+            watcher.Backfill,
+            watcher.BackfillCount,
+            watcher.CreatedAt,
+            watcher.LastCheckedAt,
+            watcher.LastError,
+            watcher.NeedsLogin,
+            watcher.Enabled ? watcher.NextCheckAt : null);
     }
 
     private static IReadOnlyList<string> SplitLines(string? text) =>

@@ -401,18 +401,35 @@ namespace YoutubeDownloadHelper.Core.Persistence.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("last_checked_at");
 
-                    b.Property<string>("LastError")
+                    b.Property<string>("LastErrorArgsJson")
                         .HasColumnType("TEXT")
-                        .HasColumnName("last_error");
+                        .HasColumnName("last_error_args_json");
+
+                    b.Property<string>("LastErrorCode")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("last_error_code");
+
+                    b.Property<string>("LastErrorMessage")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("last_error_message");
 
                     b.Property<bool>("NeedsLogin")
                         .HasColumnType("INTEGER")
                         .HasColumnName("needs_login");
 
+                    b.Property<string>("PlaylistId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("playlist_id");
+
                     b.Property<string>("PresetId")
                         .IsRequired()
                         .HasColumnType("TEXT")
                         .HasColumnName("preset_id");
+
+                    b.Property<string>("SeededTabs")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("seeded_tabs");
 
                     b.Property<string>("Title")
                         .HasColumnType("TEXT")

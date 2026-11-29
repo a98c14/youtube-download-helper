@@ -89,6 +89,24 @@ public static class ApiRoutes
     /// </summary>
     public const string AuthRefreshComplete = Auth + "/refresh/complete";
 
+    /// <summary>
+    /// <c>GET</c>: the watchers, a <see cref="Watchers.WatcherList"/>. <c>POST</c> <see cref="Watchers.CreateWatcherRequest"/>:
+    /// creates one (<c>201</c> with its <see cref="Watchers.WatcherInfo"/>) and polls it at once.
+    /// </summary>
+    public const string Watchers = Base + "/watchers";
+
+    /// <summary>
+    /// <c>PATCH</c> <see cref="Watchers.WatcherPatch"/>: changes a watcher (answers its <see cref="Watchers.WatcherInfo"/>).
+    /// <c>DELETE</c>: deletes it; the items it queued stay.
+    /// </summary>
+    public const string Watcher = Watchers + "/{id}";
+
+    /// <summary>
+    /// <c>POST</c>: polls the watcher now, in the background (<c>202</c>); <see cref="Events.EventTypes.WatcherChecked"/>
+    /// follows.
+    /// </summary>
+    public const string WatcherCheck = Watcher + "/check";
+
     /// <summary><c>GET</c>: the managed tools in detail, a <see cref="Tools.ToolList"/>.</summary>
     public const string Tools = Base + "/tools";
 
@@ -118,6 +136,9 @@ public static class ApiRoutes
         ArgumentNullException.ThrowIfNull(tool);
         return route.Replace("{tool}", Uri.EscapeDataString(tool), StringComparison.Ordinal);
     }
+
+    /// <summary>One watcher's path of a watcher route, e.g. <c>WatcherPath(WatcherCheck, 3)</c> is <c>/api/v1/watchers/3/check</c>.</summary>
+    public static string WatcherPath(string route, long id) => ItemPath(route, id);
 
     /// <summary>One item's path of an item route, e.g. <c>ItemPath(ItemPause, 5)</c> is <c>/api/v1/items/5/pause</c>.</summary>
     public static string ItemPath(string route, long id)

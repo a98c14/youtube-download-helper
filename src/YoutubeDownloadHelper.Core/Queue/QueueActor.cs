@@ -93,39 +93,112 @@ public sealed class QueueActor(
 
     // ---- User commands ------------------------------------------------------------------------------------------
 
-    /// <summary>Adds an item at the end of the queue, <see cref="ItemState.Queued"/> or, if asked, <see cref="ItemState.Paused"/>.</summary>
+    /// <summary>
+    /// Adds an item at the end of the queue, <see cref="ItemState.Queued"/> or, if asked, <see cref="ItemState.Paused"/>;
+    /// or, with <see cref="AddItemRequest.Seen"/>, as a watcher's <see cref="ItemState.Seen"/> marker outside the queue.
+    /// </summary>
     public Task<QueueItem> AddAsync(AddItemRequest request, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentException.ThrowIfNullOrWhiteSpace(request.Url);
-        ArgumentException.ThrowIfNullOrWhiteSpace(request.PresetId);
-
+        Validate(request);
         return Send(
             async () =>
             {
-                var item = new ItemEntity
-                {
-                    Url = request.Url,
-                    PresetId = request.PresetId,
-                    Folder = request.Folder,
-                    Force = request.Force,
-                    WatcherId = request.WatcherId,
-                    State = ItemState.Added,
-                    Position = _active.Count + 1,
-                };
-                ApplyMetadata(item, request.Metadata);
-                item.Events.Add(new ItemEventEntity { FromState = null, ToState = ItemState.Added, Reason = ItemEventReasons.Added });
-
-                Db.Items.Add(item);
-                _active.Add(item);
-
-                var changes = new Changes { Added = item };
-                Fire(item, request.Paused ? ItemTrigger.Pause : ItemTrigger.Enqueue, ItemEventReasons.Added, changes);
+                var changes = new Changes();
+                var item = Add(request, changes);
                 await CommitAsync(changes);
                 return QueueItem.From(item);
             },
             cancellationToken);
     }
+
+    /// <summary>
+    /// Adds items for videos no item knows yet, in one transaction (PLAN.md §5.5, watchers). Looks up which of
+    /// <paramref name="videos"/> have an item in any state (<see cref="ItemQueries.GetKnownVideoIdsAsync"/>: removed and
+    /// seen ones included), then adds what <paramref name="choose"/> returns for that set, in order. Running on the actor,
+    /// nothing can add one of these videos in between. A returned request whose video is known, or listed twice, is left
+    /// out. Returns the items added, seen markers included.
+    /// </summary>
+    /// <param name="videos">The videos to look up.</param>
+    /// <param name="choose">Given the known videos, the items to add; each request's metadata names its video. Runs on the actor: it must be quick and must not call it.</param>
+    /// <param name="cancellationToken">Cancels waiting for the actor.</param>
+    public Task<IReadOnlyList<QueueItem>> AddUnlessKnownAsync(
+        IReadOnlyCollection<VideoKey> videos,
+        Func<IReadOnlySet<VideoKey>, IReadOnlyList<AddItemRequest>> choose,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(videos);
+        ArgumentNullException.ThrowIfNull(choose);
+
+        return Send<IReadOnlyList<QueueItem>>(
+            async () =>
+            {
+                var known = new HashSet<VideoKey>();
+                foreach (var group in videos.GroupBy(v => v.Extractor, StringComparer.Ordinal))
+                {
+                    var ids = await Db.GetKnownVideoIdsAsync(group.Key, group.Select(v => v.VideoId));
+                    known.UnionWith(ids.Select(id => new VideoKey(group.Key, id)));
+                }
+
+                var requests = choose(known);
+                foreach (var request in requests)
+                {
+                    Validate(request);
+                }
+
+                var taken = new HashSet<VideoKey>(known);
+                var changes = new Changes();
+                var added = new List<ItemEntity>();
+                foreach (var request in requests)
+                {
+                    if (request.Metadata is { Extractor: { } extractor, VideoId: { } videoId } && !taken.Add(new VideoKey(extractor, videoId)))
+                    {
+                        continue;
+                    }
+
+                    added.Add(Add(request, changes));
+                }
+
+                if (added.Count > 0)
+                {
+                    await CommitAsync(changes);
+                }
+
+                return [.. added.Select(QueueItem.From)];
+            },
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Deletes a watcher (PLAN.md §5.5): its row goes, and its items stay, <see cref="ItemState.Seen"/> ones included,
+    /// with <see cref="ItemEntity.WatcherId"/> cleared. Items in the queue publish an update. Returns false if there is no
+    /// such watcher.
+    /// </summary>
+    public Task<bool> DeleteWatcherAsync(long watcherId, CancellationToken cancellationToken = default) =>
+        Send(
+            async () =>
+            {
+                if (!await Db.Watchers.AnyAsync(w => w.Id == watcherId))
+                {
+                    return false;
+                }
+
+                await using var transaction = await Db.Database.BeginTransactionAsync();
+
+                // Rows the actor does not track (history, removed, seen) directly; the queue's through its tracked items.
+                await Db.Items.Where(i => i.WatcherId == watcherId).ExecuteUpdateAsync(s => s.SetProperty(i => i.WatcherId, (long?)null));
+                await Db.Watchers.Where(w => w.Id == watcherId).ExecuteDeleteAsync();
+                var changes = new Changes();
+                foreach (var item in _active.Where(i => i.WatcherId == watcherId))
+                {
+                    item.WatcherId = null;
+                    changes.Changed.Add(item);
+                }
+
+                await CommitAsync(changes);
+                await transaction.CommitAsync();
+                return true;
+            },
+            cancellationToken);
 
     public Task<QueueResult> PauseAsync(long itemId, CancellationToken cancellationToken = default) =>
         TransitionAsync(itemId, ItemTrigger.Pause, ItemEventReasons.UserPause, cancellationToken: cancellationToken);
@@ -499,6 +572,43 @@ public sealed class QueueActor(
 
     // ---- Internals ----------------------------------------------------------------------------------------------
 
+    private static void Validate(AddItemRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.Url);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.PresetId);
+    }
+
+    /// <summary>A new item in memory, at the end of the queue unless it is a seen marker; <see cref="CommitAsync"/> saves it.</summary>
+    private ItemEntity Add(AddItemRequest request, Changes changes)
+    {
+        var item = new ItemEntity
+        {
+            Url = request.Url,
+            PresetId = request.PresetId,
+            Folder = request.Folder,
+            Force = request.Force,
+            WatcherId = request.WatcherId,
+            State = ItemState.Added,
+            Position = request.Seen ? 0 : _active.Count + 1,
+        };
+        ApplyMetadata(item, request.Metadata);
+        item.Events.Add(new ItemEventEntity { FromState = null, ToState = ItemState.Added, Reason = ItemEventReasons.Added });
+
+        Db.Items.Add(item);
+        if (!request.Seen)
+        {
+            _active.Add(item);
+        }
+
+        changes.Added.Add(item);
+        var (trigger, reason) = request.Seen
+            ? (ItemTrigger.MarkSeen, ItemEventReasons.WatcherSeen)
+            : (request.Paused ? ItemTrigger.Pause : ItemTrigger.Enqueue, ItemEventReasons.Added);
+        Fire(item, trigger, reason, changes);
+        return item;
+    }
+
     private Task<QueueResult> TransitionAsync(
         long itemId,
         ItemTrigger trigger,
@@ -581,7 +691,7 @@ public sealed class QueueActor(
             if (item.Position != i + 1)
             {
                 item.Position = i + 1;
-                if (item != changes.Added)
+                if (!changes.Added.Contains(item))
                 {
                     reordered.Add(new ItemPosition(item.Id, item.Position));
                 }
@@ -609,11 +719,13 @@ public sealed class QueueActor(
             item.Events.Clear();
         }
 
-        changes.Added?.Events.Clear();
-
-        if (changes.Added is { } added)
+        foreach (var added in changes.Added)
         {
-            bus.Publish(new ItemAddedEvent(QueueItem.From(added)));
+            added.Events.Clear();
+            if (added.State != ItemState.Seen)
+            {
+                bus.Publish(new ItemAddedEvent(QueueItem.From(added)));
+            }
         }
 
         foreach (var (item, from, reason) in changes.Updated)
@@ -629,7 +741,7 @@ public sealed class QueueActor(
                 TryDeleteDirectory(paths.WorkDirFor(item.Id));
             }
 
-            if (item == changes.Added)
+            if (changes.Added.Contains(item))
             {
                 continue;
             }
@@ -637,6 +749,11 @@ public sealed class QueueActor(
             bus.Publish<EngineEvent>(item.State == ItemState.Removed
                 ? new ItemRemovedEvent(item.Id)
                 : new ItemUpdatedEvent(QueueItem.From(item), from, reason));
+        }
+
+        foreach (var item in changes.Changed)
+        {
+            bus.Publish(new ItemUpdatedEvent(QueueItem.From(item), null, null));
         }
 
         if (reordered.Count > 0)
@@ -789,9 +906,13 @@ public sealed class QueueActor(
 
     private sealed class Changes
     {
-        public ItemEntity? Added { get; init; }
+        /// <summary>New items; they publish <see cref="ItemAddedEvent"/> (seen markers nothing), not their first transition.</summary>
+        public List<ItemEntity> Added { get; } = [];
 
         public List<Update> Updated { get; } = [];
+
+        /// <summary>Items in the queue whose fields changed without a transition.</summary>
+        public List<ItemEntity> Changed { get; } = [];
 
         public List<string> FilesToDelete { get; } = [];
     }

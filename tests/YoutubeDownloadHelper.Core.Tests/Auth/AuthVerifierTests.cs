@@ -152,8 +152,13 @@ public sealed class AuthVerifierTests
         Assert.Equal(AuthStatus.Valid, h.Auth.Status.Status);
 
         h.Time.Advance(new AuthOptions().RefreshStartTimeout);
-        await WaitForStatusAsync(h, AuthStatus.Expired);
-        Assert.Contains(h.DrainEvents(), e => e is AuthChangedEvent { Auth.Status: AuthStatus.Expired, PreviousStatus: AuthStatus.Valid });
+
+        // The status is set just before the event is published: wait for the event, not only the status.
+        var expired = false;
+        await SchedulerHarness.WaitUntilAsync(
+            () => Task.FromResult(expired |= h.DrainEvents().Any(e => e is AuthChangedEvent { Auth.Status: AuthStatus.Expired, PreviousStatus: AuthStatus.Valid })),
+            () => "auth.changed to Expired");
+        Assert.Equal(AuthStatus.Expired, h.Auth.Status.Status);
     }
 
     [Fact]

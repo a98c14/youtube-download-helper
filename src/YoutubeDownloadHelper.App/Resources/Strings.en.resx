@@ -385,4 +385,17 @@
   <data name="auth.refresh.unverified" xml:space="preserve">
     <value>The refreshed cookies could not be verified; the stored ones stay.</value>
   </data>
+  <data name="watcher.notFound" xml:space="preserve">
+    <value>This watcher no longer exists.</value>
+  </data>
+  <data name="watcher.notChannelOrPlaylist" xml:space="preserve">
+    <value>This is a video. A watcher follows a channel or a playlist: {input}</value>
+  </data>
+  <data name="watcher.alreadyWatched" xml:space="preserve">
+    <value>This channel or playlist is already watched.</value>
+  </data>
+  <data name="notify.watcher.newItems" xml:space="preserve">
+    <value>{title}: {count} new videos</value>
+    <comment>The count is at least 1.</comment>
+  </data>
 </root>

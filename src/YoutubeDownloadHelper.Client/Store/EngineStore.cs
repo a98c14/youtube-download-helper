@@ -8,15 +8,16 @@ using YoutubeDownloadHelper.Contracts.Events;
 using YoutubeDownloadHelper.Contracts.Info;
 using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Tools;
+using YoutubeDownloadHelper.Contracts.Watchers;
 
 namespace YoutubeDownloadHelper.Client.Store;
 
 /// <summary>
 /// The client-side picture of the engine that view models bind to (PLAN.md §6.3): the queue, the queue blocks, the
-/// tools and the login, kept up to date from the event stream, plus the connection state.
+/// tools, the login and the watchers, kept up to date from the event stream, plus the connection state.
 /// <para>
 /// It connects without <c>Last-Event-ID</c>, so the stream starts with <c>resync</c>; on every <c>resync</c> it fetches
-/// the snapshots (<c>GET /items</c>, then <c>GET /info</c>) and ignores events whose id is not above the snapshot's
+/// the snapshots (<c>GET /items</c>, then <c>GET /info</c> and <c>GET /watchers</c>) and ignores events whose id is not above the snapshot's
 /// sequence. A lost connection is reopened with backoff and <c>Last-Event-ID</c>, so the engine replays what was
 /// missed or sends <c>resync</c>; another engine (a new token or PID from the <see cref="IEngineLocator"/>) always
 /// gets a fresh snapshot.
@@ -32,6 +33,7 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
     private readonly EngineStoreOptions _options;
     private readonly ItemCollection _items = [];
     private readonly ObservableCollection<QueueBlock> _blocks = [];
+    private readonly ObservableCollection<WatcherInfo> _watchers = [];
     private readonly CancellationTokenSource _stop = new();
     private Task _loop = Task.CompletedTask;
     private TaskCompletionSource _synced = NewSignal();
@@ -56,6 +58,7 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
         _stream = new ReconnectingEventStream(locator, _options.Client, _options.Reconnect);
         Items = new ReadOnlyObservableCollection<ItemInfo>(_items);
         Blocks = new ReadOnlyObservableCollection<QueueBlock>(_blocks);
+        Watchers = new ReadOnlyObservableCollection<WatcherInfo>(_watchers);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -68,6 +71,9 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
     /// refresh (<see cref="EngineClient.BeginAuthRefreshAsync"/>) before it reports the login as expired.
     /// </summary>
     public event EventHandler? AuthRefreshRequested;
+
+    /// <summary>A <c>watcher.checked</c> event: a watcher's poll finished, with the items it queued (already in <see cref="Items"/>).</summary>
+    public event EventHandler<WatcherCheckedData>? WatcherChecked;
 
     /// <summary>Every event of the stream that was applied (after the store changed), including ones it does not use.</summary>
     public event EventHandler<ServerEvent>? EventReceived;
@@ -83,6 +89,9 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
 
     /// <summary>The conditions stopping new downloads; empty when the queue runs.</summary>
     public ReadOnlyObservableCollection<QueueBlock> Blocks { get; }
+
+    /// <summary>The watchers, oldest first, with their status.</summary>
+    public ReadOnlyObservableCollection<WatcherInfo> Watchers { get; }
 
     public ConnectionState State => _state;
 
@@ -266,6 +275,10 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
             {
                 AuthRefreshRequested?.Invoke(this, EventArgs.Empty);
             }
+            else if (data is WatcherCheckedData watcherChecked)
+            {
+                WatcherChecked?.Invoke(this, watcherChecked);
+            }
         });
 
         if (!consistent)
@@ -318,6 +331,12 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
                 _auth = auth.Auth;
                 OnPropertyChanged(nameof(Auth));
                 return true;
+            case WatcherUpdatedData watcher:
+                UpsertWatcher(watcher.Watcher);
+                return true;
+            case WatcherRemovedData removed:
+                RemoveWatcher(removed.WatcherId);
+                return true;
             case EngineStoppingData:
                 SetState(ConnectionState.EngineStopped);
                 return true;
@@ -339,6 +358,39 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
         }
     }
 
+    /// <summary>A watcher is added (in id order) or replaced.</summary>
+    private void UpsertWatcher(WatcherInfo watcher)
+    {
+        for (var i = 0; i < _watchers.Count; i++)
+        {
+            if (_watchers[i].Id == watcher.Id)
+            {
+                _watchers[i] = watcher;
+                return;
+            }
+
+            if (_watchers[i].Id > watcher.Id)
+            {
+                _watchers.Insert(i, watcher);
+                return;
+            }
+        }
+
+        _watchers.Add(watcher);
+    }
+
+    private void RemoveWatcher(long watcherId)
+    {
+        for (var i = 0; i < _watchers.Count; i++)
+        {
+            if (_watchers[i].Id == watcherId)
+            {
+                _watchers.RemoveAt(i);
+                return;
+            }
+        }
+    }
+
     private async Task ResyncAsync(CancellationToken cancellationToken)
     {
         var client = _stream.Client ?? throw new InvalidOperationException("Not connected.");
@@ -346,9 +398,16 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
         // Items first: info is newer than the items' sequence, and every later event is applied over both.
         var snapshot = await client.GetQueueSnapshotAsync(cancellationToken: cancellationToken);
         var info = await client.GetInfoAsync(cancellationToken);
+        var watchers = await client.GetWatchersAsync(cancellationToken);
         Apply(() =>
         {
             _items.ReplaceAll(snapshot.Items);
+            _watchers.Clear();
+            foreach (var watcher in watchers.Watchers.OrderBy(w => w.Id))
+            {
+                _watchers.Add(watcher);
+            }
+
             _blocks.Clear();
             foreach (var block in info.Blocks.Distinct())
             {

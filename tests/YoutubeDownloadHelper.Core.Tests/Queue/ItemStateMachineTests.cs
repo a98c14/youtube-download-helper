@@ -11,6 +11,7 @@ public sealed class ItemStateMachineTests
     private static readonly (ItemState From, ItemTrigger Trigger, ItemState To)[] Allowed =
     [
         (Added, Enqueue, Queued),
+        (Added, MarkSeen, Seen),
 
         (Added, Pause, Paused),
         (Queued, Pause, Paused),
@@ -113,6 +114,8 @@ public sealed class ItemStateMachineTests
     [InlineData(Removed, Remove)]
     [InlineData(Removed, Retry)]
     [InlineData(Seen, Enqueue)]
+    [InlineData(Seen, MarkSeen)]
+    [InlineData(Queued, MarkSeen)]
     [InlineData(WaitingForStream, Remove)]
     [InlineData(Recording, Remove)]
     public void Disallowed_transition(ItemState from, ItemTrigger trigger) =>
@@ -126,5 +129,9 @@ public sealed class ItemStateMachineTests
 
     [Fact]
     public void Reserved_states_are_never_entered() =>
-        Assert.DoesNotContain(ItemStateMachine.Transitions, t => t.To is WaitingForStream or Recording or Seen or Added);
+        Assert.DoesNotContain(ItemStateMachine.Transitions, t => t.To is WaitingForStream or Recording or Added);
+
+    [Fact]
+    public void Only_a_new_item_becomes_a_seen_marker() =>
+        Assert.Equal([(Added, MarkSeen)], ItemStateMachine.Transitions.Where(t => t.To == Seen).Select(t => (t.From, t.Trigger)));
 }

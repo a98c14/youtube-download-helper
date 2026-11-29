@@ -19,6 +19,7 @@ using YoutubeDownloadHelper.Core.Resolve;
 using YoutubeDownloadHelper.Core.Runner;
 using YoutubeDownloadHelper.Core.Scheduling;
 using YoutubeDownloadHelper.Core.Tools;
+using YoutubeDownloadHelper.Core.Watchers;
 using YoutubeDownloadHelper.Engine.Endpoints;
 using YoutubeDownloadHelper.Engine.Events;
 
@@ -63,7 +64,8 @@ public static class EngineHost
             .AddRunner()
             .AddAuth()
             .AddResolve()
-            .AddScheduling();
+            .AddScheduling()
+            .AddWatchers();
 
         services.AddSingleton<ApiToken>();
         services.AddSingleton<LogRedactor>();
@@ -81,6 +83,7 @@ public static class EngineHost
         services.AddHostedService<SchedulerService>();
         services.AddHostedService<ToolManagerService>();
         services.AddHostedService<AuthVerifierService>();
+        services.AddHostedService<WatcherPollerService>();
         services.AddHostedService<IdleExitService>();
 
         services.ConfigureHttpJsonOptions(o =>
@@ -131,6 +134,7 @@ public static class EngineHost
         api.MapHistoryEndpoints();
         api.MapSettingsEndpoints();
         api.MapToolsEndpoints();
+        api.MapWatchersEndpoints();
         api.MapEventsEndpoints();
         api.MapEngineEndpoints();
         return app;

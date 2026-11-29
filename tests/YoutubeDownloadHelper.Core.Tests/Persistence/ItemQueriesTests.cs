@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Core.Persistence;
 
 namespace YoutubeDownloadHelper.Core.Tests.Persistence;
@@ -117,7 +118,7 @@ public sealed class ItemQueriesTests
     public async Task Item_columns_round_trip()
     {
         await using var root = await new TestDataRoot().InitializedAsync();
-        var watcher = new WatcherEntity { Url = "https://www.youtube.com/@kanal", Kind = "Channel", PresetId = "best" };
+        var watcher = new WatcherEntity { Url = "https://www.youtube.com/@kanal", Kind = WatcherKind.Channel, PresetId = "best" };
         var item = Item("Başlık İı", ItemState.WaitingRetry, position: 1);
         item.Watcher = watcher;
         item.UploadDate = new DateOnly(2026, 2, 28);
@@ -207,7 +208,7 @@ public sealed class ItemQueriesTests
     public async Task Deleting_a_watcher_keeps_its_items_including_seen_ones()
     {
         await using var root = await new TestDataRoot().InitializedAsync();
-        var watcher = new WatcherEntity { Url = "u", Kind = "Playlist", PresetId = "best" };
+        var watcher = new WatcherEntity { Url = "u", Kind = WatcherKind.Playlist, PresetId = "best" };
         var queued = Item("from watcher", ItemState.Queued);
         var seen = Video("v1", ItemState.Seen);
         queued.Watcher = watcher;
