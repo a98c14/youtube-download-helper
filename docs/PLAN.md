@@ -115,7 +115,8 @@ tests/
   YoutubeDownloadHelper.Engine.Tests/  API integration tests via ASP.NET TestServer + fake yt-dlp.
   YoutubeDownloadHelper.Client.Tests/  API client tests (SSE reconnect/resync) against the real engine on a
                                        TestServer with fake yt-dlp, behind a test handler that drops connections.
-  YoutubeDownloadHelper.App.Tests/     View-model tests against a fake client.
+  YoutubeDownloadHelper.App.Tests/     View-model, supervisor and localization tests against a fake engine (an HTTP
+                                       handler serving the API and the event stream) and fake process launches.
   YoutubeDownloadHelper.ArchTests/     Dependency-rule tests (App ↛ Core, Core ↛ ASP.NET, etc.).
 tools/
   YoutubeDownloadHelper.FakeYtDlp/  Console app that mimics yt-dlp output/exit codes per scenario (progress, auth
@@ -653,16 +654,30 @@ output is passed through untranslated (Details/Log only).
 
 ### 7.4 Engine supervision (in YoutubeDownloadHelper.exe)
 
+- The engine supervisor is the store's `IEngineLocator` (§4.2): the store asks it before every (re)connect.
 - At startup: read the discovery file → `GET /info`. If it fails, start `YoutubeDownloadHelper.Engine.exe` (hidden, from the install
-  folder) and wait up to 15 s for it to be ready.
-- Connection lost: "Reconnecting…" banner; restart the engine with backoff (3 attempts), then an error panel with
-  **Open logs** / **Export diagnostics**.
-- **Exit:** `POST /engine/shutdown`, then quit. With "keep downloading after Exit" on, only the UI quits.
+  folder, not tied to the app's process) and wait up to 15 s for it to be ready. An attempt ends early when the engine
+  exits with a failure code; an engine that exits with `AlreadyRunning` (3) is not a failure, since the other engine
+  may still be starting. A missing executable, or a running engine of another API version, fails at once.
+- Connection lost: "Reconnecting…" banner; restart the engine with backoff (3 attempts in all, 2 s then 4 s apart; the
+  banner shows the attempt), then an error panel with **Open logs** / **Export diagnostics** (the latter once #63 adds
+  it) and **Try again**. The attempts count afresh after a connection that lasted 1 minute, so an engine that dies
+  right after every start ends at the error panel instead of restarting forever. The app's store reconnects with a
+  backoff of 250 ms up to 2 s (the engine is local).
+- **Exit:** `POST /engine/shutdown`, then quit. With "keep downloading after Exit" on (read with `GET /settings` at
+  Exit), only the UI quits. No engine is started once Exit begins. Until the tray (#54), closing the main window is
+  Exit.
 - If the UI crashes, the engine keeps running and the next UI launch reconnects. When "keep downloading after
   Exit" is off, the engine exits on its own after **10 minutes with no connected client and an idle queue**. A
   connected client is an open `GET /events` stream. The queue is idle when no item is running or waiting for a
   retry, and no item is queued (unless the user paused the queue); the engine checks every 30 s.
-- App single instance: a second `YoutubeDownloadHelper.exe` launch activates the existing window and exits.
+- App single instance: a second `YoutubeDownloadHelper.exe` launch activates the existing window and exits. A named
+  mutex and a named event, session-local and user-only, per data folder; the second launch sets the event (after
+  `AllowSetForegroundWindow`) and the first brings its window to the front. `--minimized` starts the window minimized
+  (in the tray once #54 adds it).
+- **UI development:** `--data-root <folder>` (discovery file, logs and `app.json` there; a started engine gets
+  `--Engine:DataRoot`), `--engine <exe>` and `--fake-tools <FakeYtDlp.exe>` (a started engine gets the three tool
+  overrides). `scripts/Start-DevApp.ps1` builds and runs the app that way, on an engine with FakeYtDlp.
 - Background duties while running: the 24 h browser cookie refresh and answering `auth.refreshRequested` (§5.7).
 
 ### 7.5 Localization (Turkish default, English)
@@ -673,7 +688,12 @@ output is passed through untranslated (Details/Log only).
 - **Mechanism:** `.resx` resources (`Strings.resx` = Turkish as the neutral/default culture,
   `Strings.en.resx`) with generated strongly typed accessors. XAML binds through a small `Loc` markup extension
   backed by a localization service that raises change notifications, so a language switch updates the open
-  windows live.
+  windows live. UI keys are `Area_Name` with `{0}` placeholders (code refers to them with `nameof(Strings.Key)`).
+- **Engine messages:** a resource named after the code (`error.auth.membersOnly`) with the args as named placeholders
+  (`{title}`). With no such resource, or an arg it needs missing, the app shows the engine's English `message`.
+- **Which language:** the engine's `uiLanguage` setting is the source of truth and applies once connected. The app
+  keeps the last language in `app.json` (§8) so it shows it before the engine answers (and when none does). A switch
+  in the app applies at once and is patched into the engine's settings (on the next connection when there is none).
 - **Everything user-facing is localized:** UI text, friendly error messages (by engine `code`), toasts, tray
   menu, wizard, and the plain-language parts of the diagnostics. Not localized: raw yt-dlp output, logs, the API.
 - **Formatting:** dates, sizes ("1,5 GB" vs "1.5 GB"), speeds, and ETAs use the selected UI culture.
@@ -682,8 +702,9 @@ output is passed through untranslated (Details/Log only).
   file extensions, classifier patterns, cookie names, config keys) use `Ordinal`/`OrdinalIgnoreCase` or the
   invariant culture. Analyzers CA1304/CA1305/CA1307/CA1309/CA1310/CA1311 are set to *error*. `YoutubeDownloadHelper.Engine.exe` runs
   with `CultureInfo.InvariantCulture`. The UI culture is applied only to display.
-- **Tests:** resource parity (every key exists in both languages, with matching format placeholders), and the
-  Core, Engine and Client test suites run under `tr-TR` (xUnit v3 `--culture`) as well as the default culture to
+- **Tests:** resource parity (every key exists in both languages, with matching format placeholders, and every
+  message code constant in Contracts has a translation), and the Core, Engine, Client and App test suites run under
+  `tr-TR` (xUnit v3 `--culture`) as well as the default culture to
   catch Turkish-I bugs. A canary test proves the culture switch took effect.
 - **Paths:** the default download folder `%USERPROFILE%\Downloads\Youtube İndirgeç` contains non-ASCII
   characters on purpose, so Unicode-path problems (yt-dlp, ffmpeg, Deno) surface early. M0 spike: works with
@@ -708,6 +729,7 @@ tools\<tool>\<ver>\ managed binaries (installs are staged in tools\.staging\)
 work\<itemId>\      partial downloads, per-job cookies file (a resolve outside a job: work\resolve-<guid>\)
 cache\yt-dlp\       yt-dlp's private --cache-dir
 logs\               engine-*.log, app-*.log (rolling, 14 days), jobs\<itemId>-<attempt>.log
+app.json            the app's last UI language (§7.5); the engine's settings are the source of truth
 ```
 
 Every table has an integer `id` (SQLite `AUTOINCREMENT`, so ids are never reused), `created_at` and `updated_at`;
@@ -763,7 +785,7 @@ Settings the user never changed are not stored, so they follow the current defau
 
 - Serilog, structured, rolling files for both processes; correlation by item ID and attempt. The engine writes
   `logs\engine-<yyyyMMdd>.log` (daily, also rolled at 1 GB), deletes files older than 14 days, and formats with
-  the invariant culture.
+  the invariant culture. The app writes `logs\app-<yyyyMMdd>.log` the same way.
 - Cookie values, the API token, and the `Authorization` header are **always redacted**. In the engine an enricher
   rewrites every property of every event before any sink sees it: the token wherever it appears;
   `Authorization`/`Cookie`/`Set-Cookie` header values; `Bearer`/`Basic` credentials; the value column of Netscape
@@ -775,7 +797,7 @@ Settings the user never changed are not stored, so they follow the current defau
 
 - **Unit:** state machine transitions (table-driven), error classifier against captured stderr fixtures, retry
   scheduling with a fake clock, preset → argument snapshots, watcher diffing, progress parsing, cookie merge
-  guards and the recovery ladder, resource parity. Core, Engine and Client tests also run under `tr-TR`.
+  guards and the recovery ladder, resource parity. Core, Engine, Client and App tests also run under `tr-TR`.
 - **Integration:** the real engine via `TestServer` with `YoutubeDownloadHelper.FakeYtDlp` scenarios: progress, pause/resume,
   crash recovery (kill mid-download, restart, resumes), auth → WaitingAuth → re-login, 429 backoff, tool broken →
   update → requeue, disk full block, SSE reconnect/resync.
@@ -809,7 +831,7 @@ Settings the user never changed are not stored, so they follow the current defau
 | Account flagged for automated downloading | Low / High | Concurrency 2, start jitter, watcher interval ≥30 min, staggered polls |
 | Cookies invalidated by rotation | Medium / Medium | Single engine-owned cookie lineage; three-way writeback merge; keep-alive pings; browser refresh; one-step rollback; one-click re-login as the last resort |
 | A second rotator moves the session two steps past the engine's jar (M0 spike: Google accepts only the current and previous `*PSIDTS`; yt-dlp never rotates) | Medium / High | Browser refresh starts from the engine's current jar under a lease; the WebView2 profile's cookies are deleted after every login/refresh, so nothing else holds a live copy; only verified results are kept |
-| Turkish-I / culture bugs | Medium / Medium | Ordinal/invariant rules enforced by analyzers; Core/Engine/Client tests under `tr-TR`; engine runs invariant |
+| Turkish-I / culture bugs | Medium / Medium | Ordinal/invariant rules enforced by analyzers; Core/Engine/Client/App tests under `tr-TR`; engine runs invariant |
 | Antivirus quarantines yt-dlp.exe (PyInstaller build) | Medium / Medium | Health check → `ToolsMissing` → reinstall; a note for the friends |
 | Long or Unicode paths, odd titles | Medium / Low | yt-dlp Windows filename sanitizing + title trimming; tests with real titles |
 | Local malware calls the API | Low / Medium | Token, user-only ACLs; same-user malware is out of scope (it could read browser cookies anyway) |

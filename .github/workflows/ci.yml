@@ -49,7 +49,7 @@ jobs:
         env:
           EXPECTED_TEST_CULTURE: tr-TR
         run: |
-          foreach ($p in 'Core', 'Engine', 'Client') {
+          foreach ($p in 'Core', 'Engine', 'Client', 'App') {
             dotnet test --no-build -c Release --project "tests/YoutubeDownloadHelper.$p.Tests" --culture tr-TR
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }

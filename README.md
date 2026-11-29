@@ -69,3 +69,27 @@ Stop the engine (running downloads go back to the queue and continue at the next
 ```powershell
 curl.exe -s -X POST -H $auth "$api/engine/shutdown"
 ```
+
+## UI development
+
+Run the app against an engine that uses `YoutubeDownloadHelper.FakeYtDlp` instead of yt-dlp, ffmpeg and Deno, in a
+data folder of its own (`%TEMP%\YoutubeDownloadHelper.Dev` by default; the real one is never touched):
+
+```powershell
+./scripts/Start-DevApp.ps1                       # builds Debug first
+./scripts/Start-DevApp.ps1 -Configuration Release -NoBuild
+```
+
+The script starts the engine with the fake tools, points its download folder into the dev data folder, and starts
+the app with:
+
+| Argument | Effect |
+|---|---|
+| `--data-root <folder>` | The app reads the engine's discovery file and writes its logs and `app.json` there; an engine it starts gets `--Engine:DataRoot=<folder>`. |
+| `--engine <exe>` | The engine the app starts (by default `YoutubeDownloadHelper.Engine.exe` next to the app). |
+| `--fake-tools <exe>` | An engine the app starts gets `--Engine:Tools:YtDlp`, `Ffmpeg` and `Deno` set to this executable. |
+| `--minimized` | Starts minimized (the autostart entry uses it). |
+
+Queue `https://fake.test/<scenario>` URLs to see downloads, failures and logins
+(`tools/YoutubeDownloadHelper.FakeYtDlp/README.md`). Kill the engine process to see the app reconnect and restart it;
+the app's log is `logs\app-<date>.log` in the data folder.
