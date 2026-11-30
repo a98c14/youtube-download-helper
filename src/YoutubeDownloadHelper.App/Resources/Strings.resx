@@ -1216,4 +1216,91 @@
   <data name="WatcherEditor_Save" xml:space="preserve">
     <value>Kaydet</value>
   </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>YouTube&apos;a giriş yap</value>
+  </data>
+  <data name="Login_Hint" xml:space="preserve">
+    <value>Google hesabınızla giriş yapın. Giriş bitince bu pencere kendiliğinden kapanır.</value>
+  </data>
+  <data name="Login_Starting" xml:space="preserve">
+    <value>Açılıyor…</value>
+  </data>
+  <data name="Login_WaitingForProfile" xml:space="preserve">
+    <value>Oturum yenilemesinin bitmesi bekleniyor…</value>
+  </data>
+  <data name="Login_Finishing" xml:space="preserve">
+    <value>Giriş yapıldı, tamamlanıyor…</value>
+  </data>
+  <data name="Account_LoggedIn" xml:space="preserve">
+    <value>YouTube&apos;a giriş yapıldı.</value>
+  </data>
+  <data name="Account_Imported" xml:space="preserve">
+    <value>{0} çerez içe aktarıldı.</value>
+  </data>
+  <data name="Account_ImportedSkipped" xml:space="preserve">
+    <value>{0} çerez içe aktarıldı. Çerez olmayan satırlar atlandı: {1}.</value>
+  </data>
+  <data name="Account_LoggedOut" xml:space="preserve">
+    <value>Çıkış yapıldı.</value>
+  </data>
+  <data name="Account_ProfileNotDeleted" xml:space="preserve">
+    <value>Çıkış yapıldı, ancak giriş penceresinin verileri silinemedi. Yeniden çıkış yapmayı deneyin.</value>
+  </data>
+  <data name="Account_RuntimeMissing" xml:space="preserve">
+    <value>Giriş penceresi için Microsoft Edge WebView2 Runtime gerekiyor, ancak yüklü değil. Yükleyin ya da bir cookies.txt dosyası içe aktarın.</value>
+  </data>
+  <data name="Account_LoginFailed" xml:space="preserve">
+    <value>Giriş penceresi açılamadı. Bunun yerine bir cookies.txt dosyası içe aktarabilirsiniz.</value>
+  </data>
+  <data name="Account_ReadFailed" xml:space="preserve">
+    <value>Dosya okunamadı: {0}</value>
+  </data>
+  <data name="Account_Status" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Account_LogIn" xml:space="preserve">
+    <value>YouTube&apos;a giriş yap…</value>
+  </data>
+  <data name="Account_LogOut" xml:space="preserve">
+    <value>Çıkış yap</value>
+  </data>
+  <data name="Account_Import" xml:space="preserve">
+    <value>cookies.txt içe aktar…</value>
+  </data>
+  <data name="Account_Hint" xml:space="preserve">
+    <value>Üyelere özel ve Premium videolar için giriş gerekir. Giriş, tarayıcınızdan ayrı bir pencerede yapılır.</value>
+  </data>
+  <data name="Account_ImportHint" xml:space="preserve">
+    <value>Giriş penceresi çalışmazsa, bir tarayıcı eklentisiyle dışa aktarılmış (Netscape biçiminde) bir cookies.txt dosyasını içe aktarabilirsiniz.</value>
+  </data>
+  <data name="Account_ConfirmLogOutTitle" xml:space="preserve">
+    <value>Çıkış yap</value>
+  </data>
+  <data name="Account_ConfirmLogOut" xml:space="preserve">
+    <value>YouTube girişi bu uygulamadan silinsin mi? Üyelere özel videolar için yeniden giriş yapmanız gerekecek.</value>
+  </data>
+  <data name="Account_ImportFilter" xml:space="preserve">
+    <value>Çerez dosyaları (*.txt)|*.txt|Tüm dosyalar (*.*)|*.*</value>
+  </data>
+  <data name="AuthStatus_Valid" xml:space="preserve">
+    <value>Giriş yapıldı</value>
+  </data>
+  <data name="AuthStatus_ValidAs" xml:space="preserve">
+    <value>{0} olarak giriş yapıldı</value>
+  </data>
+  <data name="AuthStatus_NotLoggedIn" xml:space="preserve">
+    <value>Giriş yapılmadı</value>
+  </data>
+  <data name="AuthStatus_Expired" xml:space="preserve">
+    <value>Girişin süresi doldu</value>
+  </data>
+  <data name="AuthStatus_Unknown" xml:space="preserve">
+    <value>Giriş doğrulanıyor…</value>
+  </data>
+  <data name="Status_Auth" xml:space="preserve">
+    <value>YouTube: {0}</value>
+  </data>
+  <data name="Status_LogIn" xml:space="preserve">
+    <value>Giriş yap</value>
+  </data>
 </root>

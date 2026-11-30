@@ -52,6 +52,8 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" />
+    <!-- The login window (PLAN.md §5.7). -->
+    <PackageReference Include="Microsoft.Web.WebView2" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Sinks.File" />

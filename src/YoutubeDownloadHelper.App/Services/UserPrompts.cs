@@ -17,6 +17,9 @@ public interface IUserPrompts
 
     /// <summary>Asks for a folder, starting in <paramref name="initialFolder"/>; null when cancelled.</summary>
     string? PickFolder(string? initialFolder);
+
+    /// <summary>Asks for a file to open (<paramref name="filter"/> as in a file dialog); null when cancelled.</summary>
+    string? PickFile(string filter);
 }
 
 public sealed class WpfUserPrompts : IUserPrompts
@@ -66,5 +69,12 @@ public sealed class WpfUserPrompts : IUserPrompts
 
         var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
         return (owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner)) == true ? dialog.FolderName : null;
+    }
+
+    public string? PickFile(string filter)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = filter, CheckFileExists = true };
+        var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+        return (owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner)) == true ? dialog.FileName : null;
     }
 }

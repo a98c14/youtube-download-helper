@@ -61,6 +61,36 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type vm:AccountSettingsViewModel}">
+      <StackPanel>
+        <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
+        <TextBlock Text="{v:Loc Account_Status}" Style="{StaticResource Label}" />
+        <TextBlock x:Name="AuthStatusText" Text="{Binding StatusText}" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <TextBlock Text="{v:Loc Account_Hint}" Style="{StaticResource Hint}" Margin="0,0,0,16" />
+        <WrapPanel>
+          <Button x:Name="LogInButton" Content="{v:Loc Account_LogIn}" Command="{Binding LogInCommand}" MinWidth="160" Margin="0,0,8,8" />
+          <Button x:Name="LogOutButton" Content="{v:Loc Account_LogOut}" Command="{Binding LogOutCommand}" MinWidth="120" Margin="0,0,8,8" />
+        </WrapPanel>
+        <Button x:Name="ImportCookiesButton" Content="{v:Loc Account_Import}" Command="{Binding ImportCommand}"
+                HorizontalAlignment="Left" MinWidth="160" Margin="0,8,0,0" />
+        <TextBlock Text="{v:Loc Account_ImportHint}" Style="{StaticResource Hint}" Margin="0,4,0,16" />
+        <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="4" Margin="0,0,0,8"
+                     Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
+        <TextBlock x:Name="AccountMessage" Text="{Binding Message}" TextWrapping="Wrap"
+                   Visibility="{Binding Message, Converter={StaticResource Present}}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type vm:PlaceholderSettingsViewModel}">
       <StackPanel>
         <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />

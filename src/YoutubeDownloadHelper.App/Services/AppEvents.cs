@@ -1,9 +1,9 @@
 namespace YoutubeDownloadHelper.App.Services;
 
 /// <summary>
-/// Requests from anywhere in the app (a toast click, the tray menu) that another part answers. Seams for later chunks:
-/// the login window (#56) handles <see cref="LoginRequested"/>, and the app update flow (#62) <see cref="UpdateRequested"/>;
-/// until then nothing does.
+/// Requests from anywhere in the app (a toast click, the tray menu) that another part answers.
+/// <see cref="AccountService"/> handles <see cref="LoginRequested"/>. Seam for a later chunk: the app update flow (#62)
+/// handles <see cref="UpdateRequested"/>; until then nothing does.
 /// </summary>
 public sealed class AppEvents
 {

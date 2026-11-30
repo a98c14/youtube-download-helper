@@ -113,6 +113,18 @@ public sealed class FakeEngine : HttpMessageHandler
     /// <summary>When set, the error <c>PATCH /settings</c> answers with (its body is still recorded in <see cref="Bodies"/>).</summary>
     public (HttpStatusCode Status, string Code)? SettingsError { get; set; }
 
+    /// <summary>
+    /// The login (<c>GET /auth</c>, <c>GET /info</c>). <c>PUT /auth/cookies</c> makes it <see cref="AuthStatus.Valid"/>,
+    /// <c>DELETE</c> <see cref="AuthStatus.NotLoggedIn"/>; both publish <c>auth.changed</c> and are recorded in <see cref="Bodies"/>.
+    /// </summary>
+    public AuthInfo Auth { get; set; } = new(AuthStatus.NotLoggedIn);
+
+    /// <summary>When set, the error <c>PUT</c> and <c>DELETE /auth/cookies</c> answer with.</summary>
+    public (HttpStatusCode Status, string Code)? AuthError { get; set; }
+
+    /// <summary>What <c>PUT /auth/cookies</c> reports as skipped lines.</summary>
+    public IReadOnlyList<int> SkippedLines { get; set; } = [];
+
     public EngineClientOptions ClientOptions => new() { Handler = this, RequestTimeout = TimeSpan.FromSeconds(5) };
 
     /// <summary>Starts it: a new token, and the discovery file.</summary>
@@ -191,6 +203,11 @@ public sealed class FakeEngine : HttpMessageHandler
             return await WatcherCommandAsync(request, path, cancellationToken);
         }
 
+        if (path == ApiRoutes.AuthCookies)
+        {
+            return await AuthCookiesAsync(request, path, cancellationToken);
+        }
+
         if (request.Method == HttpMethod.Get && path.StartsWith(ApiRoutes.Items + "/", StringComparison.Ordinal))
         {
             return long.TryParse(path[(ApiRoutes.Items.Length + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var id) && Details.TryGetValue(id, out var detail)
@@ -205,6 +222,7 @@ public sealed class FakeEngine : HttpMessageHandler
             ("GET", ApiRoutes.Items) => Json(new ItemList([.. Items.Where(i => i.Position > 0).OrderBy(i => i.Position)], Interlocked.Read(ref _sequence), null)),
             ("GET", ApiRoutes.History) => Json(new HistoryList([.. Items.Where(i => i.Position == 0).OrderByDescending(i => i.UpdatedAt)], null)),
             ("GET", ApiRoutes.Watchers) => Json(new WatcherList(Watchers)),
+            ("GET", ApiRoutes.Auth) => Json(Auth),
             ("GET", ApiRoutes.Settings) => Json(Settings),
             ("PATCH", ApiRoutes.Settings) => await PatchAsync(request, cancellationToken),
             ("POST", ApiRoutes.EngineShutdown) => Shutdown(),
@@ -289,6 +307,30 @@ public sealed class FakeEngine : HttpMessageHandler
         return Json(changed);
     }
 
+    private async Task<HttpResponseMessage> AuthCookiesAsync(HttpRequestMessage request, string path, CancellationToken cancellationToken)
+    {
+        var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+        _bodies.Enqueue($"{request.Method} {path} {body}".TrimEnd());
+        if (AuthError is { } error)
+        {
+            return Error(error.Status, error.Code);
+        }
+
+        if (request.Method == HttpMethod.Delete)
+        {
+            Auth = new AuthInfo(AuthStatus.NotLoggedIn);
+            Publish(EventTypes.AuthChanged, new AuthChangedData(Auth));
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        }
+
+        var set = JsonSerializer.Deserialize<SetCookiesRequest>(body, EngineJson.Options)!;
+        var stored = set.Cookies?.Count
+            ?? set.Netscape!.Split('\n').Count(l => l.Trim().Length > 0 && !l.StartsWith('#')) - SkippedLines.Count;
+        Auth = new AuthInfo(AuthStatus.Valid);
+        Publish(EventTypes.AuthChanged, new AuthChangedData(Auth));
+        return Json(new SetCookiesResponse(Auth, stored, SkippedLines));
+    }
+
     private void DeleteDiscoveryFile()
     {
         if (File.Exists(DiscoveryPath))
@@ -310,7 +352,7 @@ public sealed class FakeEngine : HttpMessageHandler
         ApiRoutes.Version,
         "1.0.0-fake",
         [new ToolInfo(ToolNames.YtDlp, YtDlpVersion, true), new ToolInfo(ToolNames.Ffmpeg, "7.1", true), new ToolInfo(ToolNames.Deno, "2.5.0", true)],
-        new AuthInfo(AuthStatus.NotLoggedIn),
+        Auth,
         Blocks);
 
     private async Task<HttpResponseMessage> PatchAsync(HttpRequestMessage request, CancellationToken cancellationToken)

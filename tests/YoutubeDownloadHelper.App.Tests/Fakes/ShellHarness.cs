@@ -185,6 +185,15 @@ public sealed class RecordingPrompts : IUserPrompts
         _asked.Add("folder: " + initialFolder);
         return FolderAnswer;
     }
+
+    /// <summary>What <see cref="PickFile"/> answers; null is cancel.</summary>
+    public string? FileAnswer { get; set; }
+
+    public string? PickFile(string filter)
+    {
+        _asked.Add("file: " + filter);
+        return FileAnswer;
+    }
 }
 
 /// <summary>A picker "window": <see cref="OnPick"/> plays the user (checks, opens tabs) and answers confirm or cancel.</summary>
