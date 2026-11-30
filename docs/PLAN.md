@@ -595,6 +595,7 @@ document at `/openapi/v1.json` for non-.NET clients (no `servers` entry: the bas
 | `POST /auth/refresh/begin` · `PUT /auth/refresh/complete` | Browser-refresh lease (§5.7). `begin` answers `{ leaseId, expiresAt, cookies }` (`409` `auth.notLoggedIn`, `auth.refresh.inProgress`): any token holder can read the jar, which is no new exposure, since same-user processes can already decrypt DPAPI data. `complete` takes `{ leaseId, cookies }` and answers `{ auth, stored }`; `409` `auth.refresh.noLease` / `auth.refresh.superseded`, `422` `auth.refresh.rejected` (not logged in) / `auth.refresh.unverified` (could not verify) / `auth.noYouTubeCookies` |
 | `GET /settings` · `PATCH /settings` | Settings (stored in the DB). `PATCH` changes the fields present, all or nothing (`400` `api.invalidParameter`); `concurrency` is read-only |
 | `GET /tools` · `POST /tools/check` · `POST /tools/{tool}/rollback` | Tools. `GET` answers `{ tools: [{ tool, version, installed, managed, channel, previousVersion, lastCheck }], ready, ytDlpChannel }`. `check` answers `202` and runs in the background (installs can outlast a request); `tools.changed` follows when it is done. `rollback` answers `204`; `404` `tool.unknown`; `409` `tool.notManaged` (a path override), `tool.rollback.noPreviousVersion` or `tool.rollback.previousVersionBroken`. Changing `ytDlpChannel` with `PATCH /settings` installs that channel's latest build in the background |
+| `GET /diagnostics` | Diagnostics zip (`application/zip`, §10): `summary.json` (versions, OS, culture, login status without the account), `settings.json` (anonymized: the profile folder becomes `%USERPROFILE%`), `tools.json` (as `GET /tools`), `item-events.json` (the newest 500 `item_events`), `logs/` (engine logs, the end of a file past 8 MB) and `logs/jobs/` (the newest 20 job logs). Every entry is redacted like the logs and never holds cookies or the token |
 | `GET /history?search=&cursor=&limit=` | Completed and skipped items, archive |
 | `GET /events` | SSE stream (below) |
 | `POST /engine/shutdown` | Graceful shutdown (`engine.stopping` to every stream, then running jobs go back to `Queued` with their partial files kept; every change is already committed) |
@@ -679,7 +680,9 @@ output is passed through untranslated (Details/Log only).
   - General: download folder, start with Windows, close button minimizes to tray, keep downloading after Exit.
   - Downloads: default preset, filename preview.
   - Account: status, Log in / Log out, Import cookies.txt.
-  - Updates: app version + Check now; tool versions, yt-dlp channel (stable/nightly), Roll back.
+  - Updates: app version + Check now (and Restart to update when one is found); tool versions + Check for tool
+    updates (`POST /tools/check`); yt-dlp channel (stable/nightly, saved with OK/Apply, with "only if downloads are
+    broken and a fix hasn't reached Stable yet"); Roll back yt-dlp (asks first; `POST /tools/yt-dlp/rollback`).
   - Advanced: API port, copy API token, open data folder, open logs, **Export diagnostics** (zip of logs
     with cookies/token redacted, for helping friends remotely).
 - **First-run wizard:** Welcome → download folder → install tools (progress) → YouTube login (optional;
@@ -706,8 +709,7 @@ output is passed through untranslated (Details/Log only).
   exits with a failure code; an engine that exits with `AlreadyRunning` (3) is not a failure, since the other engine
   may still be starting. A missing executable, or a running engine of another API version, fails at once.
 - Connection lost: "Reconnecting…" banner; restart the engine with backoff (3 attempts in all, 2 s then 4 s apart; the
-  banner shows the attempt), then an error panel with **Open logs** / **Export diagnostics** (the latter once #63 adds
-  it) and **Try again**. The attempts count afresh after a connection that lasted 1 minute, so an engine that dies
+  banner shows the attempt), then an error panel with **Open logs** / **Export diagnostics** and **Try again**. The attempts count afresh after a connection that lasted 1 minute, so an engine that dies
   right after every start ends at the error panel instead of restarting forever. The app's store reconnects with a
   backoff of 250 ms up to 2 s (the engine is local).
 - **Exit:** `POST /engine/shutdown`, then quit. With "keep downloading after Exit" on (read with `GET /settings` at
@@ -856,7 +858,11 @@ Settings the user never changed are not stored, so they follow the current defau
   `Authorization`/`Cookie`/`Set-Cookie` header values; `Bearer`/`Basic` credentials; the value column of Netscape
   cookie lines; and the whole value of a property named like a secret (`Authorization`, `Cookie(s)`, `Token`, …).
   Message templates are constant text and are not rewritten, so secrets must always go in properties.
-- **Export diagnostics** collects logs, the anonymized settings, tool versions, and recent `item_events`.
+- **Export diagnostics** collects logs, the anonymized settings, tool versions, and recent `item_events`. The app
+  saves one zip: the engine's `GET /diagnostics` under `engine/`, and under `app/` its own logs and a summary (app
+  version, OS, update state, whether the engine answered). The app redacts its entries the same way (the patterns are
+  shared in `YoutubeDownloadHelper.Contracts.Diagnostics.SecretRedactor`). Without an engine the zip has the app's part
+  and the reason.
 
 ## 11. Testing strategy
 

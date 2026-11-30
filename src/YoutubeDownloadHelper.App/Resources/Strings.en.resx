@@ -872,9 +872,6 @@
   <data name="Settings_Advanced" xml:space="preserve">
     <value>Advanced</value>
   </data>
-  <data name="Settings_Placeholder" xml:space="preserve">
-    <value>This page is coming soon.</value>
-  </data>
   <data name="Settings_DownloadFolder" xml:space="preserve">
     <value>Download folder</value>
   </data>
@@ -1179,5 +1176,77 @@
   <data name="Banner_RestartToUpdate" xml:space="preserve">
     <value>Restart to update</value>
     <comment>App update banner button.</comment>
+  </data>
+  <data name="Updates_AppVersion" xml:space="preserve">
+    <value>App version</value>
+  </data>
+  <data name="Updates_DevBuild" xml:space="preserve">
+    <value>development build</value>
+  </data>
+  <data name="Updates_CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Updates_Disabled" xml:space="preserve">
+    <value>Updates are checked only in the installed app.</value>
+  </data>
+  <data name="Updates_Checking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="Updates_UpToDate" xml:space="preserve">
+    <value>The app is up to date.</value>
+  </data>
+  <data name="Updates_CheckFailed" xml:space="preserve">
+    <value>Could not check for updates. See the log for details.</value>
+  </data>
+  <data name="Updates_Tools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="Updates_NotInstalled" xml:space="preserve">
+    <value>not installed</value>
+  </data>
+  <data name="Updates_NotManaged" xml:space="preserve">
+    <value>set in the engine configuration, not updated</value>
+  </data>
+  <data name="Updates_PreviousVersion" xml:space="preserve">
+    <value>previous: {0}</value>
+  </data>
+  <data name="Updates_LastCheck" xml:space="preserve">
+    <value>checked {0}</value>
+  </data>
+  <data name="Updates_CheckTools" xml:space="preserve">
+    <value>Check for tool updates</value>
+  </data>
+  <data name="Updates_ToolsChecking" xml:space="preserve">
+    <value>Checking the tools in the background; the list updates when it is done.</value>
+  </data>
+  <data name="Updates_Channel" xml:space="preserve">
+    <value>yt-dlp channel</value>
+  </data>
+  <data name="Updates_Stable" xml:space="preserve">
+    <value>Stable</value>
+  </data>
+  <data name="Updates_Nightly" xml:space="preserve">
+    <value>Nightly</value>
+  </data>
+  <data name="Updates_NightlyHint" xml:space="preserve">
+    <value>Choose Nightly only if downloads are broken and a fix hasn't reached Stable yet. Changing the channel installs that channel's latest build in the background.</value>
+  </data>
+  <data name="Updates_Rollback" xml:space="preserve">
+    <value>Roll back yt-dlp</value>
+  </data>
+  <data name="Updates_RollbackHint" xml:space="preserve">
+    <value>Goes back to the previous yt-dlp version when a new one breaks downloads.</value>
+  </data>
+  <data name="Updates_ConfirmRollback" xml:space="preserve">
+    <value>Go back from yt-dlp {0} to {1}?</value>
+  </data>
+  <data name="Updates_RolledBack" xml:space="preserve">
+    <value>yt-dlp is back at {0}.</value>
+  </data>
+  <data name="Diagnostics_Filter" xml:space="preserve">
+    <value>Zip files (*.zip)|*.zip</value>
+  </data>
+  <data name="Diagnostics_Failed" xml:space="preserve">
+    <value>Could not export the diagnostics: {0}</value>
   </data>
 </root>

@@ -91,10 +91,73 @@
       </StackPanel>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type vm:PlaceholderSettingsViewModel}">
+    <DataTemplate DataType="{x:Type vm:UpdatesSettingsViewModel}">
       <StackPanel>
         <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
-        <TextBlock Text="{v:Loc Settings_Placeholder}" Style="{StaticResource Hint}" />
+        <TextBlock Text="{v:Loc Updates_AppVersion}" Style="{StaticResource Label}" />
+        <TextBlock x:Name="AppVersionText" Text="{Binding AppVersion}" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <WrapPanel>
+          <Button x:Name="CheckAppButton" Content="{v:Loc Updates_CheckNow}" Command="{Binding CheckAppCommand}" MinWidth="120" Margin="0,0,8,8" />
+          <Button x:Name="InstallAppButton" Content="{v:Loc Banner_RestartToUpdate}" Command="{Binding InstallAppCommand}" MinWidth="160" Margin="0,0,8,8"
+                  Visibility="{Binding CanInstallApp, Converter={StaticResource Visible}}" />
+        </WrapPanel>
+        <TextBlock x:Name="AppStatusText" Text="{Binding AppStatus}" TextWrapping="Wrap" Margin="0,0,0,16"
+                   Visibility="{Binding AppStatus, Converter={StaticResource Present}}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding AppStatusIsError}" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+
+        <TextBlock Text="{v:Loc Updates_Tools}" Style="{StaticResource Label}" FontWeight="SemiBold" Margin="0,8,0,6" />
+        <ItemsControl x:Name="ToolList" ItemsSource="{Binding Tools}" Margin="0,0,0,8" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="90" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Version}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Details}" Style="{StaticResource Hint}" Margin="0" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button x:Name="CheckToolsButton" Content="{v:Loc Updates_CheckTools}" Command="{Binding CheckToolsCommand}"
+                HorizontalAlignment="Left" MinWidth="200" Margin="0,0,0,16" />
+
+        <TextBlock Text="{v:Loc Updates_Channel}" Style="{StaticResource Label}" />
+        <StackPanel Orientation="Horizontal">
+          <RadioButton x:Name="StableChannel" Content="{v:Loc Updates_Stable}" GroupName="YtDlpChannel" Margin="0,0,16,0"
+                       IsChecked="{Binding IsStable}" />
+          <RadioButton x:Name="NightlyChannel" Content="{v:Loc Updates_Nightly}" GroupName="YtDlpChannel" IsChecked="{Binding IsNightly}" />
+        </StackPanel>
+        <TextBlock Text="{v:Loc Updates_NightlyHint}" Style="{StaticResource Hint}" Margin="0,4,0,16" />
+
+        <Button x:Name="RollbackButton" Content="{v:Loc Updates_Rollback}" Command="{Binding RollbackCommand}"
+                HorizontalAlignment="Left" MinWidth="160" />
+        <TextBlock Text="{v:Loc Updates_RollbackHint}" Style="{StaticResource Hint}" Margin="0,4,0,16" />
+        <TextBlock x:Name="ToolsMessageText" Text="{Binding ToolsMessage}" TextWrapping="Wrap"
+                   Visibility="{Binding ToolsMessage, Converter={StaticResource Present}}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding ToolsMessageIsError}" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
       </StackPanel>
     </DataTemplate>
 

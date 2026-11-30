@@ -58,8 +58,7 @@ public static class AppServices
             sp.GetRequiredService<AppEvents>(),
             uiContext));
 
-        // App updates (PLAN.md §9): UpdateService answers AppEvents' update request; Settings → Updates (#63) binds
-        // to it.
+        // App updates (PLAN.md §9): UpdateService answers AppEvents' update request; Settings → Updates binds to it.
         services.AddSingleton<IAppUpdater, VelopackAppUpdater>();
         services.AddSingleton(sp => new UpdateService(
             sp.GetRequiredService<IAppUpdater>(),
@@ -70,9 +69,16 @@ public static class AppServices
             sp.GetRequiredService<ILogger<UpdateService>>(),
             uiContext));
 
-        // Seam for a later chunk: Export diagnostics (#63) replaces this. AppEvents' login request is answered by
-        // AccountService.
-        services.AddSingleton<IDiagnosticsExporter, NoDiagnosticsExporter>();
+        // Export diagnostics (PLAN.md §10). AppEvents' login request is answered by AccountService.
+        services.AddSingleton<IDiagnosticsExporter>(sp => new DiagnosticsExporter(
+            sp.GetRequiredService<EngineSession>(),
+            sp.GetRequiredService<AppPaths>(),
+            sp.GetRequiredService<IUserPrompts>(),
+            sp.GetRequiredService<IShellLauncher>(),
+            sp.GetRequiredService<LocalizationService>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<UpdateService>(),
+            sp.GetRequiredService<ILogger<DiagnosticsExporter>>()));
         services.AddSingleton<IAddItemsDialog, AddItemsDialog>();
         services.AddSingleton<IAutostart>(sp => new RegistryAutostart(sp.GetRequiredService<AppPaths>()));
         services.AddSingleton(sp => new WebViewProfile(sp.GetRequiredService<AppPaths>().WebViewProfileDir));

@@ -206,6 +206,17 @@ public sealed class RecordingPrompts : IUserPrompts
         _asked.Add("file: " + filter);
         return FileAnswer;
     }
+
+    /// <summary>What <see cref="PickSaveFile"/> answers; null is cancel.</summary>
+    public string? SaveAnswer { get; set; }
+
+    public string? PickSaveFile(string fileName, string filter)
+    {
+        _asked.Add("save: " + fileName);
+        return SaveAnswer;
+    }
+
+    public void ShowError(string title, string message) => _asked.Add("error: " + title + ": " + message);
 }
 
 /// <summary>A picker "window": <see cref="OnPick"/> plays the user (checks, opens tabs) and answers confirm or cancel.</summary>

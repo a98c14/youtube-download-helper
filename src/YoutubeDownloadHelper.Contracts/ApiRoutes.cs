@@ -123,6 +123,12 @@ public static class ApiRoutes
     /// </summary>
     public const string ToolRollback = Tools + "/{tool}/rollback";
 
+    /// <summary>
+    /// <c>GET</c>: a zip (<c>application/zip</c>) of the engine's logs, the anonymized settings, tool versions and recent
+    /// item events, with the token and cookie values redacted (PLAN.md §10).
+    /// </summary>
+    public const string Diagnostics = Base + "/diagnostics";
+
     /// <summary><c>GET</c>: the event stream (<c>text/event-stream</c>, PLAN.md §6.3); see <see cref="Events.EventTypes"/>.</summary>
     public const string Events = Base + "/events";
 
