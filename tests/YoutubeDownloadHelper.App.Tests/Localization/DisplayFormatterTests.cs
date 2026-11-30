@@ -64,4 +64,34 @@ public sealed class DisplayFormatterTests
         Assert.Matches(@"^11/29/2026 2:05\s?PM$", _format.DateTime(value).Replace(' ', ' '));
         Assert.Equal("11/29/2026", _format.Date(new DateOnly(2026, 11, 29)));
     }
+
+    [Fact]
+    public void Times_of_today_leave_out_the_date()
+    {
+        var now = new Microsoft.Extensions.Time.Testing.FakeTimeProvider(new DateTimeOffset(2026, 11, 29, 9, 0, 0, TimeSpan.Zero));
+        var format = new DisplayFormatter(_localization, TimeZoneInfo.Utc, now);
+
+        Assert.Equal("14:05", format.Time(new DateTimeOffset(2026, 11, 29, 14, 5, 0, TimeSpan.Zero)));
+        Assert.Equal("30.11.2026 08:00", format.Time(new DateTimeOffset(2026, 11, 30, 8, 0, 0, TimeSpan.Zero)));
+        Assert.Equal("29.11.2026 14:05:09", format.DateTimeWithSeconds(new DateTimeOffset(2026, 11, 29, 14, 5, 9, TimeSpan.Zero)));
+    }
+
+    [Theory]
+    [InlineData(0.0, "%0", "0%")]
+    [InlineData(0.456, "%45", "45%")]
+    [InlineData(0.999, "%99", "99%")]
+    [InlineData(1.0, "%100", "100%")]
+    [InlineData(double.NaN, "%0", "0%")]
+    public void Percentages_round_down(double fraction, string turkish, string english)
+    {
+        Assert.Equal(turkish, _format.Percent(fraction));
+        _localization.SetLanguage(UiLanguages.English);
+        Assert.Equal(english, _format.Percent(fraction));
+    }
+
+    [Theory]
+    [InlineData(0.0, "0:00")]
+    [InlineData(125.4, "2:05")]
+    [InlineData(3723.0, "1:02:03")]
+    public void Durations(double seconds, string expected) => Assert.Equal(expected, _format.Duration(seconds));
 }

@@ -7,11 +7,12 @@ namespace YoutubeDownloadHelper.App.Services;
 /// Sizes, speeds, times left and dates in the UI culture (PLAN.md §7.5): "1,5 GB" in Turkish, "1.5 GB" in English.
 /// Sizes use 1024-based units with Windows' names (KB, MB, GB, TB), as Explorer shows them.
 /// </summary>
-public sealed class DisplayFormatter(LocalizationService localization, TimeZoneInfo? timeZone = null)
+public sealed class DisplayFormatter(LocalizationService localization, TimeZoneInfo? timeZone = null, TimeProvider? time = null)
 {
     private static readonly string[] Units = ["B", "KB", "MB", "GB", "TB"];
 
     private readonly TimeZoneInfo _timeZone = timeZone ?? TimeZoneInfo.Local;
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
 
     private CultureInfo Culture => localization.Culture;
 
@@ -73,6 +74,30 @@ public sealed class DisplayFormatter(LocalizationService localization, TimeZoneI
     /// <summary>Local date and time in the culture's short pattern, e.g. <c>29.11.2026 14:05</c> or <c>11/29/2026 2:05 PM</c>.</summary>
     public string DateTime(DateTimeOffset value) => TimeZoneInfo.ConvertTime(value, _timeZone).ToString("g", Culture);
 
+    /// <summary>Local date and time with seconds, for logs: e.g. <c>29.11.2026 14:05:09</c>.</summary>
+    public string DateTimeWithSeconds(DateTimeOffset value) => TimeZoneInfo.ConvertTime(value, _timeZone).ToString("G", Culture);
+
     /// <summary>A date in the culture's short pattern.</summary>
     public string Date(DateOnly value) => value.ToString("d", Culture);
+
+    /// <summary>Local time of day in the culture's short pattern, e.g. <c>14:05</c> or <c>2:05 PM</c>; with the date when not today.</summary>
+    public string Time(DateTimeOffset value)
+    {
+        var local = TimeZoneInfo.ConvertTime(value, _timeZone);
+        var today = TimeZoneInfo.ConvertTime(_time.GetUtcNow(), _timeZone).Date;
+        return local.Date == today ? local.ToString("t", Culture) : local.ToString("g", Culture);
+    }
+
+    /// <summary>A video's length, e.g. <c>3:05</c> or <c>1:02:03</c>.</summary>
+    public string Duration(double seconds)
+    {
+        var t = TimeSpan.FromSeconds(Math.Round(Math.Max(seconds, 0)));
+        return t.TotalHours >= 1
+            ? string.Create(Culture, $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}")
+            : string.Create(Culture, $"{t.Minutes}:{t.Seconds:00}");
+    }
+
+    /// <summary>A fraction as a whole percentage, rounded down (100 only when done): <c>%45</c> in Turkish, <c>45%</c> in English.</summary>
+    public string Percent(double fraction) =>
+        (Math.Floor((Math.Clamp(double.IsFinite(fraction) ? fraction : 0, 0, 1) * 100) + 1e-9) / 100).ToString("P0", Culture);
 }

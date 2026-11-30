@@ -14,8 +14,9 @@ namespace YoutubeDownloadHelper.App.ViewModels;
 public sealed record LanguageOption(string Code, string NativeName);
 
 /// <summary>
-/// The main window's shell (PLAN.md §7.1, §7.4): the status bar (engine connection, yt-dlp version), the
-/// "Reconnecting…" banner, and the error panel when the engine cannot be started. The queue (#52) goes in its middle.
+/// The main window (PLAN.md §7.1, §7.4): the toolbar, the sidebar and queue table (<see cref="Queue"/>), the details
+/// pane (<see cref="Details"/>), the queue-block banners, the status bar (engine connection, total speed, yt-dlp
+/// version), the "Reconnecting…" banner, and the error panel when the engine cannot be started.
 /// </summary>
 public sealed partial class MainWindowViewModel : ObservableObject
 {
@@ -26,6 +27,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IShellLauncher _shell;
     private readonly AppPaths _paths;
     private readonly EngineSupervisorOptions _supervisorOptions;
+    private readonly IAddItemsDialog _addDialog;
+    private readonly ISettingsWindow _settings;
 
     public MainWindowViewModel(
         EngineSession session,
@@ -34,8 +37,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IDiagnosticsExporter diagnostics,
         IShellLauncher shell,
         AppPaths paths,
+        QueueViewModel queue,
+        ItemDetailsViewModel details,
+        IAddItemsDialog addDialog,
+        ISettingsWindow settings,
         EngineSupervisorOptions? supervisorOptions = null)
     {
+        ArgumentNullException.ThrowIfNull(queue);
+        Queue = queue;
+        Details = details;
+        Blocks = new BlockBannersViewModel(session, localization, queue.ResumeQueueCommand);
+        _addDialog = addDialog;
+        _settings = settings;
         _session = session;
         _localization = localization;
         _languages = languages;
@@ -49,6 +62,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     public static string Title => AppIdentity.DisplayName;
+
+    public QueueViewModel Queue { get; }
+
+    public ItemDetailsViewModel Details { get; }
+
+    public BlockBannersViewModel Blocks { get; }
+
+    /// <summary>The queue shows while connected, and while reconnecting (as it was last known).</summary>
+    public bool ShowMain => Status is EngineConnectionStatus.Connected or EngineConnectionStatus.Reconnecting;
+
+    public bool CanOpenSettings => _settings.IsAvailable;
 
     public IReadOnlyList<LanguageOption> Languages { get; } =
     [
@@ -124,6 +148,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void Retry() => _session.Supervisor.Retry();
 
+    [RelayCommand(CanExecute = nameof(IsConnected))]
+    private void Add() => _addDialog.Show();
+
+    [RelayCommand(CanExecute = nameof(CanOpenSettings))]
+    private void OpenSettings() => _settings.Show();
+
     [RelayCommand]
     private void OpenLogs() => _shell.OpenFolder(_paths.LogsDir);
 
@@ -139,5 +169,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>Every derived text changes with the status and the language.</summary>
-    private void Refresh() => OnPropertyChanged(string.Empty);
+    private void Refresh()
+    {
+        OnPropertyChanged(string.Empty);
+        AddCommand.NotifyCanExecuteChanged();
+    }
 }

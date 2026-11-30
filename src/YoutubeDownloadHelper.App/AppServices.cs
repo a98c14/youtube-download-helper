@@ -40,7 +40,7 @@ public static class AppServices
         services.AddSingleton<EngineSupervisor>();
         services.AddSingleton(sp => new EngineStore(
             sp.GetRequiredService<EngineSupervisor>(),
-            new EngineStoreOptions { SynchronizationContext = uiContext, Reconnect = StoreReconnect }));
+            new EngineStoreOptions { SynchronizationContext = uiContext, Reconnect = StoreReconnect, IncludeHistory = true }));
         services.AddSingleton(sp => new EngineSession(
             sp.GetRequiredService<EngineSupervisor>(),
             sp.GetRequiredService<EngineStore>(),
@@ -48,10 +48,16 @@ public static class AppServices
             sp.GetRequiredService<ILogger<EngineSession>>()));
         services.AddSingleton<LanguageSwitcher>();
 
-        // Seam for a later chunk: Export diagnostics (#63) replaces the no-op.
+        // Seams for later chunks: Export diagnostics (#63), the Add dialog (#53) and the Settings window (#55) replace
+        // these.
         services.AddSingleton<IDiagnosticsExporter, NoDiagnosticsExporter>();
+        services.AddSingleton<IAddItemsDialog, PlaceholderAddItemsDialog>();
+        services.AddSingleton<ISettingsWindow, NoSettingsWindow>();
         services.AddSingleton<IShellLauncher, ShellLauncher>();
+        services.AddSingleton<IUserPrompts, WpfUserPrompts>();
 
+        services.AddSingleton<QueueViewModel>();
+        services.AddSingleton<ItemDetailsViewModel>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<MainWindow>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });

@@ -26,10 +26,15 @@ public sealed class ShellHarness : IAsyncDisposable
         {
             Client = Engine.ClientOptions,
             Reconnect = new ReconnectPolicy(TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(100)),
+            IncludeHistory = true,
         });
         Session = new EngineSession(Supervisor, Store);
         Languages = new LanguageSwitcher(Localization, Preferences, Session);
-        ViewModel = new MainWindowViewModel(Session, Localization, Languages, new NoDiagnosticsExporter(), Shell, Paths, SupervisorOptions);
+        Format = new DisplayFormatter(Localization, TimeZoneInfo.Utc);
+        Queue = new QueueViewModel(Session, Localization, Format, Shell, Prompts);
+        Details = new ItemDetailsViewModel(Session, Queue, Localization, Format);
+        ViewModel = new MainWindowViewModel(
+            Session, Localization, Languages, new NoDiagnosticsExporter(), Shell, Paths, Queue, Details, AddDialog, new NoSettingsWindow(), SupervisorOptions);
     }
 
     public static EngineSupervisorOptions SupervisorOptions { get; } = new()
@@ -64,7 +69,30 @@ public sealed class ShellHarness : IAsyncDisposable
 
     public RecordingShell Shell { get; } = new();
 
+    public RecordingPrompts Prompts { get; } = new();
+
+    public RecordingAddDialog AddDialog { get; } = new();
+
+    public DisplayFormatter Format { get; }
+
+    public QueueViewModel Queue { get; }
+
+    public ItemDetailsViewModel Details { get; }
+
     public MainWindowViewModel ViewModel { get; }
+
+    /// <summary>Reads view-model state while the store does not change it (it changes on its own thread in tests).</summary>
+    public T Read<T>(Func<T> read)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        lock (Store.SyncRoot)
+        {
+            return read();
+        }
+    }
+
+    /// <summary>Waits until the condition holds, checked while the store does not change.</summary>
+    public Task Until(Func<bool> condition, string? because = null) => Eventually.True(() => Read(condition), because);
 
     public async Task StartAndWaitAsync()
     {
@@ -91,11 +119,57 @@ public sealed class RecordingShell : IShellLauncher
 {
     private readonly List<string> _opened = [];
 
+    /// <summary>What was opened: a folder's path, <c>file:</c> and <c>select:</c> paths.</summary>
     public IReadOnlyList<string> Opened => _opened;
+
+    /// <summary>What opening a file or showing it answers.</summary>
+    public bool Succeeds { get; set; } = true;
 
     public bool OpenFolder(string path)
     {
         _opened.Add(path);
         return true;
     }
+
+    public bool OpenFile(string path)
+    {
+        _opened.Add("file:" + path);
+        return Succeeds;
+    }
+
+    public bool ShowInFolder(string path)
+    {
+        _opened.Add("select:" + path);
+        return Succeeds;
+    }
+}
+
+public sealed class RecordingPrompts : IUserPrompts
+{
+    private readonly List<string> _asked = [];
+
+    public IReadOnlyList<string> Asked => _asked;
+
+    public bool Answer { get; set; } = true;
+
+    public string? Clipboard { get; private set; }
+
+    public bool Confirm(string title, string message)
+    {
+        _asked.Add(title + ": " + message);
+        return Answer;
+    }
+
+    public bool CopyText(string text)
+    {
+        Clipboard = text;
+        return true;
+    }
+}
+
+public sealed class RecordingAddDialog : IAddItemsDialog
+{
+    public int Shown { get; private set; }
+
+    public void Show() => Shown++;
 }

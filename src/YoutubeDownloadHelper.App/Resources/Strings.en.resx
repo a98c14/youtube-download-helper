@@ -110,9 +110,6 @@
     <value>Export diagnostics</value>
     <comment>Button.</comment>
   </data>
-  <data name="Main_Placeholder" xml:space="preserve">
-    <value>The download queue will appear here.</value>
-  </data>
   <data name="Format_Speed" xml:space="preserve">
     <value>{0}/s</value>
     <comment>{0}: a size, e.g. 1,5 MB.</comment>
@@ -397,5 +394,356 @@
   <data name="notify.watcher.newItems" xml:space="preserve">
     <value>{title}: {count} new videos</value>
     <comment>The count is at least 1.</comment>
+  </data>
+  <data name="Toolbar_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Toolbar_Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Toolbar_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Toolbar_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Toolbar_Top" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="Toolbar_Bottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="Toolbar_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Toolbar_Search" xml:space="preserve">
+    <value>Search (title, channel, link)</value>
+  </data>
+  <data name="Sidebar_Status" xml:space="preserve">
+    <value>STATUS</value>
+  </data>
+  <data name="Filter_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Filter_Downloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
+  <data name="Filter_Queued" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="Filter_Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Filter_Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Filter_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Filter_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Column_Position" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Column_Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Column_Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Column_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Column_Progress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Column_Speed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Column_Eta" xml:space="preserve">
+    <value>ETA</value>
+  </data>
+  <data name="Column_Preset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Column_Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Default columns</value>
+  </data>
+  <data name="State_Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="State_Queued" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="State_Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="State_Resolving" xml:space="preserve">
+    <value>Getting info</value>
+  </data>
+  <data name="State_Downloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
+  <data name="State_PostProcessing" xml:space="preserve">
+    <value>Processing</value>
+  </data>
+  <data name="State_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="State_WaitingRetry" xml:space="preserve">
+    <value>Waiting to retry</value>
+  </data>
+  <data name="State_WaitingRetryAt" xml:space="preserve">
+    <value>Retrying at {0}</value>
+  </data>
+  <data name="State_WaitingAuth" xml:space="preserve">
+    <value>Waiting for login</value>
+  </data>
+  <data name="State_WaitingToolFix" xml:space="preserve">
+    <value>Waiting for a tool update</value>
+  </data>
+  <data name="State_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="State_Skipped" xml:space="preserve">
+    <value>Already downloaded</value>
+  </data>
+  <data name="State_Seen" xml:space="preserve">
+    <value>Seen</value>
+  </data>
+  <data name="State_Removed" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="State_WaitingForStream" xml:space="preserve">
+    <value>Waiting for the stream</value>
+  </data>
+  <data name="State_Recording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="Menu_OpenFile" xml:space="preserve">
+    <value>Open file</value>
+  </data>
+  <data name="Menu_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Menu_CopyUrl" xml:space="preserve">
+    <value>Copy URL</value>
+  </data>
+  <data name="Menu_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Menu_Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Menu_Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Menu_MoveTop" xml:space="preserve">
+    <value>Move to top</value>
+  </data>
+  <data name="Menu_MoveBottom" xml:space="preserve">
+    <value>Move to bottom</value>
+  </data>
+  <data name="Menu_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Menu_RemoveAndDelete" xml:space="preserve">
+    <value>Remove and delete files</value>
+  </data>
+  <data name="Confirm_DeleteTitle" xml:space="preserve">
+    <value>Delete the files?</value>
+  </data>
+  <data name="Confirm_DeleteOne" xml:space="preserve">
+    <value>&quot;{0}&quot; will be removed and its downloaded file deleted. This cannot be undone.</value>
+  </data>
+  <data name="Confirm_DeleteMany" xml:space="preserve">
+    <value>{0} items will be removed and their downloaded files deleted. This cannot be undone.</value>
+  </data>
+  <data name="Block_PausedByUser" xml:space="preserve">
+    <value>Downloads are paused.</value>
+  </data>
+  <data name="Block_ResumeAll" xml:space="preserve">
+    <value>Resume all</value>
+  </data>
+  <data name="Banner_Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Notice_EngineUnreachable" xml:space="preserve">
+    <value>Could not reach the engine. Try again in a moment.</value>
+  </data>
+  <data name="Notice_OpenFailed" xml:space="preserve">
+    <value>Could not open {0}</value>
+  </data>
+  <data name="Notice_ClipboardBusy" xml:space="preserve">
+    <value>Another app is using the clipboard. Try again.</value>
+  </data>
+  <data name="Status_TotalSpeed" xml:space="preserve">
+    <value>↓ {0}</value>
+  </data>
+  <data name="Queue_Empty" xml:space="preserve">
+    <value>The queue is empty. Click Add to download something.</value>
+  </data>
+  <data name="Queue_NoMatch" xml:space="preserve">
+    <value>Nothing to show here.</value>
+  </data>
+  <data name="Details_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Details_Attempts" xml:space="preserve">
+    <value>Attempts &amp; errors</value>
+  </data>
+  <data name="Details_Log" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="Details_None" xml:space="preserve">
+    <value>Select an item to see its details.</value>
+  </data>
+  <data name="Details_Many" xml:space="preserve">
+    <value>{0} items selected.</value>
+  </data>
+  <data name="Details_Url" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Details_File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Details_DefaultFolder" xml:space="preserve">
+    <value>The download folder (a folder per channel)</value>
+  </data>
+  <data name="Details_Preset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Details_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Details_Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Details_Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Details_UploadDate" xml:space="preserve">
+    <value>Uploaded</value>
+  </data>
+  <data name="Details_Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Details_Updated" xml:space="preserve">
+    <value>Last change</value>
+  </data>
+  <data name="Details_NextAttempt" xml:space="preserve">
+    <value>Next attempt</value>
+  </data>
+  <data name="Details_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Badge_Members" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="Badge_Premium" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="Badge_Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Badge_Upcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="Badge_WasLive" xml:space="preserve">
+    <value>Past stream</value>
+  </data>
+  <data name="Attempt_Title" xml:space="preserve">
+    <value>Attempt {0}</value>
+  </data>
+  <data name="Attempt_Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Attempt_ExitCode" xml:space="preserve">
+    <value>exit code {0}</value>
+  </data>
+  <data name="Attempt_Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Attempt_None" xml:space="preserve">
+    <value>No attempts yet.</value>
+  </data>
+  <data name="Log_Output" xml:space="preserve">
+    <value>Output of the latest run</value>
+  </data>
+  <data name="Log_None" xml:space="preserve">
+    <value>Nothing logged yet.</value>
+  </data>
+  <data name="AddPlaceholder_Title" xml:space="preserve">
+    <value>Add downloads</value>
+  </data>
+  <data name="AddPlaceholder_Prompt" xml:space="preserve">
+    <value>Paste one link per line. Playlists and channels are added with all their videos.</value>
+  </data>
+  <data name="AddPlaceholder_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AddPlaceholder_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="AddPlaceholder_Result" xml:space="preserve">
+    <value>{0} added, {1} not added. {2}</value>
+  </data>
+  <data name="added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="watcher.seen" xml:space="preserve">
+    <value>Seen by a watcher</value>
+  </data>
+  <data name="user.pause" xml:space="preserve">
+    <value>Paused by you</value>
+  </data>
+  <data name="user.resume" xml:space="preserve">
+    <value>Resumed by you</value>
+  </data>
+  <data name="user.retry" xml:space="preserve">
+    <value>Retried by you</value>
+  </data>
+  <data name="user.remove" xml:space="preserve">
+    <value>Removed by you</value>
+  </data>
+  <data name="engine.interrupted" xml:space="preserve">
+    <value>The engine stopped unexpectedly</value>
+  </data>
+  <data name="engine.stopped" xml:space="preserve">
+    <value>The engine was shut down</value>
+  </data>
+  <data name="job.started" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="job.metadataResolved" xml:space="preserve">
+    <value>Got the video&apos;s details</value>
+  </data>
+  <data name="job.postProcessing" xml:space="preserve">
+    <value>Processing</value>
+  </data>
+  <data name="job.completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="job.inArchive" xml:space="preserve">
+    <value>Already downloaded</value>
+  </data>
+  <data name="retry.due" xml:space="preserve">
+    <value>Time to retry</value>
+  </data>
+  <data name="auth.restored" xml:space="preserve">
+    <value>The login works again</value>
+  </data>
+  <data name="tool.fixed" xml:space="preserve">
+    <value>The tools were updated</value>
   </data>
 </root>

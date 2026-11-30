@@ -52,7 +52,7 @@ public sealed partial class LanguageSwitcher
 
         _version++;
         _localization.SetLanguage(language);
-        _preferences.Save(new AppPreferences(_localization.Language));
+        _preferences.Update(p => p with { UiLanguage = _localization.Language });
         _unsent = _localization.Language;
         if (_session.Store.Client is { } client)
         {
@@ -95,7 +95,7 @@ public sealed partial class LanguageSwitcher
             // A switch in the app while the settings were on their way wins.
             if (version == _version && _unsent is null && _localization.SetLanguage(settings.UiLanguage))
             {
-                _preferences.Save(new AppPreferences(_localization.Language));
+                _preferences.Update(p => p with { UiLanguage = _localization.Language });
             }
         }
         catch (Exception ex) when (IsEngineProblem(ex))

@@ -110,9 +110,6 @@
     <value>Tanılama bilgilerini dışa aktar</value>
     <comment>Button.</comment>
   </data>
-  <data name="Main_Placeholder" xml:space="preserve">
-    <value>İndirme kuyruğu burada görünecek.</value>
-  </data>
   <data name="Format_Speed" xml:space="preserve">
     <value>{0}/sn</value>
     <comment>{0}: a size, e.g. 1,5 MB.</comment>
@@ -396,5 +393,473 @@
   </data>
   <data name="notify.watcher.newItems" xml:space="preserve">
     <value>{title}: {count} yeni video</value>
+  </data>
+  <data name="Toolbar_Add" xml:space="preserve">
+    <value>Ekle</value>
+    <comment>Toolbar: opens the Add dialog.</comment>
+  </data>
+  <data name="Toolbar_Resume" xml:space="preserve">
+    <value>Sürdür</value>
+    <comment>Toolbar: resumes the selected paused items.</comment>
+  </data>
+  <data name="Toolbar_Pause" xml:space="preserve">
+    <value>Duraklat</value>
+    <comment>Toolbar: pauses the selected items.</comment>
+  </data>
+  <data name="Toolbar_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+    <comment>Toolbar: removes the selected items (files are kept).</comment>
+  </data>
+  <data name="Toolbar_Top" xml:space="preserve">
+    <value>En üste</value>
+    <comment>Toolbar: moves the selected items to the top of the queue.</comment>
+  </data>
+  <data name="Toolbar_Bottom" xml:space="preserve">
+    <value>En alta</value>
+    <comment>Toolbar: moves the selected items to the bottom of the queue.</comment>
+  </data>
+  <data name="Toolbar_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+    <comment>Toolbar.</comment>
+  </data>
+  <data name="Toolbar_Search" xml:space="preserve">
+    <value>Ara (başlık, kanal, bağlantı)</value>
+    <comment>Toolbar: the search box&apos;s hint.</comment>
+  </data>
+  <data name="Sidebar_Status" xml:space="preserve">
+    <value>DURUM</value>
+    <comment>Sidebar section header.</comment>
+  </data>
+  <data name="Filter_All" xml:space="preserve">
+    <value>Tümü</value>
+    <comment>Sidebar: the queue and the completed downloads.</comment>
+  </data>
+  <data name="Filter_Downloading" xml:space="preserve">
+    <value>İndiriliyor</value>
+    <comment>Sidebar.</comment>
+  </data>
+  <data name="Filter_Queued" xml:space="preserve">
+    <value>Sırada</value>
+    <comment>Sidebar.</comment>
+  </data>
+  <data name="Filter_Paused" xml:space="preserve">
+    <value>Duraklatıldı</value>
+    <comment>Sidebar.</comment>
+  </data>
+  <data name="Filter_Waiting" xml:space="preserve">
+    <value>Bekliyor</value>
+    <comment>Sidebar: waiting for a retry, a login or a tool update.</comment>
+  </data>
+  <data name="Filter_Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+    <comment>Sidebar: completed and already downloaded.</comment>
+  </data>
+  <data name="Filter_Failed" xml:space="preserve">
+    <value>Başarısız</value>
+    <comment>Sidebar.</comment>
+  </data>
+  <data name="Column_Position" xml:space="preserve">
+    <value>#</value>
+    <comment>Queue column: the place in the queue.</comment>
+  </data>
+  <data name="Column_Title" xml:space="preserve">
+    <value>Başlık</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Channel" xml:space="preserve">
+    <value>Kanal</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Status" xml:space="preserve">
+    <value>Durum</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Progress" xml:space="preserve">
+    <value>İlerleme</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Boyut</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Speed" xml:space="preserve">
+    <value>Hız</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Eta" xml:space="preserve">
+    <value>Kalan</value>
+    <comment>Queue column: time left.</comment>
+  </data>
+  <data name="Column_Preset" xml:space="preserve">
+    <value>Kalite</value>
+    <comment>Queue column: the quality preset.</comment>
+  </data>
+  <data name="Column_Added" xml:space="preserve">
+    <value>Eklenme</value>
+    <comment>Queue column: when the item was added.</comment>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Varsayılan sütunlar</value>
+    <comment>Column header menu: restores the default columns.</comment>
+  </data>
+  <data name="State_Added" xml:space="preserve">
+    <value>Eklendi</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Queued" xml:space="preserve">
+    <value>Sırada</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Paused" xml:space="preserve">
+    <value>Duraklatıldı</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Resolving" xml:space="preserve">
+    <value>Bilgi alınıyor</value>
+    <comment>Item state: yt-dlp reads the video&apos;s details.</comment>
+  </data>
+  <data name="State_Downloading" xml:space="preserve">
+    <value>İndiriliyor</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_PostProcessing" xml:space="preserve">
+    <value>İşleniyor</value>
+    <comment>Item state: merging, converting.</comment>
+  </data>
+  <data name="State_Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_WaitingRetry" xml:space="preserve">
+    <value>Yeniden denenecek</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_WaitingRetryAt" xml:space="preserve">
+    <value>{0} yeniden denenecek</value>
+    <comment>Item state. {0}: a time.</comment>
+  </data>
+  <data name="State_WaitingAuth" xml:space="preserve">
+    <value>Giriş bekleniyor</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_WaitingToolFix" xml:space="preserve">
+    <value>Araç güncellemesi bekleniyor</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Failed" xml:space="preserve">
+    <value>Başarısız</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Skipped" xml:space="preserve">
+    <value>Zaten indirilmiş</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Seen" xml:space="preserve">
+    <value>Görüldü</value>
+    <comment>Item state: a watcher saw the video but did not queue it.</comment>
+  </data>
+  <data name="State_Removed" xml:space="preserve">
+    <value>Kaldırıldı</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_WaitingForStream" xml:space="preserve">
+    <value>Yayın bekleniyor</value>
+    <comment>Item state (reserved for v2).</comment>
+  </data>
+  <data name="State_Recording" xml:space="preserve">
+    <value>Kaydediliyor</value>
+    <comment>Item state (reserved for v2).</comment>
+  </data>
+  <data name="Menu_OpenFile" xml:space="preserve">
+    <value>Dosyayı aç</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_OpenFolder" xml:space="preserve">
+    <value>Klasörü aç</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_CopyUrl" xml:space="preserve">
+    <value>Bağlantıyı kopyala</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_Pause" xml:space="preserve">
+    <value>Duraklat</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_Resume" xml:space="preserve">
+    <value>Sürdür</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_MoveTop" xml:space="preserve">
+    <value>En üste taşı</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_MoveBottom" xml:space="preserve">
+    <value>En alta taşı</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+    <comment>Row menu: the files are kept.</comment>
+  </data>
+  <data name="Menu_RemoveAndDelete" xml:space="preserve">
+    <value>Kaldır ve dosyaları sil</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Confirm_DeleteTitle" xml:space="preserve">
+    <value>Dosyalar silinsin mi?</value>
+    <comment>Confirmation title.</comment>
+  </data>
+  <data name="Confirm_DeleteOne" xml:space="preserve">
+    <value>&quot;{0}&quot; kaldırılacak ve indirilen dosyası silinecek. Bu geri alınamaz.</value>
+    <comment>{0}: the title.</comment>
+  </data>
+  <data name="Confirm_DeleteMany" xml:space="preserve">
+    <value>{0} öğe kaldırılacak ve indirilen dosyaları silinecek. Bu geri alınamaz.</value>
+    <comment>{0}: how many.</comment>
+  </data>
+  <data name="Block_PausedByUser" xml:space="preserve">
+    <value>İndirmeler duraklatıldı.</value>
+    <comment>Banner: the user paused the whole queue.</comment>
+  </data>
+  <data name="Block_ResumeAll" xml:space="preserve">
+    <value>Tümünü sürdür</value>
+    <comment>Banner button.</comment>
+  </data>
+  <data name="Banner_Dismiss" xml:space="preserve">
+    <value>Kapat</value>
+    <comment>Banner close button&apos;s tooltip.</comment>
+  </data>
+  <data name="Notice_EngineUnreachable" xml:space="preserve">
+    <value>Motora ulaşılamadı. Biraz sonra yeniden deneyin.</value>
+    <comment>Notice after a command failed.</comment>
+  </data>
+  <data name="Notice_OpenFailed" xml:space="preserve">
+    <value>Açılamadı: {0}</value>
+    <comment>Notice. {0}: a file or folder path.</comment>
+  </data>
+  <data name="Notice_ClipboardBusy" xml:space="preserve">
+    <value>Pano şu anda başka bir uygulamada. Yeniden deneyin.</value>
+    <comment>Notice.</comment>
+  </data>
+  <data name="Status_TotalSpeed" xml:space="preserve">
+    <value>↓ {0}</value>
+    <comment>Status bar: total download speed. {0}: a speed.</comment>
+  </data>
+  <data name="Queue_Empty" xml:space="preserve">
+    <value>Kuyruk boş. İndirme eklemek için Ekle&apos;ye tıklayın.</value>
+    <comment>Queue table, when there are no items.</comment>
+  </data>
+  <data name="Queue_NoMatch" xml:space="preserve">
+    <value>Burada gösterilecek öğe yok.</value>
+    <comment>Queue table, when the filter or search hides every item.</comment>
+  </data>
+  <data name="Details_General" xml:space="preserve">
+    <value>Genel</value>
+    <comment>Details tab.</comment>
+  </data>
+  <data name="Details_Attempts" xml:space="preserve">
+    <value>Denemeler ve hatalar</value>
+    <comment>Details tab.</comment>
+  </data>
+  <data name="Details_Log" xml:space="preserve">
+    <value>Günlük</value>
+    <comment>Details tab.</comment>
+  </data>
+  <data name="Details_None" xml:space="preserve">
+    <value>Ayrıntılarını görmek için bir öğe seçin.</value>
+    <comment>Details pane, nothing selected.</comment>
+  </data>
+  <data name="Details_Many" xml:space="preserve">
+    <value>{0} öğe seçili.</value>
+    <comment>Details pane. {0}: how many.</comment>
+  </data>
+  <data name="Details_Url" xml:space="preserve">
+    <value>Bağlantı</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_File" xml:space="preserve">
+    <value>Dosya</value>
+    <comment>Details label: the downloaded file.</comment>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Klasör</value>
+    <comment>Details label: where the file will go.</comment>
+  </data>
+  <data name="Details_DefaultFolder" xml:space="preserve">
+    <value>İndirme klasörü (kanala göre alt klasör)</value>
+    <comment>Details: the item has no folder of its own.</comment>
+  </data>
+  <data name="Details_Preset" xml:space="preserve">
+    <value>Kalite</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Status" xml:space="preserve">
+    <value>Durum</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Channel" xml:space="preserve">
+    <value>Kanal</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Duration" xml:space="preserve">
+    <value>Süre</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_UploadDate" xml:space="preserve">
+    <value>Yüklenme tarihi</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Added" xml:space="preserve">
+    <value>Eklenme</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Updated" xml:space="preserve">
+    <value>Son değişiklik</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_NextAttempt" xml:space="preserve">
+    <value>Sonraki deneme</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Error" xml:space="preserve">
+    <value>Hata</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Badge_Members" xml:space="preserve">
+    <value>Üyelere özel</value>
+    <comment>Badge: members-only video.</comment>
+  </data>
+  <data name="Badge_Premium" xml:space="preserve">
+    <value>Premium</value>
+    <comment>Badge: YouTube Premium video.</comment>
+  </data>
+  <data name="Badge_Live" xml:space="preserve">
+    <value>Canlı</value>
+    <comment>Badge: a live stream.</comment>
+  </data>
+  <data name="Badge_Upcoming" xml:space="preserve">
+    <value>Yakında</value>
+    <comment>Badge: a scheduled live stream or premiere.</comment>
+  </data>
+  <data name="Badge_WasLive" xml:space="preserve">
+    <value>Geçmiş yayın</value>
+    <comment>Badge: a recorded live stream.</comment>
+  </data>
+  <data name="Attempt_Title" xml:space="preserve">
+    <value>Deneme {0}</value>
+    <comment>{0}: the attempt&apos;s number.</comment>
+  </data>
+  <data name="Attempt_Running" xml:space="preserve">
+    <value>Sürüyor</value>
+    <comment>An attempt still running.</comment>
+  </data>
+  <data name="Attempt_ExitCode" xml:space="preserve">
+    <value>çıkış kodu {0}</value>
+    <comment>{0}: yt-dlp&apos;s exit code.</comment>
+  </data>
+  <data name="Attempt_Details" xml:space="preserve">
+    <value>Ayrıntılar</value>
+    <comment>Expander with yt-dlp&apos;s raw output.</comment>
+  </data>
+  <data name="Attempt_None" xml:space="preserve">
+    <value>Henüz deneme yok.</value>
+    <comment>Attempts tab.</comment>
+  </data>
+  <data name="Log_Output" xml:space="preserve">
+    <value>Son çalıştırmanın çıktısı</value>
+    <comment>Log tab: yt-dlp&apos;s raw output.</comment>
+  </data>
+  <data name="Log_None" xml:space="preserve">
+    <value>Henüz kayıt yok.</value>
+    <comment>Log tab.</comment>
+  </data>
+  <data name="AddPlaceholder_Title" xml:space="preserve">
+    <value>İndirme ekle</value>
+    <comment>The Add placeholder dialog&apos;s title.</comment>
+  </data>
+  <data name="AddPlaceholder_Prompt" xml:space="preserve">
+    <value>Her satıra bir bağlantı yapıştırın. Oynatma listeleri ve kanallar tüm videolarıyla eklenir.</value>
+    <comment>Add placeholder dialog.</comment>
+  </data>
+  <data name="AddPlaceholder_Add" xml:space="preserve">
+    <value>Ekle</value>
+    <comment>Add placeholder dialog button.</comment>
+  </data>
+  <data name="AddPlaceholder_Cancel" xml:space="preserve">
+    <value>İptal</value>
+    <comment>Add placeholder dialog button.</comment>
+  </data>
+  <data name="AddPlaceholder_Result" xml:space="preserve">
+    <value>{0} eklendi, {1} eklenmedi. {2}</value>
+    <comment>{0}, {1}: counts. {2}: why the first one was not added.</comment>
+  </data>
+  <data name="added" xml:space="preserve">
+    <value>Eklendi</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="watcher.seen" xml:space="preserve">
+    <value>Bir izleyici gördü</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="user.pause" xml:space="preserve">
+    <value>Siz duraklattınız</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="user.resume" xml:space="preserve">
+    <value>Siz sürdürdünüz</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="user.retry" xml:space="preserve">
+    <value>Siz yeniden denediniz</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="user.remove" xml:space="preserve">
+    <value>Siz kaldırdınız</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="engine.interrupted" xml:space="preserve">
+    <value>Motor beklenmedik biçimde durdu</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="engine.stopped" xml:space="preserve">
+    <value>Motor kapatıldı</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.started" xml:space="preserve">
+    <value>Başladı</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.metadataResolved" xml:space="preserve">
+    <value>Video bilgileri alındı</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.postProcessing" xml:space="preserve">
+    <value>İşleniyor</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.inArchive" xml:space="preserve">
+    <value>Zaten indirilmiş</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="retry.due" xml:space="preserve">
+    <value>Yeniden deneme zamanı geldi</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="auth.restored" xml:space="preserve">
+    <value>Giriş yeniden çalışıyor</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="tool.fixed" xml:space="preserve">
+    <value>Araçlar güncellendi</value>
+    <comment>Reason of an item event (engine code).</comment>
   </data>
 </root>

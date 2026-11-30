@@ -10,6 +10,7 @@ using YoutubeDownloadHelper.Contracts.Settings;
 namespace YoutubeDownloadHelper.App.Tests.Views;
 
 /// <summary>Acceptance (#51): switching the language at runtime updates open windows, with no restart.</summary>
+[Collection(ViewTests.Collection)]
 public sealed class LiveLanguageSwitchTests
 {
     [Fact]
@@ -19,21 +20,21 @@ public sealed class LiveLanguageSwitchTests
         OnStaThread(() =>
         {
             LocExtension.Source = shell.Localization;
-            var window = new MainWindow(shell.ViewModel);
+            var window = new MainWindow(shell.ViewModel, shell.Preferences);
             try
             {
                 var retry = (Button)window.FindName("RetryButton");
-                var placeholder = (TextBlock)window.FindName("Placeholder");
+                var placeholder = (TextBlock)window.FindName("EmptyText");
                 var status = (TextBlock)window.FindName("ConnectionStatus");
                 Assert.Equal("Yeniden dene", retry.Content);
-                Assert.Equal("İndirme kuyruğu burada görünecek.", placeholder.Text);
+                Assert.Equal("Kuyruk boş. İndirme eklemek için Ekle'ye tıklayın.", placeholder.Text);
                 Assert.Equal("Motor başlatılıyor…", status.Text);
 
                 shell.Localization.SetLanguage(UiLanguages.English);
 
                 // Loc bindings (resources) and view-model texts alike.
                 Assert.Equal("Try again", retry.Content);
-                Assert.Equal("The download queue will appear here.", placeholder.Text);
+                Assert.Equal("The queue is empty. Click Add to download something.", placeholder.Text);
                 Assert.Equal("Starting the engine…", status.Text);
             }
             finally
