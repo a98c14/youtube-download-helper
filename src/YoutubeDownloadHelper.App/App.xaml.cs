@@ -119,6 +119,9 @@ public partial class App : Application
 
         _session = _services.GetRequiredService<EngineSession>();
         _session.Start();
+
+        // Checks now and every 6 h (PLAN.md §9); answers the update toast's click.
+        _services.GetRequiredService<UpdateService>().Start();
     }
 
     private void ShowWindow()

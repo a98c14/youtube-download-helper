@@ -45,7 +45,7 @@ public sealed class NotificationService
         return true;
     }
 
-    /// <summary>Announces an app update (the update flow, #62, calls this).</summary>
+    /// <summary>Announces an app update (<see cref="UpdateService"/> calls this).</summary>
     public void NotifyUpdateAvailable(string version) => _presenter.Show(ToastMapper.UpdateAvailable(version, _localization));
 
     /// <summary>Does what a click on a toast does.</summary>

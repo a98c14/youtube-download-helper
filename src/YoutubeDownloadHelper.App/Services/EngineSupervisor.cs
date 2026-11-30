@@ -103,7 +103,7 @@ public sealed partial class EngineSupervisor : IEngineLocator, IDisposable
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
     private readonly Lock _lock = new();
-    private readonly CancellationTokenSource _stop = new();
+    private CancellationTokenSource _stop = new();
     private Task<EngineDiscovery?>? _pending;
     private SupervisorStatus _status;
     private int _attempts;
@@ -200,6 +200,31 @@ public sealed partial class EngineSupervisor : IEngineLocator, IDisposable
         _stop.Cancel();
     }
 
+    /// <summary>
+    /// After <see cref="Stop"/> for an app update that could not be applied: engines are started again, from the first
+    /// attempt.
+    /// </summary>
+    public void Resume()
+    {
+        SupervisorStatus status;
+        CancellationTokenSource stopped;
+        lock (_lock)
+        {
+            if (_status.State != SupervisorState.Stopped)
+            {
+                return;
+            }
+
+            stopped = _stop;
+            _stop = new CancellationTokenSource();
+            _attempts = 0;
+            status = _status = new SupervisorStatus(SupervisorState.Idle, 0, _options.MaxAttempts, _everReady);
+        }
+
+        stopped.Dispose();
+        StatusChanged?.Invoke(this, status);
+    }
+
     public void Dispose()
     {
         Stop();
@@ -210,11 +235,17 @@ public sealed partial class EngineSupervisor : IEngineLocator, IDisposable
     {
         // Never complete inside the caller's lock: _pending must be set before it is cleared.
         await Task.Yield();
+        CancellationToken stop;
+        lock (_lock)
+        {
+            stop = _stop.Token;
+        }
+
         try
         {
-            return await EnsureEngineAsync(_stop.Token);
+            return await EnsureEngineAsync(stop);
         }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
         {
             return null;
         }

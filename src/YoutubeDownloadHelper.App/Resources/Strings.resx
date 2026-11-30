@@ -1303,4 +1303,24 @@
   <data name="Status_LogIn" xml:space="preserve">
     <value>Giriş yap</value>
   </data>
+  <data name="Banner_UpdateAvailable" xml:space="preserve">
+    <value>Yeni sürüm hazır: {0}. Güncellemek için uygulama yeniden başlatılır; süren indirmeler durur ve yeniden başlatınca devam eder.</value>
+    <comment>App update banner. {0}: the new version.</comment>
+  </data>
+  <data name="Banner_UpdateDownloading" xml:space="preserve">
+    <value>Güncelleme indiriliyor ({0}): %{1}</value>
+    <comment>App update banner. {0}: the new version, {1}: percent.</comment>
+  </data>
+  <data name="Banner_UpdateApplying" xml:space="preserve">
+    <value>Güncelleme uygulanıyor, uygulama yeniden başlatılıyor…</value>
+    <comment>App update banner while the engine stops and the app exits.</comment>
+  </data>
+  <data name="Banner_UpdateFailed" xml:space="preserve">
+    <value>{0} sürümüne güncellenemedi. Ayrıntılar günlükte.</value>
+    <comment>App update banner after a failed download or apply. {0}: the new version.</comment>
+  </data>
+  <data name="Banner_RestartToUpdate" xml:space="preserve">
+    <value>Yeniden başlat ve güncelle</value>
+    <comment>App update banner button.</comment>
+  </data>
 </root>

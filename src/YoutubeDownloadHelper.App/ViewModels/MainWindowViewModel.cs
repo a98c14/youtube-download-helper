@@ -36,6 +36,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly ISettingsWindow _settings;
     private readonly IWatchersWindow? _watchers;
     private readonly AccountService? _account;
+    private readonly UpdateService? _updates;
 
     public MainWindowViewModel(
         EngineSession session,
@@ -50,7 +51,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ISettingsWindow settings,
         EngineSupervisorOptions? supervisorOptions = null,
         IWatchersWindow? watchers = null,
-        AccountService? account = null)
+        AccountService? account = null,
+        UpdateService? updates = null)
     {
         ArgumentNullException.ThrowIfNull(queue);
         Queue = queue;
@@ -63,6 +65,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (account is not null)
         {
             account.PropertyChanged += (_, _) => OnPropertyChanged(nameof(AuthMessage));
+        }
+
+        _updates = updates;
+        if (updates is not null)
+        {
+            updates.PropertyChanged += (_, _) => RefreshUpdate();
         }
 
         _session = session;
@@ -101,7 +109,23 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public bool IsStarting => Status == EngineConnectionStatus.Starting;
 
-    public bool ShowReconnectBanner => Status == EngineConnectionStatus.Reconnecting;
+    /// <summary>Not while an update stops the engine: the app is about to exit.</summary>
+    public bool ShowReconnectBanner => Status == EngineConnectionStatus.Reconnecting && _updates?.State != UpdateState.Applying;
+
+    /// <summary>The app update banner (PLAN.md §9): a newer version, its download, or why installing it failed.</summary>
+    public bool ShowUpdateBanner => _updates is { AvailableVersion: not null }
+        && _updates.State is UpdateState.Available or UpdateState.Downloading or UpdateState.Applying or UpdateState.Failed;
+
+    public string UpdateText => _updates switch
+    {
+        null => string.Empty,
+        { State: UpdateState.Downloading } u => _localization.Format(nameof(Strings.Banner_UpdateDownloading), u.AvailableVersion ?? "?", u.DownloadProgress),
+        { State: UpdateState.Applying } => _localization[nameof(Strings.Banner_UpdateApplying)],
+        { State: UpdateState.Failed } u => _localization.Format(nameof(Strings.Banner_UpdateFailed), u.AvailableVersion ?? "?"),
+        var u => _localization.Format(nameof(Strings.Banner_UpdateAvailable), u.AvailableVersion ?? "?"),
+    };
+
+    public bool CanInstallUpdate => _updates?.CanInstall == true;
 
     public bool ShowErrorPanel => Status == EngineConnectionStatus.Failed;
 
@@ -187,6 +211,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private Task LogInAsync() => _account?.LogInAsync() ?? Task.CompletedTask;
 
+    [RelayCommand(CanExecute = nameof(CanInstallUpdate))]
+    private Task InstallUpdateAsync() => _updates?.InstallAsync() ?? Task.CompletedTask;
+
     [RelayCommand]
     private void OpenLogs() => _shell.OpenFolder(_paths.LogsDir);
 
@@ -214,5 +241,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
         AddCommand.NotifyCanExecuteChanged();
         OpenWatchersCommand.NotifyCanExecuteChanged();
+        InstallUpdateCommand.NotifyCanExecuteChanged();
+    }
+
+    private void RefreshUpdate()
+    {
+        OnPropertyChanged(nameof(ShowUpdateBanner));
+        OnPropertyChanged(nameof(UpdateText));
+        OnPropertyChanged(nameof(CanInstallUpdate));
+        OnPropertyChanged(nameof(ShowReconnectBanner));
+        InstallUpdateCommand.NotifyCanExecuteChanged();
     }
 }
