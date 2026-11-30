@@ -862,4 +862,132 @@
     <value>Araçlar güncellendi</value>
     <comment>Reason of an item event (engine code).</comment>
   </data>
+  <data name="Add_Title" xml:space="preserve">
+    <value>İndirme ekle</value>
+    <comment>The Add dialog&apos;s title.</comment>
+  </data>
+  <data name="Add_Prompt" xml:space="preserve">
+    <value>Her satıra bir bağlantı yapıştırın: video, oynatma listesi veya kanal. Oynatma listeleri ve kanallar için videoları seçersiniz.</value>
+    <comment>Add dialog, above the URL box.</comment>
+  </data>
+  <data name="Add_Preset" xml:space="preserve">
+    <value>Kalite</value>
+    <comment>Add dialog: the preset dropdown&apos;s label.</comment>
+  </data>
+  <data name="Add_Folder" xml:space="preserve">
+    <value>Hedef klasör</value>
+    <comment>Add dialog: the destination folder&apos;s label.</comment>
+  </data>
+  <data name="Add_DefaultFolder" xml:space="preserve">
+    <value>Varsayılan: {0}\&lt;kanal&gt;</value>
+    <comment>Add dialog: the destination when none is chosen. {0}: the download folder.</comment>
+  </data>
+  <data name="Add_Browse" xml:space="preserve">
+    <value>Gözat…</value>
+    <comment>Add dialog button: choose a destination folder.</comment>
+  </data>
+  <data name="Add_UseDefaultFolder" xml:space="preserve">
+    <value>Varsayılanı kullan</value>
+    <comment>Add dialog button: go back to the default destination.</comment>
+  </data>
+  <data name="Add_Paused" xml:space="preserve">
+    <value>Duraklatılmış olarak ekle</value>
+    <comment>Add dialog check box.</comment>
+  </data>
+  <data name="Add_Add" xml:space="preserve">
+    <value>Ekle</value>
+    <comment>Add dialog button.</comment>
+  </data>
+  <data name="Add_Cancel" xml:space="preserve">
+    <value>İptal</value>
+    <comment>Add dialog button.</comment>
+  </data>
+  <data name="Add_Resolving" xml:space="preserve">
+    <value>Bağlantı inceleniyor: {0}</value>
+    <comment>Add dialog status while /resolve runs. {0}: the URL.</comment>
+  </data>
+  <data name="Add_Adding" xml:space="preserve">
+    <value>Ekleniyor…</value>
+    <comment>Add dialog status while the items are added.</comment>
+  </data>
+  <data name="Add_Summary" xml:space="preserve">
+    <value>{0} eklendi, {1} zaten var, {2} eklenemedi.</value>
+    <comment>Add dialog result line. {0}, {1}, {2}: counts.</comment>
+  </data>
+  <data name="Add_SelectionCancelled" xml:space="preserve">
+    <value>Video seçimi iptal edildi.</value>
+    <comment>Add dialog result: the picker of this playlist was closed without adding.</comment>
+  </data>
+  <data name="AddResult_Added" xml:space="preserve">
+    <value>Eklendi</value>
+    <comment>Add dialog: outcome of one link.</comment>
+  </data>
+  <data name="AddResult_Duplicate" xml:space="preserve">
+    <value>Zaten var</value>
+    <comment>Add dialog: outcome of one link (already queued or downloaded).</comment>
+  </data>
+  <data name="AddResult_Invalid" xml:space="preserve">
+    <value>Geçersiz</value>
+    <comment>Add dialog: outcome of one link.</comment>
+  </data>
+  <data name="AddResult_Failed" xml:space="preserve">
+    <value>Başarısız</value>
+    <comment>Add dialog: outcome of one link (looking it up failed).</comment>
+  </data>
+  <data name="AddResult_Skipped" xml:space="preserve">
+    <value>Atlandı</value>
+    <comment>Add dialog: outcome of one link (the user cancelled its picker).</comment>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Videoları seç</value>
+    <comment>The playlist picker&apos;s title.</comment>
+  </data>
+  <data name="Picker_SelectAll" xml:space="preserve">
+    <value>Tümünü seç</value>
+    <comment>Playlist picker button.</comment>
+  </data>
+  <data name="Picker_SelectNone" xml:space="preserve">
+    <value>Hiçbirini seçme</value>
+    <comment>Playlist picker button.</comment>
+  </data>
+  <data name="Picker_Selected" xml:space="preserve">
+    <value>{0} video seçildi</value>
+    <comment>Playlist picker. {0}: how many videos are selected (in every tab opened).</comment>
+  </data>
+  <data name="Picker_Truncated" xml:space="preserve">
+    <value>Yalnızca ilk {0} video listelendi.</value>
+    <comment>Playlist picker. {0}: how many entries are listed.</comment>
+  </data>
+  <data name="Picker_AlreadyDownloaded" xml:space="preserve">
+    <value>İndirildi</value>
+    <comment>Playlist picker marker of a video in the download archive.</comment>
+  </data>
+  <data name="Picker_AlreadyQueued" xml:space="preserve">
+    <value>Kuyrukta</value>
+    <comment>Playlist picker marker of a video already in the queue.</comment>
+  </data>
+  <data name="Picker_Tabs" xml:space="preserve">
+    <value>Bu kanalın sekmeleri ve oynatma listeleri; videolarını görmek için birini açın.</value>
+    <comment>Playlist picker, above the list of tabs.</comment>
+  </data>
+  <data name="Picker_Open" xml:space="preserve">
+    <value>Aç</value>
+    <comment>Playlist picker button: list a tab&apos;s videos.</comment>
+  </data>
+  <data name="Picker_Back" xml:space="preserve">
+    <value>Geri</value>
+    <comment>Playlist picker button: back to the channel&apos;s tabs.</comment>
+  </data>
+  <data name="Picker_Add" xml:space="preserve">
+    <value>Seçilenleri ekle</value>
+    <comment>Playlist picker button.</comment>
+  </data>
+  <data name="Picker_Loading" xml:space="preserve">
+    <value>Yükleniyor…</value>
+    <comment>Playlist picker status while a tab is listed.</comment>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Bu listede video yok.</value>
+    <comment>Playlist picker: an empty playlist or tab.</comment>
+  </data>
 </root>

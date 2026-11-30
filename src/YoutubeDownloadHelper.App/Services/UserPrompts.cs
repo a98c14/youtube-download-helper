@@ -11,6 +11,12 @@ public interface IUserPrompts
 
     /// <summary>Puts text on the clipboard; false when another app holds it.</summary>
     bool CopyText(string text);
+
+    /// <summary>The clipboard's text; null when it holds none or another app holds it.</summary>
+    string? ReadText();
+
+    /// <summary>Asks for a folder, starting in <paramref name="initialFolder"/>; null when cancelled.</summary>
+    string? PickFolder(string? initialFolder);
 }
 
 public sealed class WpfUserPrompts : IUserPrompts
@@ -36,5 +42,29 @@ public sealed class WpfUserPrompts : IUserPrompts
             // CLIPBRD_E_CANT_OPEN: another app has it open.
             return false;
         }
+    }
+
+    public string? ReadText()
+    {
+        try
+        {
+            return Clipboard.ContainsText() ? Clipboard.GetText() : null;
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
+    public string? PickFolder(string? initialFolder)
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog();
+        if (!string.IsNullOrWhiteSpace(initialFolder) && System.IO.Directory.Exists(initialFolder))
+        {
+            dialog.InitialDirectory = initialFolder;
+        }
+
+        var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+        return (owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner)) == true ? dialog.FolderName : null;
     }
 }

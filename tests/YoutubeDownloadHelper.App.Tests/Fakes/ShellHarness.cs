@@ -152,7 +152,11 @@ public sealed class RecordingPrompts : IUserPrompts
 
     public bool Answer { get; set; } = true;
 
-    public string? Clipboard { get; private set; }
+    /// <summary>The clipboard's text: what was copied, or what a test put there.</summary>
+    public string? Clipboard { get; set; }
+
+    /// <summary>What <see cref="PickFolder"/> answers; null is cancel.</summary>
+    public string? FolderAnswer { get; set; }
 
     public bool Confirm(string title, string message)
     {
@@ -164,6 +168,31 @@ public sealed class RecordingPrompts : IUserPrompts
     {
         Clipboard = text;
         return true;
+    }
+
+    public string? ReadText() => Clipboard;
+
+    public string? PickFolder(string? initialFolder)
+    {
+        _asked.Add("folder: " + initialFolder);
+        return FolderAnswer;
+    }
+}
+
+/// <summary>A picker "window": <see cref="OnPick"/> plays the user (checks, opens tabs) and answers confirm or cancel.</summary>
+public sealed class FakePlaylistPicker : IPlaylistPicker
+{
+    private readonly List<PlaylistPickerViewModel> _shown = [];
+
+    public IReadOnlyList<PlaylistPickerViewModel> Shown => _shown;
+
+    /// <summary>By default the user confirms what is checked.</summary>
+    public Func<PlaylistPickerViewModel, bool> OnPick { get; set; } = _ => true;
+
+    public bool Pick(PlaylistPickerViewModel picker)
+    {
+        _shown.Add(picker);
+        return OnPick(picker);
     }
 }
 

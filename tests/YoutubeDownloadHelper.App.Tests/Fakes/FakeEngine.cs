@@ -14,6 +14,7 @@ using YoutubeDownloadHelper.Contracts.Discovery;
 using YoutubeDownloadHelper.Contracts.Events;
 using YoutubeDownloadHelper.Contracts.Info;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Resolve;
 using YoutubeDownloadHelper.Contracts.Settings;
 using YoutubeDownloadHelper.Contracts.Tools;
 using YoutubeDownloadHelper.Contracts.Watchers;
@@ -35,6 +36,7 @@ public sealed class FakeEngine : HttpMessageHandler
     private readonly ConcurrentDictionary<PushStream, byte> _streams = new();
     private readonly ConcurrentQueue<string> _requests = new();
     private readonly ConcurrentQueue<string> _bodies = new();
+    private readonly ConcurrentQueue<string> _resolved = new();
     private readonly Lock _lock = new();
     private long _sequence = 10;
     private volatile string? _token;
@@ -92,6 +94,12 @@ public sealed class FakeEngine : HttpMessageHandler
 
     /// <summary><c>GET /items/{id}</c> answers; an item without one is <c>404</c>.</summary>
     public ConcurrentDictionary<long, ItemDetail> Details { get; } = new();
+
+    /// <summary><c>POST /resolve</c> answers by URL; any other URL is <c>422</c> <c>error.unavailable.notFound</c>.</summary>
+    public ConcurrentDictionary<string, ResolveResponse> Resolutions { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The URLs <c>POST /resolve</c> was asked for, in order.</summary>
+    public IReadOnlyList<string> Resolved => [.. _resolved];
 
     /// <summary>When set, the error a command (not a GET) answers with.</summary>
     public (HttpStatusCode Status, string Code)? CommandError { get; set; }
@@ -156,10 +164,14 @@ public sealed class FakeEngine : HttpMessageHandler
 
             if (request.Method == HttpMethod.Post && path == ApiRoutes.Items)
             {
+                // Inputs with "bad" in them are invalid, with "dup" duplicates; the rest is added.
                 var add = await request.Content!.ReadFromJsonAsync<AddItemsRequest>(EngineJson.Options, cancellationToken);
-                return Json(new AddItemsResponse([.. add!.Urls!.Select((u, i) => u.Contains("bad", StringComparison.Ordinal)
-                    ? new AddItemResult(u, AddItemOutcome.Invalid, null, new Contracts.Messages.EngineMessage("item.invalidUrl", "Not a URL."))
-                    : new AddItemResult(u, AddItemOutcome.Added, 1000 + i, null))]));
+                return Json(new AddItemsResponse([.. (add!.Urls ?? []).Concat(add.VideoIds ?? []).Select((u, i) =>
+                    u.Contains("bad", StringComparison.Ordinal)
+                        ? new AddItemResult(u, AddItemOutcome.Invalid, null, new Contracts.Messages.EngineMessage("item.invalidUrl", new Dictionary<string, string> { ["input"] = u }, "Not a URL."))
+                        : u.Contains("dup", StringComparison.Ordinal)
+                            ? new AddItemResult(u, AddItemOutcome.Duplicate, 7, new Contracts.Messages.EngineMessage("item.alreadyQueued", new Dictionary<string, string> { ["input"] = u, ["itemId"] = "7" }, "Queued."))
+                            : new AddItemResult(u, AddItemOutcome.Added, 1000 + i, null))]));
             }
 
             return new HttpResponseMessage(HttpStatusCode.NoContent);
@@ -175,6 +187,7 @@ public sealed class FakeEngine : HttpMessageHandler
         return (request.Method.Method, path) switch
         {
             ("GET", ApiRoutes.Info) => Json(Info()),
+            ("POST", ApiRoutes.Resolve) => await ResolveAsync(request, cancellationToken),
             ("GET", ApiRoutes.Items) => Json(new ItemList([.. Items.Where(i => i.Position > 0).OrderBy(i => i.Position)], Interlocked.Read(ref _sequence), null)),
             ("GET", ApiRoutes.History) => Json(new HistoryList([.. Items.Where(i => i.Position == 0).OrderByDescending(i => i.UpdatedAt)], null)),
             ("GET", ApiRoutes.Watchers) => Json(new WatcherList([])),
@@ -184,6 +197,15 @@ public sealed class FakeEngine : HttpMessageHandler
             ("GET", ApiRoutes.Events) => OpenStream(),
             _ => Error(HttpStatusCode.NotFound, "api.notFound"),
         };
+    }
+
+    private async Task<HttpResponseMessage> ResolveAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var body = await request.Content!.ReadFromJsonAsync<ResolveRequest>(EngineJson.Options, cancellationToken);
+        _resolved.Enqueue(body!.Url!);
+        return Resolutions.TryGetValue(body.Url!, out var resolved)
+            ? Json(resolved)
+            : Error(HttpStatusCode.UnprocessableEntity, "error.unavailable.notFound");
     }
 
     private void DeleteDiscoveryFile()
