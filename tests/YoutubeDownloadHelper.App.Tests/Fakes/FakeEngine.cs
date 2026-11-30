@@ -21,8 +21,10 @@ using YoutubeDownloadHelper.Contracts.Watchers;
 namespace YoutubeDownloadHelper.App.Tests.Fakes;
 
 /// <summary>
-/// A fake engine behind an HTTP handler: <c>GET /info</c>, <c>GET /items</c>, <c>GET /watchers</c> (none), <c>GET/PATCH /settings</c>,
-/// <c>POST /engine/shutdown</c> and the event stream, enough for the shell. It writes its discovery file to a test data
+/// A fake engine behind an HTTP handler: <c>GET /info</c>, <c>GET /items</c> and <c>GET /history</c> (from <see cref="Items"/>),
+/// <c>GET /items/{id}</c> (<see cref="Details"/>), the item and queue commands (answered <c>204</c> and recorded, see
+/// <see cref="Bodies"/>; the tests publish the events), <c>GET /watchers</c> (none), <c>GET/PATCH /settings</c>,
+/// <c>POST /engine/shutdown</c> and the event stream. It writes its discovery file to a test data
 /// folder while it "runs" (with this test process's PID, so the PID check passes) and deletes it when it stops or is
 /// killed. Every start gets a new token, as a real engine restart does. Nothing touches the network.
 /// </summary>
@@ -32,6 +34,7 @@ public sealed class FakeEngine : HttpMessageHandler
 
     private readonly ConcurrentDictionary<PushStream, byte> _streams = new();
     private readonly ConcurrentQueue<string> _requests = new();
+    private readonly ConcurrentQueue<string> _bodies = new();
     private readonly Lock _lock = new();
     private long _sequence = 10;
     private volatile string? _token;
@@ -76,6 +79,22 @@ public sealed class FakeEngine : HttpMessageHandler
 
     /// <summary>The requests so far, as <c>METHOD /path</c>.</summary>
     public IReadOnlyList<string> Requests => [.. _requests];
+
+    /// <summary>The item and queue commands so far, as <c>METHOD /path?query body</c>.</summary>
+    public IReadOnlyList<string> Bodies => [.. _bodies];
+
+    public void ClearBodies() => _bodies.Clear();
+
+    /// <summary>The queue and history the snapshots return (by <see cref="ItemInfo.Position"/>: 0 is history).</summary>
+    public IReadOnlyList<ItemInfo> Items { get; set; } = [];
+
+    public IReadOnlyList<QueueBlock> Blocks { get; set; } = [];
+
+    /// <summary><c>GET /items/{id}</c> answers; an item without one is <c>404</c>.</summary>
+    public ConcurrentDictionary<long, ItemDetail> Details { get; } = new();
+
+    /// <summary>When set, the error a command (not a GET) answers with.</summary>
+    public (HttpStatusCode Status, string Code)? CommandError { get; set; }
 
     public EngineClientOptions ClientOptions => new() { Handler = this, RequestTimeout = TimeSpan.FromSeconds(5) };
 
@@ -125,10 +144,39 @@ public sealed class FakeEngine : HttpMessageHandler
             return Error(HttpStatusCode.Unauthorized, "api.unauthorized");
         }
 
+        if (request.Method != HttpMethod.Get && path.StartsWith(ApiRoutes.Base + "/items", StringComparison.Ordinal)
+            || path.StartsWith(ApiRoutes.Base + "/queue", StringComparison.Ordinal))
+        {
+            var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+            _bodies.Enqueue($"{request.Method} {path}{request.RequestUri.Query} {body}".TrimEnd());
+            if (CommandError is { } error)
+            {
+                return Error(error.Status, error.Code);
+            }
+
+            if (request.Method == HttpMethod.Post && path == ApiRoutes.Items)
+            {
+                var add = await request.Content!.ReadFromJsonAsync<AddItemsRequest>(EngineJson.Options, cancellationToken);
+                return Json(new AddItemsResponse([.. add!.Urls!.Select((u, i) => u.Contains("bad", StringComparison.Ordinal)
+                    ? new AddItemResult(u, AddItemOutcome.Invalid, null, new Contracts.Messages.EngineMessage("item.invalidUrl", "Not a URL."))
+                    : new AddItemResult(u, AddItemOutcome.Added, 1000 + i, null))]));
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        }
+
+        if (request.Method == HttpMethod.Get && path.StartsWith(ApiRoutes.Items + "/", StringComparison.Ordinal))
+        {
+            return long.TryParse(path[(ApiRoutes.Items.Length + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var id) && Details.TryGetValue(id, out var detail)
+                ? Json(detail)
+                : Error(HttpStatusCode.NotFound, "queue.itemNotFound");
+        }
+
         return (request.Method.Method, path) switch
         {
             ("GET", ApiRoutes.Info) => Json(Info()),
-            ("GET", ApiRoutes.Items) => Json(new ItemList([], Interlocked.Read(ref _sequence), null)),
+            ("GET", ApiRoutes.Items) => Json(new ItemList([.. Items.Where(i => i.Position > 0).OrderBy(i => i.Position)], Interlocked.Read(ref _sequence), null)),
+            ("GET", ApiRoutes.History) => Json(new HistoryList([.. Items.Where(i => i.Position == 0).OrderByDescending(i => i.UpdatedAt)], null)),
             ("GET", ApiRoutes.Watchers) => Json(new WatcherList([])),
             ("GET", ApiRoutes.Settings) => Json(Settings),
             ("PATCH", ApiRoutes.Settings) => Json(await PatchAsync(request, cancellationToken)),
@@ -160,7 +208,7 @@ public sealed class FakeEngine : HttpMessageHandler
         "1.0.0-fake",
         [new ToolInfo(ToolNames.YtDlp, YtDlpVersion, true), new ToolInfo(ToolNames.Ffmpeg, "7.1", true), new ToolInfo(ToolNames.Deno, "2.5.0", true)],
         new AuthInfo(AuthStatus.NotLoggedIn),
-        []);
+        Blocks);
 
     private async Task<SettingsInfo> PatchAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {

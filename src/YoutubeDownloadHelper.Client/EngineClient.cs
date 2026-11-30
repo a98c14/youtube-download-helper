@@ -168,6 +168,27 @@ public sealed class EngineClient : IDisposable
         return GetAsync<HistoryList>(ApiRoutes.History + query, cancellationToken);
     }
 
+    /// <summary>
+    /// The whole history, newest first: every page of <c>GET /history</c> (500 items each, the engine's largest page).
+    /// An item that moves between pages while they are fetched appears once.
+    /// </summary>
+    public async Task<IReadOnlyList<ItemInfo>> GetHistorySnapshotAsync(CancellationToken cancellationToken = default)
+    {
+        const int pageSize = 500;
+        var items = new List<ItemInfo>();
+        var seen = new HashSet<long>();
+        string? cursor = null;
+        do
+        {
+            var page = await GetHistoryAsync(cursor: cursor, limit: pageSize, cancellationToken: cancellationToken);
+            items.AddRange(page.Items.Where(i => seen.Add(i.Id)));
+            cursor = page.NextCursor;
+        }
+        while (cursor is not null);
+
+        return items;
+    }
+
     /// <summary><c>GET /settings</c>.</summary>
     public Task<SettingsInfo> GetSettingsAsync(CancellationToken cancellationToken = default) =>
         GetAsync<SettingsInfo>(ApiRoutes.Settings, cancellationToken);

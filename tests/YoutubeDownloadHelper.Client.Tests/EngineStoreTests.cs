@@ -274,6 +274,57 @@ public sealed class EngineStoreTests
     }
 
     [Fact]
+    public async Task With_history_on_completed_items_are_in_the_snapshot_and_move_there_when_they_complete()
+    {
+        await using var engine = await TestEngine.StartAsync(fakeTools: true);
+        using var client = CreateClient(engine);
+        var done = await AddAsync(client, "https://fake.test/success?id=history0001");
+        await WaitForStateAsync(client, done, ItemState.Completed);
+        var network = new TestNetwork(engine.Server.CreateHandler());
+        await using var store = new EngineStore(
+            new DiscoveryFileLocator(engine.Paths.EngineJson),
+            new EngineStoreOptions { Client = ClientOptions(network), Reconnect = FastReconnect, IncludeHistory = true });
+        var changes = new ConcurrentQueue<string>();
+        ((INotifyCollectionChanged)store.Items).CollectionChanged += (_, e) => changes.Enqueue($"items {e.Action}");
+        ((INotifyCollectionChanged)store.History).CollectionChanged += (_, e) => changes.Enqueue($"history {e.Action}");
+
+        store.Start();
+        await store.WaitUntilConnectedAsync(Ct).WaitAsync(WaitTimeout, Ct);
+        Assert.Equal([done], store.History.Select(i => i.Id));
+        Assert.Empty(store.Items);
+
+        var next = await AddAsync(client, "https://fake.test/success?id=history0002");
+        await WaitUntilAsync(store, () => store.History.Select(i => i.Id).SequenceEqual([next, done]), "the second download in history");
+        Assert.Empty(store.Items);
+        Assert.Equal(ItemState.Completed, store.History[0].State);
+
+        // It reaches the history before it leaves the queue.
+        var moves = changes.Where(c => c is "history Add" or "items Remove").ToList();
+        Assert.Equal(["history Add", "items Remove"], moves);
+
+        await client.RemoveItemAsync(done, cancellationToken: Ct);
+        await WaitUntilAsync(store, () => store.History.Select(i => i.Id).SequenceEqual([next]), "the removal");
+        Assert.Single(network.To(HttpMethod.Get, ApiRoutes.History));
+    }
+
+    [Fact]
+    public async Task Without_history_it_is_not_fetched()
+    {
+        await using var engine = await TestEngine.StartAsync(fakeTools: true);
+        using var client = CreateClient(engine);
+        var done = await AddAsync(client, "https://fake.test/success?id=history0003");
+        await WaitForStateAsync(client, done, ItemState.Completed);
+        var network = new TestNetwork(engine.Server.CreateHandler());
+        await using var store = CreateStore(new DiscoveryFileLocator(engine.Paths.EngineJson), network);
+
+        store.Start();
+        await store.WaitUntilConnectedAsync(Ct).WaitAsync(WaitTimeout, Ct);
+
+        Assert.Empty(store.History);
+        Assert.Empty(network.To(HttpMethod.Get, ApiRoutes.History));
+    }
+
+    [Fact]
     public async Task Engine_shutdown_is_reported_as_stopped()
     {
         await using var engine = await TestEngine.StartAsync();
@@ -310,6 +361,16 @@ public sealed class EngineStoreTests
     }
 
     private static List<long> Ids(EngineStore store) => [.. store.Items.Select(i => i.Id)];
+
+    private static async Task WaitForStateAsync(EngineClient client, long id, ItemState state)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        timeout.CancelAfter(WaitTimeout);
+        while ((await client.GetItemAsync(id, timeout.Token)).Item.State != state)
+        {
+            await Task.Delay(20, timeout.Token);
+        }
+    }
 
     private static List<string> Urls(EngineStore store) => [.. store.Items.Select(i => i.Url)];
 

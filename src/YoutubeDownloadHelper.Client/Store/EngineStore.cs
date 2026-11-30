@@ -17,7 +17,8 @@ namespace YoutubeDownloadHelper.Client.Store;
 /// tools, the login and the watchers, kept up to date from the event stream, plus the connection state.
 /// <para>
 /// It connects without <c>Last-Event-ID</c>, so the stream starts with <c>resync</c>; on every <c>resync</c> it fetches
-/// the snapshots (<c>GET /items</c>, then <c>GET /info</c> and <c>GET /watchers</c>) and ignores events whose id is not above the snapshot's
+/// the snapshots (<c>GET /items</c>, then <c>GET /info</c>, <c>GET /watchers</c> and, with
+/// <see cref="EngineStoreOptions.IncludeHistory"/>, <c>GET /history</c>) and ignores events whose id is not above the snapshot's
 /// sequence. A lost connection is reopened with backoff and <c>Last-Event-ID</c>, so the engine replays what was
 /// missed or sends <c>resync</c>; another engine (a new token or PID from the <see cref="IEngineLocator"/>) always
 /// gets a fresh snapshot.
@@ -32,6 +33,7 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
     private readonly ReconnectingEventStream _stream;
     private readonly EngineStoreOptions _options;
     private readonly ItemCollection _items = [];
+    private readonly HistoryCollection _history = [];
     private readonly ObservableCollection<QueueBlock> _blocks = [];
     private readonly ObservableCollection<WatcherInfo> _watchers = [];
     private readonly CancellationTokenSource _stop = new();
@@ -57,6 +59,7 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
         _options = options ?? new EngineStoreOptions();
         _stream = new ReconnectingEventStream(locator, _options.Client, _options.Reconnect);
         Items = new ReadOnlyObservableCollection<ItemInfo>(_items);
+        History = new ReadOnlyObservableCollection<ItemInfo>(_history);
         Blocks = new ReadOnlyObservableCollection<QueueBlock>(_blocks);
         Watchers = new ReadOnlyObservableCollection<WatcherInfo>(_watchers);
     }
@@ -86,6 +89,12 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
 
     /// <summary>The queue in order, with live progress.</summary>
     public ReadOnlyObservableCollection<ItemInfo> Items { get; }
+
+    /// <summary>
+    /// Completed and skipped items, newest first, when <see cref="EngineStoreOptions.IncludeHistory"/> is on (empty
+    /// otherwise). An item that completes is added here before it leaves <see cref="Items"/>.
+    /// </summary>
+    public ReadOnlyObservableCollection<ItemInfo> History { get; }
 
     /// <summary>The conditions stopping new downloads; empty when the queue runs.</summary>
     public ReadOnlyObservableCollection<QueueBlock> Blocks { get; }
@@ -308,6 +317,7 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
                 return true;
             case ItemRemovedData removed:
                 _items.RemoveId(removed.ItemId);
+                _history.RemoveId(removed.ItemId);
                 return true;
             case QueueReorderedData reordered:
                 return _items.SetPositions([.. reordered.Positions.Select(p => (p.ItemId, p.Position))]);
@@ -345,17 +355,28 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
         }
     }
 
-    /// <summary>An item in the queue is added or replaced; one that left it (to history, or removed) is dropped.</summary>
+    /// <summary>
+    /// An item in the queue is added or replaced; one that left it is dropped, after it was added to the history when it
+    /// went there (so a view that shows both sees it move rather than vanish and come back).
+    /// </summary>
     private void Upsert(ItemInfo item)
     {
         if (item.Position > 0 && item.State != ItemState.Removed)
         {
             _items.Upsert(item);
+            return;
+        }
+
+        if (_options.IncludeHistory && item.State is ItemState.Completed or ItemState.Skipped)
+        {
+            _history.Upsert(item);
         }
         else
         {
-            _items.RemoveId(item.Id);
+            _history.RemoveId(item.Id);
         }
+
+        _items.RemoveId(item.Id);
     }
 
     /// <summary>A watcher is added (in id order) or replaced.</summary>
@@ -399,8 +420,17 @@ public sealed class EngineStore : INotifyPropertyChanged, IAsyncDisposable
         var snapshot = await client.GetQueueSnapshotAsync(cancellationToken: cancellationToken);
         var info = await client.GetInfoAsync(cancellationToken);
         var watchers = await client.GetWatchersAsync(cancellationToken);
+        var history = _options.IncludeHistory ? await client.GetHistorySnapshotAsync(cancellationToken) : null;
         Apply(() =>
         {
+            if (history is not null)
+            {
+                // An item that completed after the queue snapshot is in both: it stays in the queue until its event
+                // moves it.
+                var queued = snapshot.Items.Select(i => i.Id).ToHashSet();
+                _history.ReplaceAll(history.Where(h => !queued.Contains(h.Id)));
+            }
+
             _items.ReplaceAll(snapshot.Items);
             _watchers.Clear();
             foreach (var watcher in watchers.Watchers.OrderBy(w => w.Id))

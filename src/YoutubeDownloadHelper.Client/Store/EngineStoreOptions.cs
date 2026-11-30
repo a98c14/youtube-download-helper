@@ -29,6 +29,12 @@ public sealed class EngineStoreOptions
     public ReconnectPolicy Reconnect { get; init; } = ReconnectPolicy.Default;
 
     /// <summary>
+    /// Also keep <see cref="EngineStore.History"/>: every page of <c>GET /history</c> on each resync, then the items that
+    /// complete. Off by default, since a client that does not show the history need not fetch it.
+    /// </summary>
+    public bool IncludeHistory { get; init; }
+
+    /// <summary>
     /// Where the store changes its state and raises its events, e.g. the UI thread's context so bound collections can
     /// be changed safely. Null: on a background thread, while holding <see cref="EngineStore.SyncRoot"/> (WPF:
     /// <c>BindingOperations.EnableCollectionSynchronization(collection, store.SyncRoot)</c>).
