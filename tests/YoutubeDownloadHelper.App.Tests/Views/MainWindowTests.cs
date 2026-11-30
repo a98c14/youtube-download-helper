@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.ExceptionServices;
 using System.Windows;
@@ -7,9 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using YoutubeDownloadHelper.App.Services;
 using YoutubeDownloadHelper.App.Tests.Fakes;
-using YoutubeDownloadHelper.App.ViewModels;
 using YoutubeDownloadHelper.App.Views;
-using YoutubeDownloadHelper.Contracts.Queue;
 
 namespace YoutubeDownloadHelper.App.Tests.Views;
 
@@ -117,76 +114,7 @@ public sealed class MainWindowTests
         }
     }
 
-    /// <summary>
-    /// Issue #52's 1,000+ items: the table realizes only the rows on screen, and refilling it (sorting, filtering,
-    /// searching) stays well under a frame budget a user would notice. The budgets are loose so a slow CI machine
-    /// passes; they catch a lost virtualization or quadratic work, which take seconds at this size.
-    /// </summary>
-    [Fact]
-    public async Task A_queue_of_1500_items_realizes_only_the_visible_rows_and_refills_quickly()
-    {
-        const int count = 1500;
-        await using var shell = new ShellHarness();
-        shell.Engine.Items = [.. Enumerable.Range(1, count).Select(i => TestItems.Item(
-            i,
-            (i % 4) switch { 0 => ItemState.Paused, 1 => ItemState.Completed, _ => ItemState.Queued },
-            i % 4 == 1 ? 0 : i,
-            updatedAt: TestItems.Start.AddMinutes(i)))];
-        await shell.StartAndWaitAsync();
-        await shell.Until(() => shell.Queue.TotalCount == count, "The fake engine's items did not load.");
-
-        OnStaThread(() => WithWindow(shell, window =>
-        {
-            window.ShowActivated = false;
-            window.WindowStartupLocation = WindowStartupLocation.Manual;
-            window.Left = -20000;
-            window.Top = -20000;
-            window.Width = 1280;
-            window.Height = 800;
-
-            var watch = Stopwatch.StartNew();
-            window.Show();
-            window.UpdateLayout();
-            var shown = watch.Elapsed;
-
-            var grid = (DataGrid)window.FindName("QueueGrid");
-            Assert.True(grid.Items.Count > 1000, $"Only {grid.Items.Count} rows are in the table.");
-            Assert.InRange(RealizedRows(grid), 1, 100);
-            Assert.True(shown < TimeSpan.FromSeconds(5), $"Showing the window took {shown}.");
-
-            var refills = new List<(string Step, Action Act)>
-            {
-                ("sort by title", () => shell.Queue.SortBy(QueueColumn.Title)),
-                ("sort descending", () => shell.Queue.SortBy(QueueColumn.Title)),
-                ("search", () => shell.Queue.SearchText = "Video 1"),
-                ("clear search", () => shell.Queue.SearchText = string.Empty),
-                ("filter", () => shell.Queue.SelectedFilter = shell.Queue.Filters[^1]),
-                ("all items", () => shell.Queue.SelectedFilter = shell.Queue.Filters[0]),
-                ("queue order", () => shell.Queue.SortBy(QueueColumn.Position)),
-            };
-            foreach (var (step, act) in refills)
-            {
-                watch.Restart();
-                shell.Read(() =>
-                {
-                    act();
-                    return 0;
-                });
-                window.UpdateLayout();
-                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), $"The step '{step}' took {watch.Elapsed}.");
-                Assert.InRange(RealizedRows(grid), 0, 100);
-            }
-
-            grid.ScrollIntoView(grid.Items[^1]);
-            window.UpdateLayout();
-            Assert.InRange(RealizedRows(grid), 1, 100);
-        }));
-    }
-
-    private static int RealizedRows(DataGrid grid) =>
-        Enumerable.Range(0, grid.Items.Count).Count(i => grid.ItemContainerGenerator.ContainerFromIndex(i) is not null);
-
-    private static void WithWindow(ShellHarness shell, Action<MainWindow> test)
+    internal static void WithWindow(ShellHarness shell, Action<MainWindow> test)
     {
         LocExtension.Source = shell.Localization;
         var window = new MainWindow(shell.ViewModel, shell.Preferences);
@@ -201,7 +129,7 @@ public sealed class MainWindowTests
         }
     }
 
-    private static void OnStaThread(Action test)
+    internal static void OnStaThread(Action test)
     {
         ExceptionDispatchInfo? failure = null;
         var thread = new Thread(() =>
