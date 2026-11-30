@@ -48,13 +48,13 @@ public static class AppServices
             sp.GetRequiredService<ILogger<EngineSession>>()));
         services.AddSingleton<LanguageSwitcher>();
 
-        // Seams for later chunks: Export diagnostics (#63), the Add dialog (#53) and the Settings window (#55) replace
-        // these.
+        // Seams for later chunks: Export diagnostics (#63) and the Settings window (#55) replace these.
         services.AddSingleton<IDiagnosticsExporter, NoDiagnosticsExporter>();
-        services.AddSingleton<IAddItemsDialog, PlaceholderAddItemsDialog>();
+        services.AddSingleton<IAddItemsDialog, AddItemsDialog>();
         services.AddSingleton<ISettingsWindow, NoSettingsWindow>();
         services.AddSingleton<IShellLauncher, ShellLauncher>();
         services.AddSingleton<IUserPrompts, WpfUserPrompts>();
+        services.AddSingleton<IPlaylistPicker, WpfPlaylistPicker>();
 
         services.AddSingleton<QueueViewModel>();
         services.AddSingleton<ItemDetailsViewModel>();

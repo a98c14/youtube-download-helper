@@ -683,21 +683,6 @@
   <data name="Log_None" xml:space="preserve">
     <value>Nothing logged yet.</value>
   </data>
-  <data name="AddPlaceholder_Title" xml:space="preserve">
-    <value>Add downloads</value>
-  </data>
-  <data name="AddPlaceholder_Prompt" xml:space="preserve">
-    <value>Paste one link per line. Playlists and channels are added with all their videos.</value>
-  </data>
-  <data name="AddPlaceholder_Add" xml:space="preserve">
-    <value>Add</value>
-  </data>
-  <data name="AddPlaceholder_Cancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="AddPlaceholder_Result" xml:space="preserve">
-    <value>{0} added, {1} not added. {2}</value>
-  </data>
   <data name="added" xml:space="preserve">
     <value>Added</value>
   </data>

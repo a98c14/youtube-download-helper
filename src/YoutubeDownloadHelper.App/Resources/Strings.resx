@@ -778,26 +778,6 @@
     <value>Henüz kayıt yok.</value>
     <comment>Log tab.</comment>
   </data>
-  <data name="AddPlaceholder_Title" xml:space="preserve">
-    <value>İndirme ekle</value>
-    <comment>The Add placeholder dialog&apos;s title.</comment>
-  </data>
-  <data name="AddPlaceholder_Prompt" xml:space="preserve">
-    <value>Her satıra bir bağlantı yapıştırın. Oynatma listeleri ve kanallar tüm videolarıyla eklenir.</value>
-    <comment>Add placeholder dialog.</comment>
-  </data>
-  <data name="AddPlaceholder_Add" xml:space="preserve">
-    <value>Ekle</value>
-    <comment>Add placeholder dialog button.</comment>
-  </data>
-  <data name="AddPlaceholder_Cancel" xml:space="preserve">
-    <value>İptal</value>
-    <comment>Add placeholder dialog button.</comment>
-  </data>
-  <data name="AddPlaceholder_Result" xml:space="preserve">
-    <value>{0} eklendi, {1} eklenmedi. {2}</value>
-    <comment>{0}, {1}: counts. {2}: why the first one was not added.</comment>
-  </data>
   <data name="added" xml:space="preserve">
     <value>Eklendi</value>
     <comment>Reason of an item event (engine code).</comment>
