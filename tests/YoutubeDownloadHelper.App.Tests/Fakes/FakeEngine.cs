@@ -24,7 +24,7 @@ namespace YoutubeDownloadHelper.App.Tests.Fakes;
 /// <summary>
 /// A fake engine behind an HTTP handler: <c>GET /info</c>, <c>GET /items</c> and <c>GET /history</c> (from <see cref="Items"/>),
 /// <c>GET /items/{id}</c> (<see cref="Details"/>), the item and queue commands (answered <c>204</c> and recorded, see
-/// <see cref="Bodies"/>; the tests publish the events), <c>GET /watchers</c> (none), <c>GET/PATCH /settings</c>,
+/// <see cref="Bodies"/>; the tests publish the events), the watcher endpoints (see <see cref="Watchers"/>), <c>GET/PATCH /settings</c>,
 /// <c>POST /engine/shutdown</c> and the event stream. It writes its discovery file to a test data
 /// folder while it "runs" (with this test process's PID, so the PID check passes) and deletes it when it stops or is
 /// killed. Every start gets a new token, as a real engine restart does. Nothing touches the network.
@@ -91,6 +91,12 @@ public sealed class FakeEngine : HttpMessageHandler
     public IReadOnlyList<ItemInfo> Items { get; set; } = [];
 
     public IReadOnlyList<QueueBlock> Blocks { get; set; } = [];
+
+    /// <summary>
+    /// The watchers (<c>GET /watchers</c>). Creating, changing and deleting one changes this list and publishes its
+    /// <c>watcher.updated</c> or <c>watcher.removed</c>, like the engine; a check only answers <c>202</c>.
+    /// </summary>
+    public IReadOnlyList<WatcherInfo> Watchers { get; set; } = [];
 
     /// <summary><c>GET /items/{id}</c> answers; an item without one is <c>404</c>.</summary>
     public ConcurrentDictionary<long, ItemDetail> Details { get; } = new();
@@ -180,6 +186,11 @@ public sealed class FakeEngine : HttpMessageHandler
             return new HttpResponseMessage(HttpStatusCode.NoContent);
         }
 
+        if (request.Method != HttpMethod.Get && path.StartsWith(ApiRoutes.Watchers, StringComparison.Ordinal))
+        {
+            return await WatcherCommandAsync(request, path, cancellationToken);
+        }
+
         if (request.Method == HttpMethod.Get && path.StartsWith(ApiRoutes.Items + "/", StringComparison.Ordinal))
         {
             return long.TryParse(path[(ApiRoutes.Items.Length + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var id) && Details.TryGetValue(id, out var detail)
@@ -193,7 +204,7 @@ public sealed class FakeEngine : HttpMessageHandler
             ("POST", ApiRoutes.Resolve) => await ResolveAsync(request, cancellationToken),
             ("GET", ApiRoutes.Items) => Json(new ItemList([.. Items.Where(i => i.Position > 0).OrderBy(i => i.Position)], Interlocked.Read(ref _sequence), null)),
             ("GET", ApiRoutes.History) => Json(new HistoryList([.. Items.Where(i => i.Position == 0).OrderByDescending(i => i.UpdatedAt)], null)),
-            ("GET", ApiRoutes.Watchers) => Json(new WatcherList([])),
+            ("GET", ApiRoutes.Watchers) => Json(new WatcherList(Watchers)),
             ("GET", ApiRoutes.Settings) => Json(Settings),
             ("PATCH", ApiRoutes.Settings) => await PatchAsync(request, cancellationToken),
             ("POST", ApiRoutes.EngineShutdown) => Shutdown(),
@@ -209,6 +220,73 @@ public sealed class FakeEngine : HttpMessageHandler
         return Resolutions.TryGetValue(body.Url!, out var resolved)
             ? Json(resolved)
             : Error(HttpStatusCode.UnprocessableEntity, "error.unavailable.notFound");
+    }
+
+    /// <summary>
+    /// <c>POST /watchers</c> (a <c>watch?v=</c> URL is refused as a video; the title comes from <see cref="Resolutions"/>
+    /// or is "Kanal"), <c>PATCH</c> and <c>DELETE /watchers/{id}</c>, and <c>POST /watchers/{id}/check</c>. Each is
+    /// recorded in <see cref="Bodies"/>; <see cref="CommandError"/> fails them.
+    /// </summary>
+    private async Task<HttpResponseMessage> WatcherCommandAsync(HttpRequestMessage request, string path, CancellationToken cancellationToken)
+    {
+        var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+        _bodies.Enqueue($"{request.Method} {path} {body}".TrimEnd());
+        if (CommandError is { } error)
+        {
+            return Error(error.Status, error.Code);
+        }
+
+        if (request.Method == HttpMethod.Post && path == ApiRoutes.Watchers)
+        {
+            var create = JsonSerializer.Deserialize<CreateWatcherRequest>(body, EngineJson.Options)!;
+            if (create.Url!.Contains("watch?v=", StringComparison.Ordinal))
+            {
+                return Error(HttpStatusCode.UnprocessableEntity, WatcherCodes.NotChannelOrPlaylist);
+            }
+
+            var title = Resolutions.TryGetValue(create.Url, out var resolved) ? resolved.Channel ?? resolved.Title : "Kanal";
+            var created = new WatcherInfo(
+                Watchers.Count == 0 ? 1 : Watchers.Max(w => w.Id) + 1, create.Url, "UC1", null, title, WatcherKind.Channel,
+                create.Include ?? new WatcherIncludes(), create.PresetId ?? Settings.DefaultPresetId, create.FolderOverride,
+                create.IntervalMinutes ?? WatcherLimits.DefaultIntervalMinutes, create.Enabled ?? true, create.Backfill ?? WatcherBackfill.None,
+                create.BackfillCount, DateTimeOffset.UtcNow, null, null, false, DateTimeOffset.UtcNow);
+            Watchers = [.. Watchers, created];
+            Publish(EventTypes.WatcherUpdated, new WatcherUpdatedData(created));
+            return new HttpResponseMessage(HttpStatusCode.Created) { Content = JsonContent.Create(created, options: EngineJson.Options) };
+        }
+
+        var rest = path[(ApiRoutes.Watchers.Length + 1)..];
+        var check = rest.EndsWith("/check", StringComparison.Ordinal);
+        if (!long.TryParse(check ? rest[..^"/check".Length] : rest, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+            || Watchers.FirstOrDefault(w => w.Id == id) is not { } watcher)
+        {
+            return Error(HttpStatusCode.NotFound, WatcherCodes.NotFound);
+        }
+
+        if (check)
+        {
+            return new HttpResponseMessage(HttpStatusCode.Accepted);
+        }
+
+        if (request.Method == HttpMethod.Delete)
+        {
+            Watchers = [.. Watchers.Where(w => w.Id != id)];
+            Publish(EventTypes.WatcherRemoved, new WatcherRemovedData(id));
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        }
+
+        var patch = JsonSerializer.Deserialize<WatcherPatch>(body, EngineJson.Options)!;
+        var changed = watcher with
+        {
+            Include = patch.Include ?? watcher.Include,
+            PresetId = patch.PresetId ?? watcher.PresetId,
+            FolderOverride = patch.FolderOverride is null ? watcher.FolderOverride : patch.FolderOverride.Length == 0 ? null : patch.FolderOverride,
+            IntervalMinutes = patch.IntervalMinutes ?? watcher.IntervalMinutes,
+            Enabled = patch.Enabled ?? watcher.Enabled,
+        };
+        Watchers = [.. Watchers.Select(w => w.Id == id ? changed : w)];
+        Publish(EventTypes.WatcherUpdated, new WatcherUpdatedData(changed));
+        return Json(changed);
     }
 
     private void DeleteDiscoveryFile()

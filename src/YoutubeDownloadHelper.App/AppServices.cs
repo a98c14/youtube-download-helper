@@ -68,6 +68,9 @@ public static class AppServices
         services.AddSingleton<IShellLauncher, ShellLauncher>();
         services.AddSingleton<IUserPrompts, WpfUserPrompts>();
         services.AddSingleton<IPlaylistPicker, WpfPlaylistPicker>();
+        services.AddSingleton(sp => new WatcherViewedMarks(sp.GetRequiredService<AppPreferencesStore>()));
+        services.AddSingleton<IWatcherEditor, WpfWatcherEditor>();
+        services.AddSingleton<IWatchersWindow, WpfWatchersWindow>();
 
         services.AddSingleton<QueueViewModel>();
         services.AddSingleton<ItemDetailsViewModel>();

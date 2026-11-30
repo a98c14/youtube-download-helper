@@ -6,13 +6,20 @@ namespace YoutubeDownloadHelper.App.Services;
 /// <param name="UiLanguage">The last UI language (<see cref="Contracts.Settings.UiLanguages"/>).</param>
 /// <param name="QueueColumns">The queue table's columns as the user left them; null for the defaults.</param>
 /// <param name="CloseToTray">A copy of the engine's <c>closeToTray</c> setting; null until it was read.</param>
-public sealed record AppPreferences(string? UiLanguage = null, IReadOnlyList<ColumnPreference>? QueueColumns = null, bool? CloseToTray = null)
+/// <param name="WatcherViewed">Per watcher id, the newest item id the user has seen in its sidebar entry ("N new", PLAN.md §7.1).</param>
+public sealed record AppPreferences(
+    string? UiLanguage = null,
+    IReadOnlyList<ColumnPreference>? QueueColumns = null,
+    bool? CloseToTray = null,
+    IReadOnlyDictionary<long, long>? WatcherViewed = null)
 {
     public bool Equals(AppPreferences? other) =>
         other is not null
         && string.Equals(UiLanguage, other.UiLanguage, StringComparison.Ordinal)
         && CloseToTray == other.CloseToTray
-        && (QueueColumns ?? []).SequenceEqual(other.QueueColumns ?? []);
+        && (QueueColumns ?? []).SequenceEqual(other.QueueColumns ?? [])
+        && (WatcherViewed ?? new Dictionary<long, long>()).OrderBy(p => p.Key)
+            .SequenceEqual((other.WatcherViewed ?? new Dictionary<long, long>()).OrderBy(p => p.Key));
 
     public override int GetHashCode() => HashCode.Combine(UiLanguage, QueueColumns?.Count ?? 0, CloseToTray);
 }

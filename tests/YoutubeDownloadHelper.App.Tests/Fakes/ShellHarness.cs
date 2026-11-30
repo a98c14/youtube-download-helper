@@ -31,7 +31,7 @@ public sealed class ShellHarness : IAsyncDisposable
         Session = new EngineSession(Supervisor, Store);
         Languages = new LanguageSwitcher(Localization, Preferences, Session);
         Format = new DisplayFormatter(Localization, TimeZoneInfo.Utc);
-        Queue = new QueueViewModel(Session, Localization, Format, Shell, Prompts);
+        Queue = new QueueViewModel(Session, Localization, Format, Shell, Prompts, new WatcherViewedMarks(Preferences));
         Details = new ItemDetailsViewModel(Session, Queue, Localization, Format);
         ViewModel = new MainWindowViewModel(
             Session, Localization, Languages, new NoDiagnosticsExporter(), Shell, Paths, Queue, Details, AddDialog, new NoSettingsWindow(), SupervisorOptions);

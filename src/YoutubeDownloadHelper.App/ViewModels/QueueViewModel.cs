@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Globalization;
 using System.Net.Http;
@@ -8,6 +9,7 @@ using YoutubeDownloadHelper.App.Services;
 using YoutubeDownloadHelper.Client;
 using YoutubeDownloadHelper.Client.Store;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Watchers;
 
 namespace YoutubeDownloadHelper.App.ViewModels;
 
@@ -24,6 +26,7 @@ public sealed partial class QueueViewModel : ObservableObject
     private readonly DisplayFormatter _format;
     private readonly IShellLauncher _shell;
     private readonly IUserPrompts _prompts;
+    private readonly WatcherViewedMarks _viewed;
     private readonly Dictionary<long, QueueItemViewModel> _rows = [];
     private readonly HashSet<long> _inQueue = [];
     private readonly HashSet<long> _inHistory = [];
@@ -42,7 +45,8 @@ public sealed partial class QueueViewModel : ObservableObject
         LocalizationService localization,
         DisplayFormatter format,
         IShellLauncher shell,
-        IUserPrompts prompts)
+        IUserPrompts prompts,
+        WatcherViewedMarks? viewed = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         _session = session;
@@ -50,13 +54,16 @@ public sealed partial class QueueViewModel : ObservableObject
         _format = format;
         _shell = shell;
         _prompts = prompts;
+        _viewed = viewed ?? new WatcherViewedMarks();
         Filters = [.. StatusFilter.All.Select(f => new SidebarFilterViewModel(f, "Filter_" + f.Kind.ToString(), localization))];
         _selectedFilter = Filters[0];
         _comparison = QueueSort.For(QueueColumn.Position, localization.Culture);
 
         ((INotifyCollectionChanged)Store.Items).CollectionChanged += (_, e) => OnStoreChanged(e, _inQueue);
         ((INotifyCollectionChanged)Store.History).CollectionChanged += (_, e) => OnStoreChanged(e, _inHistory);
+        ((INotifyCollectionChanged)Store.Watchers).CollectionChanged += (_, e) => OnWatchersChanged(e);
         _localization.LanguageChanged += (_, _) => OnLanguageChanged();
+        SyncWatchers();
         Rebuild();
     }
 
@@ -66,8 +73,13 @@ public sealed partial class QueueViewModel : ObservableObject
     /// <summary>The visible rows, filtered and sorted.</summary>
     public RowCollection<QueueItemViewModel> Rows { get; } = [];
 
-    /// <summary>The sidebar's status entries with their counts. The watchers section (#59) adds its own entries.</summary>
+    /// <summary>The sidebar's status entries with their counts.</summary>
     public IReadOnlyList<SidebarFilterViewModel> Filters { get; }
+
+    /// <summary>The sidebar's watchers section: an entry per watcher (oldest first) with its count and new count.</summary>
+    public ObservableCollection<SidebarFilterViewModel> WatcherFilters { get; } = [];
+
+    public bool HasWatchers => WatcherFilters.Count > 0;
 
     public SidebarFilterViewModel SelectedFilter
     {
@@ -76,9 +88,25 @@ public sealed partial class QueueViewModel : ObservableObject
         {
             if (value is not null && SetProperty(ref _selectedFilter, value))
             {
+                OnPropertyChanged(nameof(SelectedStatusFilter));
+                OnPropertyChanged(nameof(SelectedWatcherFilter));
                 ApplyView();
             }
         }
+    }
+
+    /// <summary>The selected entry when it is a status entry, else null (the sidebar's status list).</summary>
+    public SidebarFilterViewModel? SelectedStatusFilter
+    {
+        get => _selectedFilter.WatcherId is null ? _selectedFilter : null;
+        set => SelectedFilter = value!;
+    }
+
+    /// <summary>The selected entry when it is a watcher's, else null (the sidebar's watchers list).</summary>
+    public SidebarFilterViewModel? SelectedWatcherFilter
+    {
+        get => _selectedFilter.WatcherId is null ? null : _selectedFilter;
+        set => SelectedFilter = value!;
     }
 
     /// <summary>Matches title, channel or URL, ignoring case (in the UI language).</summary>
@@ -117,6 +145,18 @@ public sealed partial class QueueViewModel : ObservableObject
     public IReadOnlyList<QueueItemViewModel> SelectedItems => _selected;
 
     private EngineStore Store => _session.Store;
+
+    /// <summary>Shows a watcher's items (its sidebar entry); false when there is no such watcher.</summary>
+    public bool SelectWatcher(long watcherId)
+    {
+        if (WatcherFilters.FirstOrDefault(f => f.WatcherId == watcherId) is not { } filter)
+        {
+            return false;
+        }
+
+        SelectedFilter = filter;
+        return true;
+    }
 
     /// <summary>The row of an item, shown or not.</summary>
     public QueueItemViewModel? Find(long id) => _rows.GetValueOrDefault(id);
@@ -549,6 +589,108 @@ public sealed partial class QueueViewModel : ObservableObject
 
             filter.Count = count;
         }
+
+        RecountWatchers();
+    }
+
+    /// <summary>
+    /// Each watcher's items, and the new ones: queued after the newest the user has seen in its entry. The items of the
+    /// selected entry are seen as they come.
+    /// </summary>
+    private void RecountWatchers()
+    {
+        if (WatcherFilters.Count == 0)
+        {
+            return;
+        }
+
+        if (_selectedFilter.WatcherId is { } selected)
+        {
+            var newest = 0L;
+            foreach (var row in _rows.Values)
+            {
+                if (row.Item.WatcherId == selected && row.Id > newest)
+                {
+                    newest = row.Id;
+                }
+            }
+
+            _viewed.Set(selected, newest);
+        }
+
+        var counts = new Dictionary<long, (int All, int New)>();
+        foreach (var row in _rows.Values)
+        {
+            if (row.Item.WatcherId is { } watcherId)
+            {
+                var (all, fresh) = counts.GetValueOrDefault(watcherId);
+                counts[watcherId] = (all + 1, fresh + (row.Id > _viewed.Get(watcherId) ? 1 : 0));
+            }
+        }
+
+        foreach (var filter in WatcherFilters)
+        {
+            var (all, fresh) = counts.GetValueOrDefault(filter.WatcherId!.Value);
+            filter.Count = all;
+            filter.NewCount = fresh;
+        }
+    }
+
+    private void OnWatchersChanged(NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Remove)
+        {
+            foreach (WatcherInfo watcher in e.OldItems!)
+            {
+                _viewed.Forget(watcher.Id);
+            }
+        }
+
+        SyncWatchers();
+    }
+
+    /// <summary>The watchers section follows the store's watchers: entries are kept per watcher, renamed and reordered.</summary>
+    private void SyncWatchers()
+    {
+        var entries = WatcherFilters.ToDictionary(f => f.WatcherId!.Value);
+        var watchers = Store.Watchers.ToList();
+        for (var i = 0; i < watchers.Count; i++)
+        {
+            var watcher = watchers[i];
+            var name = WatcherName(watcher);
+            if (entries.Remove(watcher.Id, out var entry))
+            {
+                entry.Rename(name);
+                var at = WatcherFilters.IndexOf(entry);
+                if (at != i)
+                {
+                    WatcherFilters.Move(at, i);
+                }
+            }
+            else
+            {
+                WatcherFilters.Insert(i, SidebarFilterViewModel.ForWatcher(new WatcherFilter(watcher.Id), name, _localization));
+            }
+        }
+
+        foreach (var gone in entries.Values)
+        {
+            WatcherFilters.Remove(gone);
+            if (ReferenceEquals(gone, _selectedFilter))
+            {
+                SelectedFilter = Filters[0];
+            }
+        }
+
+        RecountWatchers();
+        OnPropertyChanged(nameof(HasWatchers));
+    }
+
+    /// <summary>The watcher's channel name or playlist title; its URL before it is known.</summary>
+    public static string WatcherName(WatcherInfo watcher)
+    {
+        ArgumentNullException.ThrowIfNull(watcher);
+        return string.IsNullOrWhiteSpace(watcher.Title) ? watcher.Url : watcher.Title;
     }
 
     private void UpdateTotalSpeed()
@@ -610,7 +752,7 @@ public sealed partial class QueueViewModel : ObservableObject
             row.Refresh();
         }
 
-        foreach (var filter in Filters)
+        foreach (var filter in Filters.Concat(WatcherFilters))
         {
             filter.Refresh();
         }

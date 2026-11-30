@@ -648,6 +648,10 @@ output is passed through untranslated (Details/Log only).
 └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+- WATCHERS: one entry per watcher (channel name or playlist title) with its item count; selecting it shows the items
+  it queued. "N new" counts the items it queued after the newest one the user has seen in its entry (kept in
+  `app.json`), so opening the entry clears it. A button next to the heading (and the toolbar's Watchers) opens the
+  Watchers window (§7.2).
 - Row context menu: Open file, Open folder, Copy URL, Pause/Resume, Retry, Move to top/bottom, Remove,
   Remove and delete files.
 - Queue blocks show as a dismissible banner ("Waiting for network…", "Disk full — free up space or change
@@ -760,7 +764,8 @@ tools\<tool>\<ver>\ managed binaries (installs are staged in tools\.staging\)
 work\<itemId>\      partial downloads, per-job cookies file (a resolve outside a job: work\resolve-<guid>\)
 cache\yt-dlp\       yt-dlp's private --cache-dir
 logs\               engine-*.log, app-*.log (rolling, 14 days), jobs\<itemId>-<attempt>.log
-app.json            the app's last UI language (§7.5); the engine's settings are the source of truth
+app.json            the app's last UI language (§7.5; the engine's settings are the source of truth), the queue
+                    table's columns, and per watcher the newest item seen in its sidebar entry (§7.1)
 ```
 
 Every table has an integer `id` (SQLite `AUTOINCREMENT`, so ids are never reused), `created_at` and `updated_at`;
