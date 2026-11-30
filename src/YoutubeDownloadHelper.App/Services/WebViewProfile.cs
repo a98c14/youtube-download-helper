@@ -24,6 +24,12 @@ public sealed class WebViewProfile(string folder, TimeProvider? time = null) : I
         return new Release(_inUse);
     }
 
+    /// <summary>
+    /// Takes the profile only when no other WebView2 uses it (the background cookie refresh skips a run rather than wait
+    /// for the login window); null when it is in use. Dispose the result to let the next one in.
+    /// </summary>
+    public IDisposable? TryUse() => _inUse.Wait(0) ? new Release(_inUse) : null;
+
     /// <summary>Deletes the profile once nothing uses it; false when its files stayed locked.</summary>
     public async Task<bool> DeleteAsync(CancellationToken cancellationToken = default)
     {

@@ -508,6 +508,13 @@ could rotate.
      "previous" value, and the next refresh can start from it.
    - Each refresh moves the lineage, so a running job's cookie copy survives one refresh but not two. Refresh
      only on the schedule or on recovery, never in a loop.
+   - Schedule (app side): 24 h after the last refresh, kept in `app.json` so the interval spans app restarts (the
+     first one counts from the first start; an overdue one runs 1 min after start), and at once on
+     `auth.refreshRequested`. A refresh never waits for the profile: while the login window holds it, the run is
+     skipped (the login brings fresh cookies anyway). A run skipped before `begin` (no engine, not logged in, profile
+     in use, no WebView2 runtime, `begin` refused) tries again after 15 min; once `begin` succeeded, the next run is
+     24 h later whatever the outcome. The browser visit must end 10 s before the lease does; if it fails, the app
+     sends no `complete` and the lease runs out. Failures are only logged.
 5. **Recovery ladder before bothering the user.** When verification fails or a job hits an Auth error:
    (a) retry verification once, in case it was a transient glitch → (b) if the current generation came from a
    browser refresh (possibly followed by writebacks or pings, which never rotate `*PSIDTS`), roll back to the
@@ -768,7 +775,8 @@ work\<itemId>\      partial downloads, per-job cookies file (a resolve outside a
 cache\yt-dlp\       yt-dlp's private --cache-dir
 logs\               engine-*.log, app-*.log (rolling, 14 days), jobs\<itemId>-<attempt>.log
 app.json            the app's last UI language (§7.5; the engine's settings are the source of truth), the queue
-                    table's columns, and per watcher the newest item seen in its sidebar entry (§7.1)
+                    table's columns, per watcher the newest item seen in its sidebar entry (§7.1), and when the
+                    last browser cookie refresh ran (§5.7)
 ```
 
 Every table has an integer `id` (SQLite `AUTOINCREMENT`, so ids are never reused), `created_at` and `updated_at`;

@@ -122,6 +122,9 @@ public partial class App : Application
 
         // Checks now and every 6 h (PLAN.md §9); answers the update toast's click.
         _services.GetRequiredService<UpdateService>().Start();
+
+        // The 24 h browser cookie refresh and answering auth.refreshRequested (PLAN.md §5.7, §7.4).
+        _services.GetRequiredService<CookieRefreshService>().Start();
     }
 
     private void ShowWindow()
