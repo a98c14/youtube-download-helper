@@ -1,0 +1,82 @@
+<Window x:Class="YoutubeDownloadHelper.App.Views.WatchersWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:v="clr-namespace:YoutubeDownloadHelper.App.Views"
+        xmlns:vm="clr-namespace:YoutubeDownloadHelper.App.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:WatchersViewModel}"
+        Title="{v:Loc Watchers_Title}"
+        Width="760" Height="520" MinWidth="520" MinHeight="340"
+        WindowStartupLocation="CenterOwner">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible" />
+    <v:PresentToVisibilityConverter x:Key="Present" />
+  </Window.Resources>
+
+  <!-- PLAN.md §7.2: the watchers with their status; Add / Edit / Remove, Check now, enable/disable. -->
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <TextBlock Text="{v:Loc Watchers_Intro}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+    <WrapPanel Grid.Row="1" Margin="0,12,0,8">
+      <Button x:Name="AddWatcherButton" Content="{v:Loc Watchers_Add}" Command="{Binding AddCommand}"
+              Style="{DynamicResource AccentButtonStyle}" MinWidth="90" Margin="0,0,8,0" />
+      <Button x:Name="EditWatcherButton" Content="{v:Loc Watchers_Edit}" Command="{Binding EditCommand}" MinWidth="90" Margin="0,0,8,0" />
+      <Button x:Name="CheckNowButton" Content="{v:Loc Watchers_CheckNow}" Command="{Binding CheckNowCommand}" Margin="0,0,8,0" />
+      <Button x:Name="ShowItemsButton" Content="{v:Loc Watchers_ShowItems}" Command="{Binding ShowItemsCommand}" Margin="0,0,8,0" />
+      <Button x:Name="RemoveWatcherButton" Content="{v:Loc Watchers_Remove}" Command="{Binding RemoveCommand}" MinWidth="90" />
+    </WrapPanel>
+
+    <Grid Grid.Row="2">
+      <ListBox x:Name="WatcherList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+               HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:WatcherRowViewModel}">
+            <Grid Margin="0,4" ToolTip="{Binding Url}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <CheckBox x:Name="EnabledBox" IsChecked="{Binding Enabled}" ToolTip="{v:Loc Watchers_Enabled}"
+                        VerticalAlignment="Top" Margin="0,2,8,0" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                  <Run Text="{Binding SourcesText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding PresetText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding FolderText, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                           Visibility="{Binding ErrorText, Converter={StaticResource Present}}" />
+                <TextBlock Text="{Binding NeedsLoginText}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                           Visibility="{Binding NeedsLogin, Converter={StaticResource Visible}}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Margin="12,0,0,0">
+                <TextBlock Text="{Binding LastCheckedText}" HorizontalAlignment="Right" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{Binding NextCheckText}" HorizontalAlignment="Right" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock x:Name="EmptyText" Text="{v:Loc Watchers_Empty}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"
+                 Margin="24" Foreground="{DynamicResource TextFillColorSecondaryBrush}" IsHitTestVisible="False"
+                 Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}" />
+    </Grid>
+
+    <TextBlock x:Name="MessageText" Grid.Row="3" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0"
+               Visibility="{Binding Message, Converter={StaticResource Present}}"
+               Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+
+    <Button Grid.Row="4" Content="{v:Loc Watchers_Close}" IsCancel="True" HorizontalAlignment="Right" MinWidth="90" Margin="0,12,0,0"
+            Click="OnCloseClick" />
+  </Grid>
+</Window>

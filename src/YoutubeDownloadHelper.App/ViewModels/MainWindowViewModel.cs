@@ -33,6 +33,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly EngineSupervisorOptions _supervisorOptions;
     private readonly IAddItemsDialog _addDialog;
     private readonly ISettingsWindow _settings;
+    private readonly IWatchersWindow? _watchers;
 
     public MainWindowViewModel(
         EngineSession session,
@@ -45,7 +46,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ItemDetailsViewModel details,
         IAddItemsDialog addDialog,
         ISettingsWindow settings,
-        EngineSupervisorOptions? supervisorOptions = null)
+        EngineSupervisorOptions? supervisorOptions = null,
+        IWatchersWindow? watchers = null)
     {
         ArgumentNullException.ThrowIfNull(queue);
         Queue = queue;
@@ -53,6 +55,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Blocks = new BlockBannersViewModel(session, localization, queue.ResumeQueueCommand);
         _addDialog = addDialog;
         _settings = settings;
+        _watchers = watchers;
         _session = session;
         _localization = localization;
         _languages = languages;
@@ -77,6 +80,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public bool ShowMain => Status is EngineConnectionStatus.Connected or EngineConnectionStatus.Reconnecting;
 
     public bool CanOpenSettings => _settings.IsAvailable;
+
+    /// <summary>The Watchers window needs the engine (its list and commands).</summary>
+    public bool CanOpenWatchers => _watchers is not null && IsConnected;
 
     public IReadOnlyList<LanguageOption> Languages => LanguageOption.All;
 
@@ -154,6 +160,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanOpenSettings))]
     private void OpenSettings() => _settings.Show();
 
+    [RelayCommand(CanExecute = nameof(CanOpenWatchers))]
+    private void OpenWatchers() => _watchers?.Show();
+
     [RelayCommand]
     private void OpenLogs() => _shell.OpenFolder(_paths.LogsDir);
 
@@ -173,5 +182,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         OnPropertyChanged(string.Empty);
         AddCommand.NotifyCanExecuteChanged();
+        OpenWatchersCommand.NotifyCanExecuteChanged();
     }
 }

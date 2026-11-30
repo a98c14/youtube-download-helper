@@ -1102,4 +1102,118 @@
   <data name="Settings_Apply" xml:space="preserve">
     <value>Uygula</value>
   </data>
+  <data name="Sidebar_Watchers" xml:space="preserve">
+    <value>İZLEYİCİLER</value>
+  </data>
+  <data name="Sidebar_NewCount" xml:space="preserve">
+    <value>{0} yeni</value>
+  </data>
+  <data name="Sidebar_ManageWatchers" xml:space="preserve">
+    <value>İzleyicileri yönet</value>
+  </data>
+  <data name="Toolbar_Watchers" xml:space="preserve">
+    <value>İzleyiciler</value>
+  </data>
+  <data name="Watcher_Videos" xml:space="preserve">
+    <value>Videolar</value>
+  </data>
+  <data name="Watcher_Shorts" xml:space="preserve">
+    <value>Shorts</value>
+  </data>
+  <data name="Watcher_PastStreams" xml:space="preserve">
+    <value>Geçmiş yayınlar</value>
+  </data>
+  <data name="Watcher_MembersOnly" xml:space="preserve">
+    <value>Yalnızca üyelere</value>
+  </data>
+  <data name="Watchers_Title" xml:space="preserve">
+    <value>İzleyiciler</value>
+  </data>
+  <data name="Watchers_Intro" xml:space="preserve">
+    <value>İzleyiciler kanalları ve oynatma listelerini düzenli olarak kontrol eder ve yeni videoları kuyruğa ekler.</value>
+  </data>
+  <data name="Watchers_Empty" xml:space="preserve">
+    <value>Henüz izleyici yok. Bir kanalın yeni videolarını kendiliğinden indirmek için Ekle'ye tıklayın.</value>
+  </data>
+  <data name="Watchers_Add" xml:space="preserve">
+    <value>Ekle…</value>
+  </data>
+  <data name="Watchers_Edit" xml:space="preserve">
+    <value>Düzenle…</value>
+  </data>
+  <data name="Watchers_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Watchers_CheckNow" xml:space="preserve">
+    <value>Şimdi kontrol et</value>
+  </data>
+  <data name="Watchers_ShowItems" xml:space="preserve">
+    <value>Videolarını göster</value>
+  </data>
+  <data name="Watchers_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Watchers_Enabled" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="Watchers_RemoveTitle" xml:space="preserve">
+    <value>İzleyiciyi kaldır</value>
+  </data>
+  <data name="Watchers_RemoveConfirm" xml:space="preserve">
+    <value>“{0}” izleyicisi kaldırılsın mı? Kuyruğa eklediği videolar kalır.</value>
+  </data>
+  <data name="Watchers_Playlist" xml:space="preserve">
+    <value>Oynatma listesi</value>
+  </data>
+  <data name="Watchers_DefaultFolder" xml:space="preserve">
+    <value>İndirme klasörü</value>
+  </data>
+  <data name="Watchers_Checking" xml:space="preserve">
+    <value>Kontrol ediliyor…</value>
+  </data>
+  <data name="Watchers_LastChecked" xml:space="preserve">
+    <value>Son kontrol: {0}</value>
+  </data>
+  <data name="Watchers_NotChecked" xml:space="preserve">
+    <value>Henüz kontrol edilmedi</value>
+  </data>
+  <data name="Watchers_NextCheck" xml:space="preserve">
+    <value>Sonraki kontrol: {0}</value>
+  </data>
+  <data name="Watchers_Disabled" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="Watchers_NeedsLogin" xml:space="preserve">
+    <value>Üyelere özel videolar için giriş gerekiyor.</value>
+  </data>
+  <data name="WatcherEditor_AddTitle" xml:space="preserve">
+    <value>İzleyici ekle</value>
+  </data>
+  <data name="WatcherEditor_EditTitle" xml:space="preserve">
+    <value>İzleyiciyi düzenle</value>
+  </data>
+  <data name="WatcherEditor_Url" xml:space="preserve">
+    <value>Kanal ya da oynatma listesi bağlantısı</value>
+  </data>
+  <data name="WatcherEditor_LookUp" xml:space="preserve">
+    <value>Bul</value>
+  </data>
+  <data name="WatcherEditor_Parts" xml:space="preserve">
+    <value>İndirilecekler</value>
+  </data>
+  <data name="WatcherEditor_NeedsAPart" xml:space="preserve">
+    <value>En az birini seçin.</value>
+  </data>
+  <data name="WatcherEditor_PlaylistParts" xml:space="preserve">
+    <value>Oynatma listesinin yeni videoları indirilir.</value>
+  </data>
+  <data name="WatcherEditor_BackfillBefore" xml:space="preserve">
+    <value>Var olan en yeni</value>
+  </data>
+  <data name="WatcherEditor_BackfillAfter" xml:space="preserve">
+    <value>videoyu da indir</value>
+  </data>
+  <data name="WatcherEditor_Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
 </root>

@@ -959,4 +959,118 @@
   <data name="Settings_Apply" xml:space="preserve">
     <value>Apply</value>
   </data>
+  <data name="Sidebar_Watchers" xml:space="preserve">
+    <value>WATCHERS</value>
+  </data>
+  <data name="Sidebar_NewCount" xml:space="preserve">
+    <value>{0} new</value>
+  </data>
+  <data name="Sidebar_ManageWatchers" xml:space="preserve">
+    <value>Manage watchers</value>
+  </data>
+  <data name="Toolbar_Watchers" xml:space="preserve">
+    <value>Watchers</value>
+  </data>
+  <data name="Watcher_Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Watcher_Shorts" xml:space="preserve">
+    <value>Shorts</value>
+  </data>
+  <data name="Watcher_PastStreams" xml:space="preserve">
+    <value>Past streams</value>
+  </data>
+  <data name="Watcher_MembersOnly" xml:space="preserve">
+    <value>Members-only</value>
+  </data>
+  <data name="Watchers_Title" xml:space="preserve">
+    <value>Watchers</value>
+  </data>
+  <data name="Watchers_Intro" xml:space="preserve">
+    <value>Watchers check channels and playlists regularly and queue their new videos.</value>
+  </data>
+  <data name="Watchers_Empty" xml:space="preserve">
+    <value>No watchers yet. Click Add to download a channel's new videos automatically.</value>
+  </data>
+  <data name="Watchers_Add" xml:space="preserve">
+    <value>Add…</value>
+  </data>
+  <data name="Watchers_Edit" xml:space="preserve">
+    <value>Edit…</value>
+  </data>
+  <data name="Watchers_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Watchers_CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Watchers_ShowItems" xml:space="preserve">
+    <value>Show its videos</value>
+  </data>
+  <data name="Watchers_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Watchers_Enabled" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Watchers_RemoveTitle" xml:space="preserve">
+    <value>Remove watcher</value>
+  </data>
+  <data name="Watchers_RemoveConfirm" xml:space="preserve">
+    <value>Remove the watcher “{0}”? The videos it queued stay.</value>
+  </data>
+  <data name="Watchers_Playlist" xml:space="preserve">
+    <value>Playlist</value>
+  </data>
+  <data name="Watchers_DefaultFolder" xml:space="preserve">
+    <value>Download folder</value>
+  </data>
+  <data name="Watchers_Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="Watchers_LastChecked" xml:space="preserve">
+    <value>Last checked: {0}</value>
+  </data>
+  <data name="Watchers_NotChecked" xml:space="preserve">
+    <value>Not checked yet</value>
+  </data>
+  <data name="Watchers_NextCheck" xml:space="preserve">
+    <value>Next check: {0}</value>
+  </data>
+  <data name="Watchers_Disabled" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Watchers_NeedsLogin" xml:space="preserve">
+    <value>Members-only videos need a login.</value>
+  </data>
+  <data name="WatcherEditor_AddTitle" xml:space="preserve">
+    <value>Add watcher</value>
+  </data>
+  <data name="WatcherEditor_EditTitle" xml:space="preserve">
+    <value>Edit watcher</value>
+  </data>
+  <data name="WatcherEditor_Url" xml:space="preserve">
+    <value>Channel or playlist URL</value>
+  </data>
+  <data name="WatcherEditor_LookUp" xml:space="preserve">
+    <value>Look up</value>
+  </data>
+  <data name="WatcherEditor_Parts" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="WatcherEditor_NeedsAPart" xml:space="preserve">
+    <value>Choose at least one.</value>
+  </data>
+  <data name="WatcherEditor_PlaylistParts" xml:space="preserve">
+    <value>The playlist's new videos are downloaded.</value>
+  </data>
+  <data name="WatcherEditor_BackfillBefore" xml:space="preserve">
+    <value>Also download the latest</value>
+  </data>
+  <data name="WatcherEditor_BackfillAfter" xml:space="preserve">
+    <value>existing videos</value>
+  </data>
+  <data name="WatcherEditor_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
 </root>

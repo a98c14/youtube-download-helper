@@ -3,8 +3,8 @@ using YoutubeDownloadHelper.Contracts.Queue;
 namespace YoutubeDownloadHelper.App.ViewModels;
 
 /// <summary>
-/// What the queue table shows: a sidebar entry (PLAN.md §7.1). The status filters are <see cref="StatusFilter"/>; the
-/// watchers section (#59) adds a filter per watcher (<see cref="ItemInfo.WatcherId"/>) the same way.
+/// What the queue table shows: a sidebar entry (PLAN.md §7.1): a <see cref="StatusFilter"/>, or a <see cref="WatcherFilter"/>
+/// for each watcher.
 /// </summary>
 public abstract record QueueFilter
 {
@@ -55,4 +55,14 @@ public sealed record StatusFilter(StatusFilterKind Kind) : QueueFilter
         ItemState.Failed => StatusFilterKind.Failed,
         _ => StatusFilterKind.Queued,
     };
+}
+
+/// <summary>A watcher's entry in the sidebar: the items it queued (PLAN.md §7.1).</summary>
+public sealed record WatcherFilter(long WatcherId) : QueueFilter
+{
+    public override bool Matches(ItemInfo item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return item.WatcherId == WatcherId;
+    }
 }
