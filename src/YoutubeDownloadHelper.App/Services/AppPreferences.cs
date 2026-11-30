@@ -41,14 +41,18 @@ public sealed class AppPreferencesStore(string path)
     /// <summary>The preferences; the defaults when the file is missing or damaged.</summary>
     public AppPreferences Load()
     {
-        try
+        // Not while this app writes it: an open file makes the write's move fail, and a read during the move fails.
+        lock (_lock)
         {
-            using var stream = File.OpenRead(Path);
-            return JsonSerializer.Deserialize<AppPreferences>(stream, Json) ?? new AppPreferences();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-        {
-            return new AppPreferences();
+            try
+            {
+                using var stream = File.OpenRead(Path);
+                return JsonSerializer.Deserialize<AppPreferences>(stream, Json) ?? new AppPreferences();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                return new AppPreferences();
+            }
         }
     }
 
