@@ -164,8 +164,16 @@ public sealed class RecordingPrompts : IUserPrompts
         return Answer;
     }
 
+    /// <summary>False plays a clipboard another app holds.</summary>
+    public bool CopySucceeds { get; set; } = true;
+
     public bool CopyText(string text)
     {
+        if (!CopySucceeds)
+        {
+            return false;
+        }
+
         Clipboard = text;
         return true;
     }

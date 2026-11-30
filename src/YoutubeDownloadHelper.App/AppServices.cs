@@ -58,11 +58,13 @@ public static class AppServices
             sp.GetRequiredService<AppEvents>(),
             uiContext));
 
-        // Seams for later chunks: Export diagnostics (#63) and the Settings window (#55) replace these. AppEvents'
-        // login and update requests are for the login window (#56) and the update flow (#62).
+        // Seam for a later chunk: Export diagnostics (#63) replaces this. AppEvents' login and update requests are for
+        // the login window (#56) and the update flow (#62).
         services.AddSingleton<IDiagnosticsExporter, NoDiagnosticsExporter>();
         services.AddSingleton<IAddItemsDialog, AddItemsDialog>();
-        services.AddSingleton<ISettingsWindow, NoSettingsWindow>();
+        services.AddSingleton<IAutostart>(sp => new RegistryAutostart(sp.GetRequiredService<AppPaths>()));
+        services.AddSingleton<SettingsServices>();
+        services.AddSingleton<ISettingsWindow, WpfSettingsWindow>();
         services.AddSingleton<IShellLauncher, ShellLauncher>();
         services.AddSingleton<IUserPrompts, WpfUserPrompts>();
         services.AddSingleton<IPlaylistPicker, WpfPlaylistPicker>();
