@@ -6,6 +6,8 @@
     <!-- Windows SDK TFM for the toast APIs (PLAN.md §7.3, docs/spikes/velopack.md). -->
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- The tray icon is WinForms' NotifyIcon (PLAN.md §7.3). -->
+    <UseWindowsForms>true</UseWindowsForms>
     <!-- Must match AppIdentity.AppExecutableName (tested). -->
     <AssemblyName>YoutubeDownloadHelper</AssemblyName>
     <RootNamespace>YoutubeDownloadHelper.App</RootNamespace>
@@ -14,6 +16,12 @@
     <!-- Program.Main checks for a running instance before WPF starts. -->
     <StartupObject>YoutubeDownloadHelper.App.Program</StartupObject>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms is only used for the tray icon: keep its names out of the WPF code. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
 
   <ItemGroup>
     <ApplicationDefinition Remove="App.xaml" />
@@ -43,6 +51,7 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Sinks.File" />

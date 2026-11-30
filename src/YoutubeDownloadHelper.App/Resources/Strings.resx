@@ -970,4 +970,31 @@
     <value>Bu listede video yok.</value>
     <comment>Playlist picker: an empty playlist or tab.</comment>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Tray_PauseAll" xml:space="preserve">
+    <value>Tümünü duraklat</value>
+  </data>
+  <data name="Tray_ResumeAll" xml:space="preserve">
+    <value>Tümünü sürdür</value>
+  </data>
+  <data name="Tray_AddFromClipboard" xml:space="preserve">
+    <value>Panodan ekle</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Toast_OpenFolderHint" xml:space="preserve">
+    <value>Klasörü açmak için tıklayın.</value>
+  </data>
+  <data name="Toast_LoginHint" xml:space="preserve">
+    <value>Giriş yapmak için tıklayın.</value>
+  </data>
+  <data name="Toast_UpdateAvailable" xml:space="preserve">
+    <value>Yeni sürüm hazır: {0}</value>
+  </data>
+  <data name="Toast_UpdateHint" xml:space="preserve">
+    <value>Güncellemek için tıklayın.</value>
+  </data>
 </root>

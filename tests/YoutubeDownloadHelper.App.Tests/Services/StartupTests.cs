@@ -17,6 +17,8 @@ public sealed class StartupTests
         Assert.Null(options.FakeToolsPath);
         Assert.Equal(["--veloapp-firstrun"], options.Ignored);
         Assert.False(AppOptions.Parse([]).Minimized);
+        Assert.False(options.ToastActivated);
+        Assert.True(AppOptions.Parse(["-ToastActivated"]).ToastActivated);
     }
 
     [Fact]

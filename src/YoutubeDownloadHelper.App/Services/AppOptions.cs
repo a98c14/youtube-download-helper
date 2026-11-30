@@ -14,8 +14,14 @@ public sealed record AppOptions
 
     public const string FakeToolsArg = "--fake-tools";
 
-    /// <summary>Start without showing the main window in front.</summary>
+    /// <summary>Windows starts the app with this when a toast is clicked while it is not running (PLAN.md §7.3).</summary>
+    public const string ToastActivatedArg = "-ToastActivated";
+
+    /// <summary>Start in the tray, without showing the main window.</summary>
     public bool Minimized { get; init; }
+
+    /// <summary>Started by a click on a toast: the click's action decides what shows, so the app starts in the tray.</summary>
+    public bool ToastActivated { get; init; }
 
     /// <summary>
     /// Another data folder than <c>%LOCALAPPDATA%\YoutubeDownloadHelperData</c>: the app looks for the engine's
@@ -56,6 +62,10 @@ public sealed record AppOptions
             if (Is(name, MinimizedArg) && separator < 0)
             {
                 options = options with { Minimized = true };
+            }
+            else if (Is(name, ToastActivatedArg) && separator < 0)
+            {
+                options = options with { ToastActivated = true };
             }
             else if (Is(name, DataRootArg))
             {

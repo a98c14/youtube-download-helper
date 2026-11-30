@@ -47,8 +47,19 @@ public static class AppServices
             uiContext,
             sp.GetRequiredService<ILogger<EngineSession>>()));
         services.AddSingleton<LanguageSwitcher>();
+        services.AddSingleton<CloseToTraySetting>();
+        services.AddSingleton<AppEvents>();
+        services.AddSingleton<IToastPresenter, ToolkitToastPresenter>();
+        services.AddSingleton(sp => new NotificationService(
+            sp.GetRequiredService<EngineSession>(),
+            sp.GetRequiredService<LocalizationService>(),
+            sp.GetRequiredService<IToastPresenter>(),
+            sp.GetRequiredService<IShellLauncher>(),
+            sp.GetRequiredService<AppEvents>(),
+            uiContext));
 
-        // Seams for later chunks: Export diagnostics (#63) and the Settings window (#55) replace these.
+        // Seams for later chunks: Export diagnostics (#63) and the Settings window (#55) replace these. AppEvents'
+        // login and update requests are for the login window (#56) and the update flow (#62).
         services.AddSingleton<IDiagnosticsExporter, NoDiagnosticsExporter>();
         services.AddSingleton<IAddItemsDialog, AddItemsDialog>();
         services.AddSingleton<ISettingsWindow, NoSettingsWindow>();
@@ -60,6 +71,8 @@ public static class AppServices
         services.AddSingleton<ItemDetailsViewModel>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<MainWindow>();
+        services.AddSingleton<TrayViewModel>();
+        services.AddSingleton<TrayIcon>();
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 }

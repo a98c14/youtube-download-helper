@@ -272,6 +272,10 @@ public sealed partial class QueueViewModel : ObservableObject
 
     private bool CanOpenFolder() => _selected is [{ HasFile: true } or { Item.Folder.Length: > 0 }];
 
+    /// <summary>Pauses the whole queue (the user's pause, PLAN.md §5.1; the tray's Pause all).</summary>
+    [RelayCommand]
+    private Task PauseQueueAsync() => SendAsync([client => client.PauseQueueAsync()]);
+
     /// <summary>Resumes the whole queue (lifts the user's pause, PLAN.md §5.1).</summary>
     [RelayCommand]
     private Task ResumeQueueAsync() => SendAsync([client => client.ResumeQueueAsync()]);

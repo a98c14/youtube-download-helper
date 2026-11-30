@@ -5,14 +5,16 @@ namespace YoutubeDownloadHelper.App.Services;
 
 /// <param name="UiLanguage">The last UI language (<see cref="Contracts.Settings.UiLanguages"/>).</param>
 /// <param name="QueueColumns">The queue table's columns as the user left them; null for the defaults.</param>
-public sealed record AppPreferences(string? UiLanguage = null, IReadOnlyList<ColumnPreference>? QueueColumns = null)
+/// <param name="CloseToTray">A copy of the engine's <c>closeToTray</c> setting; null until it was read.</param>
+public sealed record AppPreferences(string? UiLanguage = null, IReadOnlyList<ColumnPreference>? QueueColumns = null, bool? CloseToTray = null)
 {
     public bool Equals(AppPreferences? other) =>
         other is not null
         && string.Equals(UiLanguage, other.UiLanguage, StringComparison.Ordinal)
+        && CloseToTray == other.CloseToTray
         && (QueueColumns ?? []).SequenceEqual(other.QueueColumns ?? []);
 
-    public override int GetHashCode() => HashCode.Combine(UiLanguage, QueueColumns?.Count ?? 0);
+    public override int GetHashCode() => HashCode.Combine(UiLanguage, QueueColumns?.Count ?? 0, CloseToTray);
 }
 
 /// <summary>One column of a table, as the user left it.</summary>
@@ -25,7 +27,7 @@ public sealed record ColumnPreference(string Key, double Width, bool Visible, in
 
 /// <summary>
 /// The app's own small preferences file (<c>app.json</c> in the data folder, PLAN.md §8): UI-local things the engine
-/// does not keep (the queue table's columns), and a copy of the UI language so the app can show it before the engine
+/// does not keep (the queue table's columns), and copies of the UI language and close-to-tray settings so the app can show it before the engine
 /// answers, or when it does not. The engine's settings are the source of truth for the language.
 /// </summary>
 public sealed class AppPreferencesStore(string path)

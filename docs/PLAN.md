@@ -673,14 +673,16 @@ output is passed through untranslated (Details/Log only).
 
 ### 7.3 Tray and notifications
 
-- Closing the window minimizes to the tray (configurable). Tray menu: Open, Pause all / Resume all, Add from
+- Closing the window minimizes to the tray (configurable: the `closeToTray` setting, on by default; the app keeps a
+  copy in `app.json` so it can decide before the engine answers). Tray menu: Open, Pause all / Resume all, Add from
   clipboard, Exit.
 - Toast library: `Microsoft.Toolkit.Uwp.Notifications` (`ToastContentBuilder`, `ToastNotificationManagerCompat`).
   It works unpackaged under Velopack and needs a Windows TFM for `YoutubeDownloadHelper.App` (`net10.0-windows10.0.19041.0`). It
   registers the Velopack AUMID with the display name "Youtube İndirgeç" and a COM activator on `current\YoutubeDownloadHelper.exe`
   (spike: `docs/spikes/velopack.md`).
 - Toasts come from `notify` events: download finished (click → open folder), failed, login expired (click →
-  login), watcher found new videos, app update available.
+  login), watcher found new videos, app update available. A click on a toast while the app is not running starts it
+  with `-ToastActivated`: it starts in the tray, and the click's action decides what shows.
 
 ### 7.4 Engine supervision (in YoutubeDownloadHelper.exe)
 
@@ -695,16 +697,15 @@ output is passed through untranslated (Details/Log only).
   right after every start ends at the error panel instead of restarting forever. The app's store reconnects with a
   backoff of 250 ms up to 2 s (the engine is local).
 - **Exit:** `POST /engine/shutdown`, then quit. With "keep downloading after Exit" on (read with `GET /settings` at
-  Exit), only the UI quits. No engine is started once Exit begins. Until the tray (#54), closing the main window is
-  Exit.
+  Exit), only the UI quits. No engine is started once Exit begins. Closing the main window hides it in the tray, or is
+  Exit when close-to-tray is off.
 - If the UI crashes, the engine keeps running and the next UI launch reconnects. When "keep downloading after
   Exit" is off, the engine exits on its own after **10 minutes with no connected client and an idle queue**. A
   connected client is an open `GET /events` stream. The queue is idle when no item is running or waiting for a
   retry, and no item is queued (unless the user paused the queue); the engine checks every 30 s.
 - App single instance: a second `YoutubeDownloadHelper.exe` launch activates the existing window and exits. A named
   mutex and a named event, session-local and user-only, per data folder; the second launch sets the event (after
-  `AllowSetForegroundWindow`) and the first brings its window to the front. `--minimized` starts the window minimized
-  (in the tray once #54 adds it).
+  `AllowSetForegroundWindow`) and the first brings its window to the front. `--minimized` starts in the tray, without the window.
 - **UI development:** `--data-root <folder>` (discovery file, logs and `app.json` there; a started engine gets
   `--Engine:DataRoot`), `--engine <exe>` and `--fake-tools <FakeYtDlp.exe>` (a started engine gets the three tool
   overrides). `scripts/Start-DevApp.ps1` builds and runs the app that way, on an engine with FakeYtDlp.
