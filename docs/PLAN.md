@@ -795,12 +795,22 @@ Settings the user never changed are not stored, so they follow the current defau
   confirmed the non-ASCII title in shortcuts, Add/Remove Programs and toasts (`docs/spikes/velopack.md`).
   Shortcuts point to `current\YoutubeDownloadHelper.exe` and carry the AUMID `velopack.YoutubeDownloadHelper`, which
   `VelopackApp.Run()` also sets on the process.
+- **Merging the two publishes** (`scripts/Build-Release.ps1`): files both publish can differ. The app gets some
+  assemblies from NuGet packages and the Windows Desktop runtime (the real `WindowsBase`, `System.Drawing`, …), the
+  engine the same names from the ASP.NET framework or as base-runtime facades. The higher file version wins, and the
+  app's file on a tie; any other difference fails the build. `Microsoft.Extensions.Logging` is pinned to the runtime
+  patch so both sides carry the same version.
 - **vpk and the non-ASCII title:** vpk 1.2.161 cannot build delta packages when the title is non-ASCII
   (velopack#1105, fixed upstream but only in a prerelease so far). Until a stable vpk includes the fix, pack with
-  `--delta none` (full ~75 MB download per update). Keep the `Velopack` library and `vpk` on the same pinned
-  version.
-- **Release pipeline (GitHub Actions):** PR → build + test. Tag `v*` → publish → `vpk pack` →
-  `vpk upload github` (public repo, Releases as the update feed).
+  `--delta none` (full ~100 MB download per update). Keep the `Velopack` library and `vpk` (a local dotnet tool) on
+  the same pinned version.
+- **Release pipeline (GitHub Actions):** PR → build + test. Tag `v*` (`.github/workflows/release.yml`) → build +
+  test → `scripts/Build-Release.ps1` (publish + `vpk pack`) → `vpk upload github` as a **draft** release (a
+  pre-release for a SemVer suffix). The draft is checked and published by hand; installed apps only see published
+  releases (public repo, Releases as the update feed). Running the workflow by hand is a dry run: the packages are a
+  workflow artifact and nothing is uploaded.
+- **No update at startup:** `VelopackApp` runs with `SetAutoApplyOnStartup(false)`, so a downloaded update is never
+  applied when the app starts (an engine left running would be hard-killed); only the flow below applies one.
 - **App updates:** the UI checks at startup and every 6 h. If an update is available, a banner/toast offers
   "Restart to update". On accept: download → `POST /engine/shutdown` → **wait for the engine process to exit** →
   `ApplyUpdatesAndRestart`. The graceful stop is required: before swapping `current\`, Velopack's `Update.exe`
