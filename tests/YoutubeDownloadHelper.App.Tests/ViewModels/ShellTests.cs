@@ -180,7 +180,9 @@ public sealed class ShellTests : IAsyncDisposable
 
         await Eventually.True(() => _shell.Localization.Language == UiLanguages.English);
         Assert.Equal("Engine connected", _shell.ViewModel.ConnectionText);
-        Assert.Equal(UiLanguages.English, _shell.Preferences.Load().UiLanguage);
+
+        // Saved right after the switch.
+        await Eventually.True(() => _shell.Preferences.Load().UiLanguage == UiLanguages.English);
     }
 
     [Fact]

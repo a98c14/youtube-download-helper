@@ -17,6 +17,7 @@ public partial class App : Application
     private ServiceProvider? _services;
     private MainWindow? _window;
     private EngineSession? _session;
+    private TrayIcon? _tray;
     private bool _exiting;
 
     public App(AppOptions options, AppPaths paths, SingleInstance instance, ILoggerFactory loggerFactory)
@@ -30,7 +31,7 @@ public partial class App : Application
 
     /// <summary>
     /// The app's Exit (PLAN.md §7.4): the engine is asked to shut down unless "keep downloading after Exit" is on, then
-    /// the app quits. #54's tray menu calls this too.
+    /// the app quits. The tray menu's Exit, and the close button when close-to-tray is off.
     /// </summary>
     public async Task ExitAsync()
     {
@@ -40,6 +41,11 @@ public partial class App : Application
         }
 
         _exiting = true;
+        if (_tray is not null)
+        {
+            _tray.Visible = false;
+        }
+
         try
         {
             if (_session is not null)
@@ -79,26 +85,48 @@ public partial class App : Application
         LocExtension.Source = _services.GetRequiredService<LocalizationService>();
         _services.GetRequiredService<LanguageSwitcher>();
 
+        var events = _services.GetRequiredService<AppEvents>();
+        events.ShowWindowRequested += (_, _) => ShowWindow();
+        events.ExitRequested += (_, _) => _ = ExitAsync();
+
+        // Before the session starts: a click on a toast that launched the app arrives once this subscribes.
+        _services.GetRequiredService<NotificationService>();
+        var closeToTray = _services.GetRequiredService<CloseToTraySetting>();
+
         _window = _services.GetRequiredService<MainWindow>();
-        _window.CloseRequested += (_, _) => _ = ExitAsync();
-        if (_options.Minimized)
+        _window.CloseRequested += (_, _) =>
         {
-            // Until the tray (#54): on the taskbar, not in front.
-            _window.ShowActivated = false;
-            _window.WindowState = WindowState.Minimized;
+            if (closeToTray.Value)
+            {
+                _window.Hide();
+            }
+            else
+            {
+                _ = ExitAsync();
+            }
+        };
+
+        _tray = _services.GetRequiredService<TrayIcon>();
+        _tray.Visible = true;
+
+        // --minimized (autostart) and a launch by a toast click start in the tray.
+        if (!_options.Minimized && !_options.ToastActivated)
+        {
+            _window.Show();
         }
 
-        _window.Show();
-        _instance.Activated += (_, _) => Dispatcher.BeginInvoke(() =>
-        {
-            if (!_exiting)
-            {
-                _window?.BringToFront();
-            }
-        });
+        _instance.Activated += (_, _) => Dispatcher.BeginInvoke(ShowWindow);
 
         _session = _services.GetRequiredService<EngineSession>();
         _session.Start();
+    }
+
+    private void ShowWindow()
+    {
+        if (!_exiting)
+        {
+            _window?.BringToFront();
+        }
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

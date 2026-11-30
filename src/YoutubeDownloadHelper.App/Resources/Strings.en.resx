@@ -827,4 +827,31 @@
   <data name="Picker_Empty" xml:space="preserve">
     <value>This list has no videos.</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Tray_PauseAll" xml:space="preserve">
+    <value>Pause all</value>
+  </data>
+  <data name="Tray_ResumeAll" xml:space="preserve">
+    <value>Resume all</value>
+  </data>
+  <data name="Tray_AddFromClipboard" xml:space="preserve">
+    <value>Add from clipboard</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Toast_OpenFolderHint" xml:space="preserve">
+    <value>Click to open the folder.</value>
+  </data>
+  <data name="Toast_LoginHint" xml:space="preserve">
+    <value>Click to log in.</value>
+  </data>
+  <data name="Toast_UpdateAvailable" xml:space="preserve">
+    <value>A new version is available: {0}</value>
+  </data>
+  <data name="Toast_UpdateHint" xml:space="preserve">
+    <value>Click to update.</value>
+  </data>
 </root>

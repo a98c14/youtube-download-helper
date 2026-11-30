@@ -56,7 +56,7 @@ public partial class MainWindow : Window
         ShowSortDirection();
     }
 
-    /// <summary>The window was asked to close (until #54 adds the tray, closing is the app's Exit).</summary>
+    /// <summary>The window was asked to close: the app hides it in the tray, or exits when close-to-tray is off.</summary>
     public event EventHandler? CloseRequested;
 
     /// <summary>Set once the app is exiting, so the window really closes.</summary>
