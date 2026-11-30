@@ -42,6 +42,9 @@ public sealed class AppPaths
     /// <summary>The app's own preferences (the last UI language), read before the engine answers.</summary>
     public string PreferencesFile => Path.Combine(DataRoot, "app.json");
 
+    /// <summary>The login window's WebView2 profile (PLAN.md §5.7); deleted on log out.</summary>
+    public string WebViewProfileDir => Path.Combine(DataRoot, "webview-profile");
+
     /// <summary>The engine next to the app (Velopack's <c>current\</c> folder when installed).</summary>
     public string EngineExe => Path.Combine(InstallDir, AppIdentity.EngineExecutableName);
 }

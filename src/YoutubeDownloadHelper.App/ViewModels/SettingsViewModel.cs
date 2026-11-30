@@ -58,8 +58,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             general,
             new DownloadsSettingsViewModel(services, general),
 
-            // #56 fills Account, #63 Updates.
-            new PlaceholderSettingsViewModel(services.Localization, nameof(Strings.Settings_Account)),
+            new AccountSettingsViewModel(services),
+
+            // #63 fills Updates.
             new PlaceholderSettingsViewModel(services.Localization, nameof(Strings.Settings_Updates)),
             new AdvancedSettingsViewModel(services),
         ]);
@@ -87,7 +88,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         }
     }
 
-    public void Dispose() => _localization.LanguageChanged -= OnLanguageChanged;
+    public void Dispose()
+    {
+        _localization.LanguageChanged -= OnLanguageChanged;
+        foreach (var page in Pages.OfType<IDisposable>())
+        {
+            page.Dispose();
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(IsLoaded))]
     private Task ApplyAsync() => SaveAsync();
@@ -174,7 +182,8 @@ public sealed record SettingsServices(
     IShellLauncher Shell,
     IDiagnosticsExporter Diagnostics,
     AppPaths Paths,
-    TimeProvider Time);
+    TimeProvider Time,
+    AccountService Account);
 
 /// <summary>One page of the Settings window.</summary>
 public abstract partial class SettingsPageViewModel(LocalizationService localization, string titleKey) : ObservableObject
@@ -204,6 +213,6 @@ public abstract partial class SettingsPageViewModel(LocalizationService localiza
     public virtual void RefreshTexts() => OnPropertyChanged(nameof(Title));
 }
 
-/// <summary>A page a later issue fills (Account: #56, Updates: #63).</summary>
+/// <summary>A page a later issue fills (Updates: #63).</summary>
 public sealed class PlaceholderSettingsViewModel(LocalizationService localization, string titleKey)
     : SettingsPageViewModel(localization, titleKey);

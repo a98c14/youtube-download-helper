@@ -418,6 +418,9 @@ FFmpeg builds).
 **Login flow (UI side):**
 1. The user clicks **Log in to YouTube** (wizard or Settings → Account). `YoutubeDownloadHelper.exe` opens a WPF window with
    WebView2, using a **dedicated user-data folder** (`data\webview-profile\`, separate from the user's real browser).
+   The status bar's "Log in" link and the "login expired" toast open the same window. One WebView2 uses the profile
+   at a time (the login window waits for a running browser refresh, point 4 below), and the window starts by deleting
+   any cookies left in it, so the detection below never fires on an old session.
 2. It navigates to the Google sign-in page with `continue=https://www.youtube.com`. The user signs in normally
    (2FA, passkeys, etc. are handled by Google's own pages). Google may insert interstitials (e.g. "add recovery
    options" on `gds.google.com`), so the window must not assume a fixed page sequence. The default WebView2 user

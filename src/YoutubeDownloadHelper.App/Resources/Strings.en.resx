@@ -1073,4 +1073,91 @@
   <data name="WatcherEditor_Save" xml:space="preserve">
     <value>Save</value>
   </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Log in to YouTube</value>
+  </data>
+  <data name="Login_Hint" xml:space="preserve">
+    <value>Sign in with your Google account. This window closes by itself once you are signed in.</value>
+  </data>
+  <data name="Login_Starting" xml:space="preserve">
+    <value>Opening…</value>
+  </data>
+  <data name="Login_WaitingForProfile" xml:space="preserve">
+    <value>Waiting for the session refresh to finish…</value>
+  </data>
+  <data name="Login_Finishing" xml:space="preserve">
+    <value>Signed in. Finishing…</value>
+  </data>
+  <data name="Account_LoggedIn" xml:space="preserve">
+    <value>Logged in to YouTube.</value>
+  </data>
+  <data name="Account_Imported" xml:space="preserve">
+    <value>Imported {0} cookies.</value>
+  </data>
+  <data name="Account_ImportedSkipped" xml:space="preserve">
+    <value>Imported {0} cookies. Lines that were not cookies were skipped: {1}.</value>
+  </data>
+  <data name="Account_LoggedOut" xml:space="preserve">
+    <value>Logged out.</value>
+  </data>
+  <data name="Account_ProfileNotDeleted" xml:space="preserve">
+    <value>Logged out, but the login window&apos;s data could not be deleted. Try logging out again.</value>
+  </data>
+  <data name="Account_RuntimeMissing" xml:space="preserve">
+    <value>The login window needs the Microsoft Edge WebView2 Runtime, which is not installed. Install it, or import a cookies.txt file instead.</value>
+  </data>
+  <data name="Account_LoginFailed" xml:space="preserve">
+    <value>The login window could not be opened. You can import a cookies.txt file instead.</value>
+  </data>
+  <data name="Account_ReadFailed" xml:space="preserve">
+    <value>The file could not be read: {0}</value>
+  </data>
+  <data name="Account_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Account_LogIn" xml:space="preserve">
+    <value>Log in to YouTube…</value>
+  </data>
+  <data name="Account_LogOut" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="Account_Import" xml:space="preserve">
+    <value>Import cookies.txt…</value>
+  </data>
+  <data name="Account_Hint" xml:space="preserve">
+    <value>Members-only and Premium videos need a login. You sign in in a separate window, apart from your browser.</value>
+  </data>
+  <data name="Account_ImportHint" xml:space="preserve">
+    <value>If the login window does not work, import a cookies.txt file (Netscape format) exported with a browser extension.</value>
+  </data>
+  <data name="Account_ConfirmLogOutTitle" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="Account_ConfirmLogOut" xml:space="preserve">
+    <value>Remove the YouTube login from this app? You will have to log in again for members-only videos.</value>
+  </data>
+  <data name="Account_ImportFilter" xml:space="preserve">
+    <value>Cookie files (*.txt)|*.txt|All files (*.*)|*.*</value>
+  </data>
+  <data name="AuthStatus_Valid" xml:space="preserve">
+    <value>Logged in</value>
+  </data>
+  <data name="AuthStatus_ValidAs" xml:space="preserve">
+    <value>Logged in as {0}</value>
+  </data>
+  <data name="AuthStatus_NotLoggedIn" xml:space="preserve">
+    <value>Not logged in</value>
+  </data>
+  <data name="AuthStatus_Expired" xml:space="preserve">
+    <value>Login expired</value>
+  </data>
+  <data name="AuthStatus_Unknown" xml:space="preserve">
+    <value>Checking the login…</value>
+  </data>
+  <data name="Status_Auth" xml:space="preserve">
+    <value>YouTube: {0}</value>
+  </data>
+  <data name="Status_LogIn" xml:space="preserve">
+    <value>Log in</value>
+  </data>
 </root>

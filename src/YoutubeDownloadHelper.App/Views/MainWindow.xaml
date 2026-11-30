@@ -99,6 +99,17 @@
         </StackPanel>
       </StatusBarItem>
       <Separator />
+      <StatusBarItem Visibility="{Binding ShowAuth, Converter={StaticResource Visible}}">
+        <TextBlock x:Name="AuthStatus" ToolTip="{Binding AuthMessage}">
+          <Run Text="{Binding AuthText, Mode=OneWay}" />
+          <InlineUIContainer BaselineAlignment="Center">
+            <TextBlock Margin="6,0,0,0" Visibility="{Binding ShowLogInLink, Converter={StaticResource Visible}}">
+              <Hyperlink x:Name="LogInLink" Command="{Binding LogInCommand}"><Run Text="{v:Loc Status_LogIn}" /></Hyperlink>
+            </TextBlock>
+          </InlineUIContainer>
+        </TextBlock>
+      </StatusBarItem>
+      <Separator Visibility="{Binding ShowAuth, Converter={StaticResource Visible}}" />
       <StatusBarItem Visibility="{Binding ShowMain, Converter={StaticResource Visible}}">
         <TextBlock x:Name="TotalSpeed" Text="{Binding Queue.TotalSpeedText}" MinWidth="90" />
       </StatusBarItem>

@@ -58,11 +58,19 @@ public static class AppServices
             sp.GetRequiredService<AppEvents>(),
             uiContext));
 
-        // Seam for a later chunk: Export diagnostics (#63) replaces this. AppEvents' login and update requests are for
-        // the login window (#56) and the update flow (#62).
+        // Seam for a later chunk: Export diagnostics (#63) replaces this. AppEvents' update request is for the update
+        // flow (#62); its login request is answered by AccountService.
         services.AddSingleton<IDiagnosticsExporter, NoDiagnosticsExporter>();
         services.AddSingleton<IAddItemsDialog, AddItemsDialog>();
         services.AddSingleton<IAutostart>(sp => new RegistryAutostart(sp.GetRequiredService<AppPaths>()));
+        services.AddSingleton(sp => new WebViewProfile(sp.GetRequiredService<AppPaths>().WebViewProfileDir));
+        services.AddSingleton<IBrowserLogin, WebView2BrowserLogin>();
+        services.AddSingleton(sp => new AccountService(
+            sp.GetRequiredService<EngineSession>(),
+            sp.GetRequiredService<IBrowserLogin>(),
+            sp.GetRequiredService<LocalizationService>(),
+            sp.GetRequiredService<AppEvents>(),
+            sp.GetRequiredService<ILogger<AccountService>>()));
         services.AddSingleton<SettingsServices>();
         services.AddSingleton<ISettingsWindow, WpfSettingsWindow>();
         services.AddSingleton<IShellLauncher, ShellLauncher>();

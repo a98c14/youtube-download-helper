@@ -5,6 +5,7 @@ using YoutubeDownloadHelper.App.Resources;
 using YoutubeDownloadHelper.App.Services;
 using YoutubeDownloadHelper.Client.Store;
 using YoutubeDownloadHelper.Contracts;
+using YoutubeDownloadHelper.Contracts.Auth;
 using YoutubeDownloadHelper.Contracts.Settings;
 using YoutubeDownloadHelper.Contracts.Tools;
 
@@ -34,6 +35,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly IAddItemsDialog _addDialog;
     private readonly ISettingsWindow _settings;
     private readonly IWatchersWindow? _watchers;
+    private readonly AccountService? _account;
 
     public MainWindowViewModel(
         EngineSession session,
@@ -47,7 +49,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         IAddItemsDialog addDialog,
         ISettingsWindow settings,
         EngineSupervisorOptions? supervisorOptions = null,
-        IWatchersWindow? watchers = null)
+        IWatchersWindow? watchers = null,
+        AccountService? account = null)
     {
         ArgumentNullException.ThrowIfNull(queue);
         Queue = queue;
@@ -56,6 +59,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _addDialog = addDialog;
         _settings = settings;
         _watchers = watchers;
+        _account = account;
+        if (account is not null)
+        {
+            account.PropertyChanged += (_, _) => OnPropertyChanged(nameof(AuthMessage));
+        }
+
         _session = session;
         _localization = localization;
         _languages = languages;
@@ -139,6 +148,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    /// <summary>The status bar shows the YouTube login once the engine has told it.</summary>
+    public bool ShowAuth => _account is not null && IsConnected && _session.Store.Auth is not null;
+
+    /// <summary>The status bar's login text.</summary>
+    public string AuthText => _account is null ? string.Empty : _localization.Format(nameof(Strings.Status_Auth), _account.StatusText(_session.Store.Auth));
+
+    /// <summary>The status bar's "Log in" link: not logged in, or the login expired.</summary>
+    public bool ShowLogInLink => ShowAuth && _session.Store.Auth?.Status is AuthStatus.NotLoggedIn or AuthStatus.Expired;
+
+    /// <summary>How the last login went (the login text's tooltip).</summary>
+    public string? AuthMessage => _account?.Message;
+
     public LanguageOption SelectedLanguage
     {
         get => Languages.FirstOrDefault(l => string.Equals(l.Code, _localization.Language, StringComparison.OrdinalIgnoreCase)) ?? Languages[0];
@@ -164,6 +185,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private void OpenWatchers() => _watchers?.Show();
 
     [RelayCommand]
+    private Task LogInAsync() => _account?.LogInAsync() ?? Task.CompletedTask;
+
+    [RelayCommand]
     private void OpenLogs() => _shell.OpenFolder(_paths.LogsDir);
 
     [RelayCommand(CanExecute = nameof(CanExportDiagnostics))]
@@ -174,6 +198,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (e.PropertyName is nameof(EngineStore.Tools) or nameof(EngineStore.Info))
         {
             OnPropertyChanged(nameof(YtDlpText));
+        }
+
+        if (e.PropertyName is nameof(EngineStore.Auth) or nameof(EngineStore.Info))
+        {
+            OnPropertyChanged(nameof(ShowAuth));
+            OnPropertyChanged(nameof(AuthText));
+            OnPropertyChanged(nameof(ShowLogInLink));
         }
     }
 
