@@ -1249,4 +1249,124 @@
   <data name="Diagnostics_Failed" xml:space="preserve">
     <value>Could not export the diagnostics: {0}</value>
   </data>
+  <data name="FirstRun_Title" xml:space="preserve">
+    <value>Youtube İndirgeç setup</value>
+  </data>
+  <data name="FirstRun_Step" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="FirstRun_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="FirstRun_Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="FirstRun_Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="FirstRun_Finish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="FirstRun_Language" xml:space="preserve">
+    <value>Language / Dil</value>
+  </data>
+  <data name="FirstRun_LanguageText" xml:space="preserve">
+    <value>Choose the app&apos;s language. You can change it later in Settings → General.</value>
+  </data>
+  <data name="FirstRun_Welcome" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="FirstRun_WelcomeText" xml:space="preserve">
+    <value>Youtube İndirgeç downloads YouTube videos, playlists and channels, and downloads new videos from the channels you watch on its own. A few steps and it&apos;s ready.</value>
+  </data>
+  <data name="FirstRun_Folder" xml:space="preserve">
+    <value>Download folder</value>
+  </data>
+  <data name="FirstRun_FolderText" xml:space="preserve">
+    <value>Downloads are saved in this folder, in a subfolder per channel.</value>
+  </data>
+  <data name="FirstRun_Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="FirstRun_Tools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="FirstRun_ToolsText" xml:space="preserve">
+    <value>Downloading needs yt-dlp, Deno and FFmpeg. They are being downloaded and verified now.</value>
+  </data>
+  <data name="FirstRun_ToolsReady" xml:space="preserve">
+    <value>All tools are ready.</value>
+  </data>
+  <data name="FirstRun_ToolsPending" xml:space="preserve">
+    <value>You can continue; the install goes on in the background.</value>
+  </data>
+  <data name="FirstRun_ToolWaiting" xml:space="preserve">
+    <value>Waiting…</value>
+  </data>
+  <data name="FirstRun_ToolInstalled" xml:space="preserve">
+    <value>Installed ({0})</value>
+  </data>
+  <data name="FirstRun_ToolDownloading" xml:space="preserve">
+    <value>Downloading… {0}%</value>
+  </data>
+  <data name="FirstRun_ToolDownloadingNoSize" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="FirstRun_ToolVerifying" xml:space="preserve">
+    <value>Verifying…</value>
+  </data>
+  <data name="FirstRun_ToolExtracting" xml:space="preserve">
+    <value>Extracting…</value>
+  </data>
+  <data name="FirstRun_ToolTesting" xml:space="preserve">
+    <value>Testing…</value>
+  </data>
+  <data name="FirstRun_ToolSwitching" xml:space="preserve">
+    <value>Finishing…</value>
+  </data>
+  <data name="FirstRun_ToolFailed" xml:space="preserve">
+    <value>Could not be installed.</value>
+  </data>
+  <data name="FirstRun_Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="FirstRun_Login" xml:space="preserve">
+    <value>YouTube login</value>
+  </data>
+  <data name="FirstRun_LoginText" xml:space="preserve">
+    <value>Optional. Logging in is only needed for members-only videos and YouTube Premium quality. You log in in the app&apos;s own browser window; the app does not store your password.</value>
+  </data>
+  <data name="FirstRun_LogInButton" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="FirstRun_RuntimeNeeded" xml:space="preserve">
+    <value>The login window needs the Microsoft Edge WebView2 Runtime. Log in installs it first.</value>
+  </data>
+  <data name="FirstRun_RuntimeInstalling" xml:space="preserve">
+    <value>Installing the WebView2 Runtime…</value>
+  </data>
+  <data name="FirstRun_RuntimeDownloadFailed" xml:space="preserve">
+    <value>Could not download the WebView2 Runtime. Check your internet connection and try again, or skip this step.</value>
+  </data>
+  <data name="FirstRun_RuntimeInstallFailed" xml:space="preserve">
+    <value>The WebView2 Runtime could not be installed. You can import a cookies.txt file later in Settings → Account.</value>
+  </data>
+  <data name="FirstRun_LoginLater" xml:space="preserve">
+    <value>You can also log in later in Settings → Account.</value>
+  </data>
+  <data name="FirstRun_Autostart" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="FirstRun_AutostartText" xml:space="preserve">
+    <value>The app starts in the tray when Windows starts, so watched channels are checked and unfinished downloads go on.</value>
+  </data>
+  <data name="FirstRun_Done" xml:space="preserve">
+    <value>All set</value>
+  </data>
+  <data name="FirstRun_DoneText" xml:space="preserve">
+    <value>To download a video, copy its link and click Add. Everything is in the Settings window.</value>
+  </data>
+  <data name="FirstRun_DoneToolsPending" xml:space="preserve">
+    <value>The tools are still installing in the background; downloads start once they are ready.</value>
+  </data>
 </root>
