@@ -4,6 +4,24 @@ A Windows download manager for YouTube: a headless engine (`YoutubeDownloadHelpe
 (`YoutubeDownloadHelper.exe`). The design is in [`docs/PLAN.md`](docs/PLAN.md); how to build and test is in
 [`CLAUDE.md`](CLAUDE.md).
 
+## Installing
+
+1. Download `YoutubeDownloadHelper-win-Setup.exe` from the latest
+   [release](https://github.com/a98c14/youtube-download-helper/releases/latest) and run it. It installs for your user
+   only (no admin) and adds "Youtube İndirgeç" to the Start menu and the desktop. The app updates itself.
+2. The installer is not code-signed, so Windows SmartScreen may block it: click **More info → Run anyway**
+   (Turkish Windows: **Ek bilgi → Yine de çalıştır**).
+
+Uninstall from Settings → Apps → Installed apps → Youtube İndirgeç. Your queue, history and settings stay in
+`%LOCALAPPDATA%\YoutubeDownloadHelperData` and come back after a reinstall; delete that folder to remove them.
+
+## Releasing
+
+`./scripts/Build-Release.ps1 -Version 1.2.3` builds the installer locally into `artifacts/release/`. To publish,
+push a tag `v1.2.3`: the Release workflow builds, tests, packs and creates a **draft** release with the installer and
+the update feed. Check it, then publish the draft; installed apps update from published releases only. Running the
+workflow by hand (Actions → Release → Run workflow) is a dry run that keeps the packages as a workflow artifact.
+
 ## Driving the engine with curl
 
 The engine listens on `127.0.0.1` only and writes its address and a per-start token to

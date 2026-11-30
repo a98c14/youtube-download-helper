@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Serilog.Extensions.Logging;
+using Velopack;
 using YoutubeDownloadHelper.App.Services;
 
 namespace YoutubeDownloadHelper.App;
@@ -13,6 +14,16 @@ public static partial class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // First (docs/spikes/velopack.md): Velopack starts the exe with its own arguments to run a hook, and exits
+        // the process after it. It also sets the AUMID (velopack.YoutubeDownloadHelper) that toasts use. Updates
+        // are applied only by the app after it stops the engine (PLAN.md §9), never at startup, where Update.exe
+        // would hard-kill an engine left running.
+        VelopackApp.Build()
+            .SetArgs(args)
+            .SetAutoApplyOnStartup(false)
+            .OnBeforeUninstallFastCallback(_ => UninstallCleanup.Run())
+            .Run();
+
         var options = AppOptions.Parse(args);
         var paths = new AppPaths(options.DataRoot);
         var name = SingleInstance.NameFor(paths.DataRoot);
