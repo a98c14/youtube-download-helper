@@ -55,7 +55,7 @@ public interface IEngineUpdateStop
 /// The app update flow (PLAN.md §9): checks at <see cref="Start"/> and every <see cref="CheckInterval"/>, announces a
 /// new version with a toast (once per version) and the main window's banner, and on accept (the banner's button, a
 /// click on the toast, <see cref="AppEvents.UpdateRequested"/>) downloads it, stops the engine, has Velopack apply it
-/// once the app has exited, and exits the app. The Settings → Updates page (#63) binds to it and calls
+/// once the app has exited, and exits the app. The Settings → Updates page binds to it and calls
 /// <see cref="CheckNowAsync"/>. Changes are raised on the UI context when one is given.
 /// </summary>
 public sealed partial class UpdateService : ObservableObject, IDisposable

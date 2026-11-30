@@ -20,6 +20,11 @@ public interface IUserPrompts
 
     /// <summary>Asks for a file to open (<paramref name="filter"/> as in a file dialog); null when cancelled.</summary>
     string? PickFile(string filter);
+
+    /// <summary>Asks where to save a new file; null is cancel.</summary>
+    string? PickSaveFile(string fileName, string filter);
+
+    void ShowError(string title, string message);
 }
 
 public sealed class WpfUserPrompts : IUserPrompts
@@ -76,5 +81,20 @@ public sealed class WpfUserPrompts : IUserPrompts
         var dialog = new Microsoft.Win32.OpenFileDialog { Filter = filter, CheckFileExists = true };
         var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
         return (owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner)) == true ? dialog.FileName : null;
+    }
+
+    public string? PickSaveFile(string fileName, string filter)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog { FileName = fileName, Filter = filter, OverwritePrompt = true, AddExtension = true };
+        var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+        return (owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner)) == true ? dialog.FileName : null;
+    }
+
+    public void ShowError(string title, string message)
+    {
+        var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+        _ = owner is null
+            ? MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error)
+            : MessageBox.Show(owner, message, title, MessageBoxButton.OK, MessageBoxImage.Error);
     }
 }

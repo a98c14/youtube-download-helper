@@ -1015,9 +1015,6 @@
   <data name="Settings_Advanced" xml:space="preserve">
     <value>Gelişmiş</value>
   </data>
-  <data name="Settings_Placeholder" xml:space="preserve">
-    <value>Bu sayfa yakında gelecek.</value>
-  </data>
   <data name="Settings_DownloadFolder" xml:space="preserve">
     <value>İndirme klasörü</value>
   </data>
@@ -1322,5 +1319,77 @@
   <data name="Banner_RestartToUpdate" xml:space="preserve">
     <value>Yeniden başlat ve güncelle</value>
     <comment>App update banner button.</comment>
+  </data>
+  <data name="Updates_AppVersion" xml:space="preserve">
+    <value>Uygulama sürümü</value>
+  </data>
+  <data name="Updates_DevBuild" xml:space="preserve">
+    <value>geliştirme sürümü</value>
+  </data>
+  <data name="Updates_CheckNow" xml:space="preserve">
+    <value>Şimdi denetle</value>
+  </data>
+  <data name="Updates_Disabled" xml:space="preserve">
+    <value>Güncellemeler yalnızca kurulu uygulamada denetlenir.</value>
+  </data>
+  <data name="Updates_Checking" xml:space="preserve">
+    <value>Güncellemeler denetleniyor…</value>
+  </data>
+  <data name="Updates_UpToDate" xml:space="preserve">
+    <value>Uygulama güncel.</value>
+  </data>
+  <data name="Updates_CheckFailed" xml:space="preserve">
+    <value>Güncellemeler denetlenemedi. Ayrıntılar günlükte.</value>
+  </data>
+  <data name="Updates_Tools" xml:space="preserve">
+    <value>Araçlar</value>
+  </data>
+  <data name="Updates_NotInstalled" xml:space="preserve">
+    <value>kurulu değil</value>
+  </data>
+  <data name="Updates_NotManaged" xml:space="preserve">
+    <value>motor yapılandırmasında ayarlı, güncellenmez</value>
+  </data>
+  <data name="Updates_PreviousVersion" xml:space="preserve">
+    <value>önceki: {0}</value>
+  </data>
+  <data name="Updates_LastCheck" xml:space="preserve">
+    <value>denetlendi: {0}</value>
+  </data>
+  <data name="Updates_CheckTools" xml:space="preserve">
+    <value>Araç güncellemelerini denetle</value>
+  </data>
+  <data name="Updates_ToolsChecking" xml:space="preserve">
+    <value>Araçlar arka planda denetleniyor; bitince liste güncellenir.</value>
+  </data>
+  <data name="Updates_Channel" xml:space="preserve">
+    <value>yt-dlp kanalı</value>
+  </data>
+  <data name="Updates_Stable" xml:space="preserve">
+    <value>Kararlı (Stable)</value>
+  </data>
+  <data name="Updates_Nightly" xml:space="preserve">
+    <value>Gecelik (Nightly)</value>
+  </data>
+  <data name="Updates_NightlyHint" xml:space="preserve">
+    <value>Gecelik sürümü yalnızca indirmeler bozulduysa ve düzeltme henüz kararlı sürüme ulaşmadıysa seçin. Kanal değişince o kanalın son sürümü arka planda kurulur.</value>
+  </data>
+  <data name="Updates_Rollback" xml:space="preserve">
+    <value>yt-dlp'yi geri al</value>
+  </data>
+  <data name="Updates_RollbackHint" xml:space="preserve">
+    <value>Yeni yt-dlp sürümü indirmeleri bozduysa önceki sürüme döner.</value>
+  </data>
+  <data name="Updates_ConfirmRollback" xml:space="preserve">
+    <value>yt-dlp {0} sürümünden {1} sürümüne dönülsün mü?</value>
+  </data>
+  <data name="Updates_RolledBack" xml:space="preserve">
+    <value>yt-dlp artık {0} sürümünde.</value>
+  </data>
+  <data name="Diagnostics_Filter" xml:space="preserve">
+    <value>Zip dosyaları (*.zip)|*.zip</value>
+  </data>
+  <data name="Diagnostics_Failed" xml:space="preserve">
+    <value>Tanılama verileri dışa aktarılamadı: {0}</value>
   </data>
 </root>

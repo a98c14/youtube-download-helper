@@ -121,6 +121,19 @@ public sealed class EngineClientTests
     }
 
     [Fact]
+    public async Task Diagnostics_are_downloaded_as_a_zip()
+    {
+        await using var engine = await TestEngine.StartAsync(fakeTools: true);
+        using var client = CreateClient(engine);
+
+        var bytes = await client.GetDiagnosticsAsync(Ct);
+
+        using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(bytes), System.IO.Compression.ZipArchiveMode.Read);
+        Assert.Contains(zip.Entries, e => e.FullName == "settings.json");
+        Assert.Contains(zip.Entries, e => e.FullName == "tools.json");
+    }
+
+    [Fact]
     public async Task Watchers_can_be_created_listed_changed_checked_and_deleted()
     {
         await using var engine = await TestEngine.StartAsync(fakeTools: true);

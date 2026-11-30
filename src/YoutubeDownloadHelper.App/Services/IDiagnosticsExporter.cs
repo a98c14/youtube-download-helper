@@ -2,8 +2,8 @@ namespace YoutubeDownloadHelper.App.Services;
 
 /// <summary>
 /// Export diagnostics (PLAN.md §7.2 Advanced, §10): a zip of the logs with secrets redacted. The engine error panel
-/// offers it when <see cref="IsAvailable"/>. #63 implements it; until then <see cref="NoDiagnosticsExporter"/> hides
-/// the button.
+/// offers it when <see cref="IsAvailable"/>. <see cref="DiagnosticsExporter"/> is the app's;
+/// <see cref="NoDiagnosticsExporter"/> hides the buttons (tests).
 /// </summary>
 public interface IDiagnosticsExporter
 {

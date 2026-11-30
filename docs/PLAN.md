@@ -680,7 +680,9 @@ output is passed through untranslated (Details/Log only).
   - General: download folder, start with Windows, close button minimizes to tray, keep downloading after Exit.
   - Downloads: default preset, filename preview.
   - Account: status, Log in / Log out, Import cookies.txt.
-  - Updates: app version + Check now; tool versions, yt-dlp channel (stable/nightly), Roll back.
+  - Updates: app version + Check now (and Restart to update when one is found); tool versions + Check for tool
+    updates (`POST /tools/check`); yt-dlp channel (stable/nightly, saved with OK/Apply, with "only if downloads are
+    broken and a fix hasn't reached Stable yet"); Roll back yt-dlp (asks first; `POST /tools/yt-dlp/rollback`).
   - Advanced: API port, copy API token, open data folder, open logs, **Export diagnostics** (zip of logs
     with cookies/token redacted, for helping friends remotely).
 - **First-run wizard:** Welcome → download folder → install tools (progress) → YouTube login (optional;
@@ -707,8 +709,7 @@ output is passed through untranslated (Details/Log only).
   exits with a failure code; an engine that exits with `AlreadyRunning` (3) is not a failure, since the other engine
   may still be starting. A missing executable, or a running engine of another API version, fails at once.
 - Connection lost: "Reconnecting…" banner; restart the engine with backoff (3 attempts in all, 2 s then 4 s apart; the
-  banner shows the attempt), then an error panel with **Open logs** / **Export diagnostics** (the latter once #63 adds
-  it) and **Try again**. The attempts count afresh after a connection that lasted 1 minute, so an engine that dies
+  banner shows the attempt), then an error panel with **Open logs** / **Export diagnostics** and **Try again**. The attempts count afresh after a connection that lasted 1 minute, so an engine that dies
   right after every start ends at the error panel instead of restarting forever. The app's store reconnects with a
   backoff of 250 ms up to 2 s (the engine is local).
 - **Exit:** `POST /engine/shutdown`, then quit. With "keep downloading after Exit" on (read with `GET /settings` at

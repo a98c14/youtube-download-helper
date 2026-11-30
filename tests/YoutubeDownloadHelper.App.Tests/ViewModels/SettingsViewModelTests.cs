@@ -35,10 +35,17 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
         await _shell.DisposeAsync();
     }
 
-    public static SettingsServices Services(ShellHarness shell, IAutostart autostart, CloseToTraySetting closeToTray, IBrowserLogin? browser = null) => new(
+    public static SettingsServices Services(
+        ShellHarness shell,
+        IAutostart autostart,
+        CloseToTraySetting closeToTray,
+        IBrowserLogin? browser = null,
+        UpdateService? updates = null,
+        IDiagnosticsExporter? diagnostics = null) => new(
         shell.Session, shell.Localization, shell.Languages, closeToTray, autostart, shell.Prompts, shell.Shell,
-        new NoDiagnosticsExporter(), shell.Paths, TimeProvider.System,
-        new AccountService(shell.Session, browser ?? new NoBrowserLogin(), shell.Localization));
+        diagnostics ?? new NoDiagnosticsExporter(), shell.Paths, TimeProvider.System,
+        new AccountService(shell.Session, browser ?? new NoBrowserLogin(), shell.Localization),
+        updates ?? new UpdateService(new FakeAppUpdater(), shell.Session, new AppEvents()));
 
     [Fact]
     public void It_lists_the_pages_in_order()

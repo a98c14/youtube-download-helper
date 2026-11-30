@@ -59,9 +59,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
             new DownloadsSettingsViewModel(services, general),
 
             new AccountSettingsViewModel(services),
-
-            // #63 fills Updates.
-            new PlaceholderSettingsViewModel(services.Localization, nameof(Strings.Settings_Updates)),
+            new UpdatesSettingsViewModel(services),
             new AdvancedSettingsViewModel(services),
         ]);
     }
@@ -183,7 +181,8 @@ public sealed record SettingsServices(
     IDiagnosticsExporter Diagnostics,
     AppPaths Paths,
     TimeProvider Time,
-    AccountService Account);
+    AccountService Account,
+    UpdateService Updates);
 
 /// <summary>One page of the Settings window.</summary>
 public abstract partial class SettingsPageViewModel(LocalizationService localization, string titleKey) : ObservableObject
@@ -212,7 +211,3 @@ public abstract partial class SettingsPageViewModel(LocalizationService localiza
     /// <summary>The UI language changed: texts the view model makes itself are made again.</summary>
     public virtual void RefreshTexts() => OnPropertyChanged(nameof(Title));
 }
-
-/// <summary>A page a later issue fills (Updates: #63).</summary>
-public sealed class PlaceholderSettingsViewModel(LocalizationService localization, string titleKey)
-    : SettingsPageViewModel(localization, titleKey);

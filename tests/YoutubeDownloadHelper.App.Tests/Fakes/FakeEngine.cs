@@ -79,6 +79,18 @@ public sealed class FakeEngine : HttpMessageHandler
         }
     }
 
+    /// <summary>
+    /// <c>GET /tools</c>; null builds it from <see cref="YtDlpVersion"/> and the settings' channel. <c>POST /tools/check</c>
+    /// and <c>POST /tools/{tool}/rollback</c> are recorded in <see cref="Bodies"/>; <see cref="CommandError"/> fails them.
+    /// </summary>
+    public ToolList? Tools { get; set; }
+
+    /// <summary><c>GET /diagnostics</c>: the zip it answers; null is <c>500</c>.</summary>
+    public byte[]? Diagnostics { get; set; }
+
+    /// <summary>The current token (null while it is not running).</summary>
+    public string? Token => _token;
+
     /// <summary>The requests so far, as <c>METHOD /path</c>.</summary>
     public IReadOnlyList<string> Requests => [.. _requests];
 
@@ -203,6 +215,14 @@ public sealed class FakeEngine : HttpMessageHandler
             return await WatcherCommandAsync(request, path, cancellationToken);
         }
 
+        if (request.Method == HttpMethod.Post && path.StartsWith(ApiRoutes.Tools + "/", StringComparison.Ordinal))
+        {
+            _bodies.Enqueue($"POST {path}");
+            return CommandError is { } toolError
+                ? Error(toolError.Status, toolError.Code)
+                : new HttpResponseMessage(path == ApiRoutes.ToolsCheck ? HttpStatusCode.Accepted : HttpStatusCode.NoContent);
+        }
+
         if (path == ApiRoutes.AuthCookies)
         {
             return await AuthCookiesAsync(request, path, cancellationToken);
@@ -224,6 +244,10 @@ public sealed class FakeEngine : HttpMessageHandler
             ("GET", ApiRoutes.Watchers) => Json(new WatcherList(Watchers)),
             ("GET", ApiRoutes.Auth) => Json(Auth),
             ("GET", ApiRoutes.Settings) => Json(Settings),
+            ("GET", ApiRoutes.Tools) => Json(Tools ?? DefaultTools()),
+            ("GET", ApiRoutes.Diagnostics) => Diagnostics is { } zip
+                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(zip) }
+                : Error(HttpStatusCode.InternalServerError, "api.internalError"),
             ("PATCH", ApiRoutes.Settings) => await PatchAsync(request, cancellationToken),
             ("POST", ApiRoutes.EngineShutdown) => Shutdown(),
             ("GET", ApiRoutes.Events) => OpenStream(),
@@ -347,6 +371,15 @@ public sealed class FakeEngine : HttpMessageHandler
 
     private static HttpResponseMessage Error(HttpStatusCode status, string code) =>
         new(status) { Content = JsonContent.Create(new Contracts.Messages.EngineMessage(code, code), options: EngineJson.Options) };
+
+    private ToolList DefaultTools() => new(
+        [
+            new ToolDetails(ToolNames.YtDlp, YtDlpVersion, true, true, Settings.YtDlpChannel, null, null),
+            new ToolDetails(ToolNames.Ffmpeg, "7.1", true, true, null, null, null),
+            new ToolDetails(ToolNames.Deno, "2.5.0", true, true, null, null, null),
+        ],
+        true,
+        Settings.YtDlpChannel);
 
     private EngineInfo Info() => new(
         ApiRoutes.Version,
