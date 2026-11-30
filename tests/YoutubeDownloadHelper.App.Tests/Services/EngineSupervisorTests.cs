@@ -14,6 +14,9 @@ public sealed class EngineSupervisorTests : IDisposable
     private readonly List<SupervisorStatus> _statuses = [];
     private readonly EngineSupervisor _supervisor;
 
+    // Kept here: FakeTimeProvider's timers, like real ones, stop when they are collected, and an unrooted one was.
+    private readonly List<ITimer> _timers = [];
+
     public EngineSupervisorTests()
     {
         _launcher = new FakeLauncher(_time);
@@ -38,7 +41,14 @@ public sealed class EngineSupervisorTests : IDisposable
         }
     }
 
-    public void Dispose() => _supervisor.Dispose();
+    public void Dispose()
+    {
+        _supervisor.Dispose();
+        foreach (var timer in _timers)
+        {
+            timer.Dispose();
+        }
+    }
 
     [Fact]
     public async Task A_running_engine_is_used_without_starting_one()
@@ -245,6 +255,12 @@ public sealed class EngineSupervisorTests : IDisposable
         return await locate;
     }
 
-    private void ReadyAfter(TimeSpan delay, int pid) =>
-        _time.CreateTimer(_ => _probe.Answer(FakeProbe.Ready(pid)), null, delay, Timeout.InfiniteTimeSpan);
+    private void ReadyAfter(TimeSpan delay, int pid)
+    {
+        var timer = _time.CreateTimer(_ => _probe.Answer(FakeProbe.Ready(pid)), null, delay, Timeout.InfiniteTimeSpan);
+        lock (_timers)
+        {
+            _timers.Add(timer);
+        }
+    }
 }
