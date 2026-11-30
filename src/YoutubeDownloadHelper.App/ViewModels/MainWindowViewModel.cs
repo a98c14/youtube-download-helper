@@ -11,7 +11,11 @@ using YoutubeDownloadHelper.Contracts.Tools;
 namespace YoutubeDownloadHelper.App.ViewModels;
 
 /// <summary>A UI language as the picker shows it: in its own language, so it is found whatever the current one is.</summary>
-public sealed record LanguageOption(string Code, string NativeName);
+public sealed record LanguageOption(string Code, string NativeName)
+{
+    /// <summary>The UI languages, by their own names.</summary>
+    public static IReadOnlyList<LanguageOption> All { get; } = [new(UiLanguages.Turkish, "Türkçe"), new(UiLanguages.English, "English")];
+}
 
 /// <summary>
 /// The main window (PLAN.md §7.1, §7.4): the toolbar, the sidebar and queue table (<see cref="Queue"/>), the details
@@ -74,11 +78,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public bool CanOpenSettings => _settings.IsAvailable;
 
-    public IReadOnlyList<LanguageOption> Languages { get; } =
-    [
-        new(UiLanguages.Turkish, "Türkçe"),
-        new(UiLanguages.English, "English"),
-    ];
+    public IReadOnlyList<LanguageOption> Languages => LanguageOption.All;
 
     public EngineConnectionStatus Status => _session.Status;
 

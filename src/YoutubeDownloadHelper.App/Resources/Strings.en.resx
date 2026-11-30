@@ -854,4 +854,109 @@
   <data name="Toast_UpdateHint" xml:space="preserve">
     <value>Click to update.</value>
   </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings_Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Settings_Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings_Advanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="Settings_Placeholder" xml:space="preserve">
+    <value>This page is coming soon.</value>
+  </data>
+  <data name="Settings_DownloadFolder" xml:space="preserve">
+    <value>Download folder</value>
+  </data>
+  <data name="Settings_Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Settings_CloseToTray" xml:space="preserve">
+    <value>Close button minimizes to the tray</value>
+  </data>
+  <data name="Settings_KeepDownloading" xml:space="preserve">
+    <value>Keep downloading after Exit</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_DefaultPreset" xml:space="preserve">
+    <value>Default preset</value>
+  </data>
+  <data name="Settings_FilenamePreview" xml:space="preserve">
+    <value>Filename preview</value>
+  </data>
+  <data name="Settings_SampleChannel" xml:space="preserve">
+    <value>Channel name</value>
+  </data>
+  <data name="Settings_SampleTitle" xml:space="preserve">
+    <value>Video title</value>
+  </data>
+  <data name="Settings_ApiPort" xml:space="preserve">
+    <value>API port</value>
+  </data>
+  <data name="Settings_ApiPortHint" xml:space="preserve">
+    <value>Used from the engine's next start.</value>
+  </data>
+  <data name="Settings_CurrentPort" xml:space="preserve">
+    <value>Current: {0}</value>
+  </data>
+  <data name="Settings_CopyToken" xml:space="preserve">
+    <value>Copy API token</value>
+  </data>
+  <data name="Settings_TokenHint" xml:space="preserve">
+    <value>The token changes every time the engine starts.</value>
+  </data>
+  <data name="Settings_TokenCopied" xml:space="preserve">
+    <value>The API token was copied to the clipboard.</value>
+  </data>
+  <data name="Settings_CopyFailed" xml:space="preserve">
+    <value>The clipboard is in use; try again.</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
+  <data name="Settings_OpenDataFolder" xml:space="preserve">
+    <value>Open data folder</value>
+  </data>
+  <data name="Settings_OpenLogs" xml:space="preserve">
+    <value>Open logs</value>
+  </data>
+  <data name="Settings_OpenFailed" xml:space="preserve">
+    <value>Could not open {0}</value>
+  </data>
+  <data name="Settings_ExportDiagnostics" xml:space="preserve">
+    <value>Export diagnostics</value>
+  </data>
+  <data name="Settings_InvalidFolder" xml:space="preserve">
+    <value>The download folder must be a full path (e.g. D:\Videos).</value>
+  </data>
+  <data name="Settings_InvalidPort" xml:space="preserve">
+    <value>The port must be a number from 1 to 65535.</value>
+  </data>
+  <data name="Settings_AutostartFailed" xml:space="preserve">
+    <value>"Start with Windows" could not be saved.</value>
+  </data>
+  <data name="Settings_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Settings_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Settings_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
 </root>

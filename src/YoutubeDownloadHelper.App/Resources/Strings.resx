@@ -997,4 +997,109 @@
   <data name="Toast_UpdateHint" xml:space="preserve">
     <value>Güncellemek için tıklayın.</value>
   </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Settings_General" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="Settings_Downloads" xml:space="preserve">
+    <value>İndirmeler</value>
+  </data>
+  <data name="Settings_Account" xml:space="preserve">
+    <value>Hesap</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Güncellemeler</value>
+  </data>
+  <data name="Settings_Advanced" xml:space="preserve">
+    <value>Gelişmiş</value>
+  </data>
+  <data name="Settings_Placeholder" xml:space="preserve">
+    <value>Bu sayfa yakında gelecek.</value>
+  </data>
+  <data name="Settings_DownloadFolder" xml:space="preserve">
+    <value>İndirme klasörü</value>
+  </data>
+  <data name="Settings_Browse" xml:space="preserve">
+    <value>Gözat…</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Windows ile başlat</value>
+  </data>
+  <data name="Settings_CloseToTray" xml:space="preserve">
+    <value>Kapat düğmesi sistem tepsisine küçültsün</value>
+  </data>
+  <data name="Settings_KeepDownloading" xml:space="preserve">
+    <value>Çıkıştan sonra indirmeye devam et</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Settings_DefaultPreset" xml:space="preserve">
+    <value>Varsayılan biçim</value>
+  </data>
+  <data name="Settings_FilenamePreview" xml:space="preserve">
+    <value>Dosya adı önizlemesi</value>
+  </data>
+  <data name="Settings_SampleChannel" xml:space="preserve">
+    <value>Kanal adı</value>
+  </data>
+  <data name="Settings_SampleTitle" xml:space="preserve">
+    <value>Video başlığı</value>
+  </data>
+  <data name="Settings_ApiPort" xml:space="preserve">
+    <value>API bağlantı noktası</value>
+  </data>
+  <data name="Settings_ApiPortHint" xml:space="preserve">
+    <value>Motor bir sonraki başlatılışında kullanılır.</value>
+  </data>
+  <data name="Settings_CurrentPort" xml:space="preserve">
+    <value>Şu anki: {0}</value>
+  </data>
+  <data name="Settings_CopyToken" xml:space="preserve">
+    <value>API anahtarını kopyala</value>
+  </data>
+  <data name="Settings_TokenHint" xml:space="preserve">
+    <value>Anahtar motor her başladığında değişir.</value>
+  </data>
+  <data name="Settings_TokenCopied" xml:space="preserve">
+    <value>API anahtarı panoya kopyalandı.</value>
+  </data>
+  <data name="Settings_CopyFailed" xml:space="preserve">
+    <value>Pano kullanılamadı; tekrar deneyin.</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>Veri klasörü</value>
+  </data>
+  <data name="Settings_OpenDataFolder" xml:space="preserve">
+    <value>Veri klasörünü aç</value>
+  </data>
+  <data name="Settings_OpenLogs" xml:space="preserve">
+    <value>Günlükleri aç</value>
+  </data>
+  <data name="Settings_OpenFailed" xml:space="preserve">
+    <value>Açılamadı: {0}</value>
+  </data>
+  <data name="Settings_ExportDiagnostics" xml:space="preserve">
+    <value>Tanılama verilerini dışa aktar</value>
+  </data>
+  <data name="Settings_InvalidFolder" xml:space="preserve">
+    <value>İndirme klasörü tam bir yol olmalı (ör. D:\Videolar).</value>
+  </data>
+  <data name="Settings_InvalidPort" xml:space="preserve">
+    <value>Bağlantı noktası 1 ile 65535 arasında bir sayı olmalı.</value>
+  </data>
+  <data name="Settings_AutostartFailed" xml:space="preserve">
+    <value>"Windows ile başlat" ayarı kaydedilemedi.</value>
+  </data>
+  <data name="Settings_Ok" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Settings_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Settings_Apply" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
 </root>

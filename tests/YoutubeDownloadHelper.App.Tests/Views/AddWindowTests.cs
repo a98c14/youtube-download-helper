@@ -99,7 +99,7 @@ public sealed class AddWindowTests
         Assert.Empty(errors);
     }
 
-    private static void Shown<T>(ShellHarness shell, T window, Action<T> test)
+    internal static void Shown<T>(ShellHarness shell, T window, Action<T> test)
         where T : Window
     {
         LocExtension.Source = shell.Localization;
@@ -119,7 +119,7 @@ public sealed class AddWindowTests
         }
     }
 
-    private static IEnumerable<TChild> Descendants<TChild>(DependencyObject parent)
+    internal static IEnumerable<TChild> Descendants<TChild>(DependencyObject parent)
         where TChild : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
@@ -138,7 +138,7 @@ public sealed class AddWindowTests
     }
 
     /// <summary>Collects WPF's data binding errors (the "System.Windows.Data Error" trace).</summary>
-    private sealed class BindingErrors : TraceListener
+    internal sealed class BindingErrors : TraceListener
     {
         private readonly List<string> _errors = [];
 

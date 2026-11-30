@@ -104,6 +104,9 @@ public sealed class FakeEngine : HttpMessageHandler
     /// <summary>When set, the error a command (not a GET) answers with.</summary>
     public (HttpStatusCode Status, string Code)? CommandError { get; set; }
 
+    /// <summary>When set, the error <c>PATCH /settings</c> answers with (its body is still recorded in <see cref="Bodies"/>).</summary>
+    public (HttpStatusCode Status, string Code)? SettingsError { get; set; }
+
     public EngineClientOptions ClientOptions => new() { Handler = this, RequestTimeout = TimeSpan.FromSeconds(5) };
 
     /// <summary>Starts it: a new token, and the discovery file.</summary>
@@ -192,7 +195,7 @@ public sealed class FakeEngine : HttpMessageHandler
             ("GET", ApiRoutes.History) => Json(new HistoryList([.. Items.Where(i => i.Position == 0).OrderByDescending(i => i.UpdatedAt)], null)),
             ("GET", ApiRoutes.Watchers) => Json(new WatcherList([])),
             ("GET", ApiRoutes.Settings) => Json(Settings),
-            ("PATCH", ApiRoutes.Settings) => Json(await PatchAsync(request, cancellationToken)),
+            ("PATCH", ApiRoutes.Settings) => await PatchAsync(request, cancellationToken),
             ("POST", ApiRoutes.EngineShutdown) => Shutdown(),
             ("GET", ApiRoutes.Events) => OpenStream(),
             _ => Error(HttpStatusCode.NotFound, "api.notFound"),
@@ -232,17 +235,29 @@ public sealed class FakeEngine : HttpMessageHandler
         new AuthInfo(AuthStatus.NotLoggedIn),
         Blocks);
 
-    private async Task<SettingsInfo> PatchAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    private async Task<HttpResponseMessage> PatchAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var patch = await request.Content!.ReadFromJsonAsync<SettingsPatch>(EngineJson.Options, cancellationToken);
+        var body = await request.Content!.ReadAsStringAsync(cancellationToken);
+        _bodies.Enqueue($"PATCH {request.RequestUri!.AbsolutePath} {body}");
+        if (SettingsError is { } error)
+        {
+            return Error(error.Status, error.Code);
+        }
+
+        var patch = JsonSerializer.Deserialize<SettingsPatch>(body, EngineJson.Options);
         lock (_lock)
         {
             _settings = _settings with
             {
+                DownloadFolder = patch?.DownloadFolder ?? _settings.DownloadFolder,
+                DefaultPresetId = patch?.DefaultPresetId ?? _settings.DefaultPresetId,
+                ApiPort = patch?.ApiPort ?? _settings.ApiPort,
+                YtDlpChannel = patch?.YtDlpChannel ?? _settings.YtDlpChannel,
                 UiLanguage = patch?.UiLanguage ?? _settings.UiLanguage,
                 KeepDownloadingAfterExit = patch?.KeepDownloadingAfterExit ?? _settings.KeepDownloadingAfterExit,
+                CloseToTray = patch?.CloseToTray ?? _settings.CloseToTray,
             };
-            return _settings;
+            return Json(_settings);
         }
     }
 
