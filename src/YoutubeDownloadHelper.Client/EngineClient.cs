@@ -260,6 +260,15 @@ public sealed class EngineClient : IDisposable
     }
 
     /// <summary><c>GET /watchers</c>: every watcher, oldest first, with its status.</summary>
+    /// <summary><c>GET /diagnostics</c>: the engine's diagnostics zip (logs, settings, tools, item events; secrets redacted).</summary>
+    public async Task<byte[]> GetDiagnosticsAsync(CancellationToken cancellationToken = default)
+    {
+        using var timeout = Timeout(cancellationToken);
+        using var response = await SendRawAsync(HttpMethod.Get, ApiRoutes.Diagnostics, null, timeout.Token);
+        await EnsureSuccessAsync(response, timeout.Token);
+        return await response.Content.ReadAsByteArrayAsync(timeout.Token);
+    }
+
     public Task<WatcherList> GetWatchersAsync(CancellationToken cancellationToken = default) =>
         GetAsync<WatcherList>(ApiRoutes.Watchers, cancellationToken);
 

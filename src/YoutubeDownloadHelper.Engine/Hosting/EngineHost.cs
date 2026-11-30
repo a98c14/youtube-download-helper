@@ -73,6 +73,7 @@ public static class EngineHost
         services.AddSingleton<DuplicateFinder>();
         services.AddSingleton<ItemAdder>();
         services.AddSingleton<SettingsEditor>();
+        services.AddSingleton<DiagnosticsWriter>();
         services.TryAddSingleton(new EventStreamOptions());
         services.AddSingleton<EventMapper>();
         services.AddSingleton<EventJournal>();
@@ -134,6 +135,7 @@ public static class EngineHost
         api.MapHistoryEndpoints();
         api.MapSettingsEndpoints();
         api.MapToolsEndpoints();
+        api.MapDiagnosticsEndpoints();
         api.MapWatchersEndpoints();
         api.MapEventsEndpoints();
         api.MapEngineEndpoints();
