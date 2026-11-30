@@ -77,6 +77,18 @@ public static class AppServices
         services.AddSingleton<IAutostart>(sp => new RegistryAutostart(sp.GetRequiredService<AppPaths>()));
         services.AddSingleton(sp => new WebViewProfile(sp.GetRequiredService<AppPaths>().WebViewProfileDir));
         services.AddSingleton<IBrowserLogin, WebView2BrowserLogin>();
+
+        // The background browser cookie refresh (PLAN.md §5.7 point 4): every 24 h and on auth.refreshRequested.
+        var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        services.AddSingleton<IBrowserCookieRefresher>(sp => new HiddenCookieRefresher(dispatcher, sp.GetRequiredService<ILogger<HiddenCookieRefresher>>()));
+        services.AddSingleton<IAuthRefreshClient>(sp => new EngineAuthRefreshClient(sp.GetRequiredService<EngineSession>()));
+        services.AddSingleton(sp => new CookieRefreshService(
+            sp.GetRequiredService<IAuthRefreshClient>(),
+            sp.GetRequiredService<IBrowserCookieRefresher>(),
+            sp.GetRequiredService<WebViewProfile>(),
+            sp.GetRequiredService<AppPreferencesStore>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<ILogger<CookieRefreshService>>()));
         services.AddSingleton(sp => new AccountService(
             sp.GetRequiredService<EngineSession>(),
             sp.GetRequiredService<IBrowserLogin>(),
