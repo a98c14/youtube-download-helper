@@ -136,6 +136,18 @@
       <TextBlock Text="{Binding ReconnectText}" TextWrapping="Wrap" />
     </Border>
 
+    <!-- App update (PLAN.md §9): "Restart to update". -->
+    <Border DockPanel.Dock="Top" x:Name="UpdateBanner"
+            Visibility="{Binding ShowUpdateBanner, Converter={StaticResource Visible}}"
+            Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}"
+            Padding="12,6">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="InstallUpdateButton" Content="{v:Loc Banner_RestartToUpdate}"
+                Command="{Binding InstallUpdateCommand}" Margin="8,0,0,0" Padding="10,2" />
+        <TextBlock Text="{Binding UpdateText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+
     <Grid>
       <!-- The queue (PLAN.md §7.1). -->
       <Grid x:Name="MainArea" Visibility="{Binding ShowMain, Converter={StaticResource Visible}}">

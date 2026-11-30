@@ -58,8 +58,20 @@ public static class AppServices
             sp.GetRequiredService<AppEvents>(),
             uiContext));
 
-        // Seam for a later chunk: Export diagnostics (#63) replaces this. AppEvents' update request is for the update
-        // flow (#62); its login request is answered by AccountService.
+        // App updates (PLAN.md §9): UpdateService answers AppEvents' update request; Settings → Updates (#63) binds
+        // to it.
+        services.AddSingleton<IAppUpdater, VelopackAppUpdater>();
+        services.AddSingleton(sp => new UpdateService(
+            sp.GetRequiredService<IAppUpdater>(),
+            sp.GetRequiredService<EngineSession>(),
+            sp.GetRequiredService<AppEvents>(),
+            sp.GetRequiredService<NotificationService>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<ILogger<UpdateService>>(),
+            uiContext));
+
+        // Seam for a later chunk: Export diagnostics (#63) replaces this. AppEvents' login request is answered by
+        // AccountService.
         services.AddSingleton<IDiagnosticsExporter, NoDiagnosticsExporter>();
         services.AddSingleton<IAddItemsDialog, AddItemsDialog>();
         services.AddSingleton<IAutostart>(sp => new RegistryAutostart(sp.GetRequiredService<AppPaths>()));

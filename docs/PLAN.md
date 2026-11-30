@@ -819,6 +819,14 @@ Settings the user never changed are not stored, so they follow the current defau
   `ApplyUpdatesAndRestart`. The graceful stop is required: before swapping `current\`, Velopack's `Update.exe`
   hard-kills every process whose image is under the install root (no shutdown code runs). That kill is only a
   safety net. The restarted app starts the new `YoutubeDownloadHelper.Engine.exe` as usual (§7.4).
+  - The app (`UpdateService` behind `IAppUpdater`, a `GithubSource` on the repository's published releases) uses
+    `WaitExitThenApplyUpdates(restart: true)` and then its normal Exit path, so the tray icon goes and the logs are
+    flushed before `Update.exe` applies the update. The engine is shut down whatever "keep downloading after Exit"
+    says, and the supervisor starts no other one; the app waits up to 30 s for the engine's process to exit.
+  - A failed download leaves the engine alone; a failed apply starts the engine again. Both show on the banner and
+    can be retried. One toast per new version. A build not installed by Velopack (development) never checks.
+  - The banner's button and a click on the toast are the accept; Settings → Updates (#63) shows the app version and
+    calls Check now on the same service.
 - **WebView2 runtime:** present on Windows 11 and on most Windows 10 machines. The wizard detects it and
   runs the Evergreen bootstrapper if it's missing.
 - **Autostart:** `HKCU\…\Run` → `…\current\YoutubeDownloadHelper.exe --minimized` (stable across updates).

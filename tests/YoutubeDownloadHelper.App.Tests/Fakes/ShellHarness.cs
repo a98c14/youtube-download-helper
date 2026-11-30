@@ -28,7 +28,7 @@ public sealed class ShellHarness : IAsyncDisposable
             Reconnect = new ReconnectPolicy(TimeSpan.FromMilliseconds(20), TimeSpan.FromMilliseconds(100)),
             IncludeHistory = true,
         });
-        Session = new EngineSession(Supervisor, Store);
+        Session = new EngineSession(Supervisor, Store, waitForExit: WaitForExitAsync);
         Languages = new LanguageSwitcher(Localization, Preferences, Session);
         Format = new DisplayFormatter(Localization, TimeZoneInfo.Utc);
         Queue = new QueueViewModel(Session, Localization, Format, Shell, Prompts, new WatcherViewedMarks(Preferences));
@@ -48,6 +48,9 @@ public sealed class ShellHarness : IAsyncDisposable
     };
 
     public string DataRoot { get; }
+
+    /// <summary>The PIDs an update waited on to exit (the fake engine has this process's PID).</summary>
+    public IReadOnlyList<int> WaitedForExit => [.. _waitedForExit];
 
     public FakeEngine Engine { get; }
 
@@ -94,11 +97,20 @@ public sealed class ShellHarness : IAsyncDisposable
     /// <summary>Waits until the condition holds, checked while the store does not change.</summary>
     public Task Until(Func<bool> condition, string? because = null) => Eventually.True(() => Read(condition), because);
 
+    /// <summary>The fake engine "exits" when it stops (after <c>POST /engine/shutdown</c>).</summary>
+    private Task<bool> WaitForExitAsync(int pid, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        _waitedForExit.Enqueue(pid);
+        return Task.FromResult(!Engine.IsRunning);
+    }
+
     public async Task StartAndWaitAsync()
     {
         Session.Start();
         await Eventually.True(() => ViewModel.Status == EngineConnectionStatus.Connected, "The shell did not connect.");
     }
+
+    private readonly System.Collections.Concurrent.ConcurrentQueue<int> _waitedForExit = new();
 
     public async ValueTask DisposeAsync()
     {

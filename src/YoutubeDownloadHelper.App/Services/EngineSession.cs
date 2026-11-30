@@ -28,20 +28,30 @@ public enum EngineConnectionStatus
 /// <see cref="EngineSupervisor"/> as its locator, and the exit sequence. Every change is raised on the store's
 /// synchronization context (the UI thread in the app).
 /// </summary>
-public sealed partial class EngineSession : ObservableObject, IAsyncDisposable
+public sealed partial class EngineSession : ObservableObject, IAsyncDisposable, IEngineUpdateStop
 {
     private static readonly TimeSpan ExitRequestTimeout = TimeSpan.FromSeconds(3);
 
     private readonly SynchronizationContext? _context;
     private readonly ILogger _logger;
+    private readonly Func<int, TimeSpan, CancellationToken, Task<bool>> _waitForExit;
     private bool _everConnected;
     private bool _exited;
+    private bool _stoppedForUpdate;
 
+    /// <param name="supervisor">Starts the engine when none runs.</param>
+    /// <param name="store">The connection.</param>
+    /// <param name="context">The UI context.</param>
+    /// <param name="logger">The app log.</param>
+    /// <param name="waitForExit">
+    /// Waits for a process (PID, timeout) to exit, true when it did; tests replace it. Default: <see cref="ProcessExit.WaitAsync"/>.
+    /// </param>
     public EngineSession(
         EngineSupervisor supervisor,
         EngineStore store,
         SynchronizationContext? context = null,
-        ILogger<EngineSession>? logger = null)
+        ILogger<EngineSession>? logger = null,
+        Func<int, TimeSpan, CancellationToken, Task<bool>>? waitForExit = null)
     {
         ArgumentNullException.ThrowIfNull(supervisor);
         ArgumentNullException.ThrowIfNull(store);
@@ -49,6 +59,7 @@ public sealed partial class EngineSession : ObservableObject, IAsyncDisposable
         Store = store;
         _context = context;
         _logger = logger ?? (ILogger)NullLogger.Instance;
+        _waitForExit = waitForExit ?? ProcessExit.WaitAsync;
         SupervisorStatus = supervisor.Status;
         store.PropertyChanged += OnStorePropertyChanged;
         supervisor.StatusChanged += OnSupervisorStatusChanged;
@@ -81,7 +92,7 @@ public sealed partial class EngineSession : ObservableObject, IAsyncDisposable
 
         _exited = true;
         Supervisor.Stop();
-        if (Store.Client is { } client)
+        if (!_stoppedForUpdate && Store.Client is { } client)
         {
             var keepRunning = false;
             try
@@ -114,6 +125,50 @@ public sealed partial class EngineSession : ObservableObject, IAsyncDisposable
         }
 
         await Store.DisposeAsync();
+    }
+
+    /// <summary>How long an update waits for the engine to exit (it finishes its shutdown first).</summary>
+    public static TimeSpan UpdateStopTimeout { get; } = TimeSpan.FromSeconds(30);
+
+    /// <inheritdoc />
+    public async Task<bool> StopForUpdateAsync(CancellationToken cancellationToken)
+    {
+        Supervisor.Stop();
+        _stoppedForUpdate = true;
+        if (Store.Client is not { } client)
+        {
+            LogUpdateNoEngine(_logger);
+            return true;
+        }
+
+        var pid = client.Engine.Pid;
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(ExitRequestTimeout);
+            await client.ShutdownAsync(timeout.Token);
+            LogUpdateShutdownRequested(_logger, pid);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or EngineApiException or OperationCanceledException)
+        {
+            LogExitRequestFailed(_logger, "POST /engine/shutdown", ex);
+        }
+
+        try
+        {
+            return await _waitForExit(pid, UpdateStopTimeout, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
+    /// <inheritdoc />
+    public void ResumeAfterUpdate()
+    {
+        _stoppedForUpdate = false;
+        Supervisor.Resume();
     }
 
     public async ValueTask DisposeAsync()
@@ -191,6 +246,12 @@ public sealed partial class EngineSession : ObservableObject, IAsyncDisposable
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Exit: asked the engine to shut down")]
     private static partial void LogShutdownRequested(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Update: asked engine {Pid} to shut down")]
+    private static partial void LogUpdateShutdownRequested(ILogger logger, int pid);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Update: no engine connected to stop")]
+    private static partial void LogUpdateNoEngine(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Exit: the engine keeps running (keep downloading after Exit)")]
     private static partial void LogKeepRunning(ILogger logger);

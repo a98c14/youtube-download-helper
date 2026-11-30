@@ -1160,4 +1160,24 @@
   <data name="Status_LogIn" xml:space="preserve">
     <value>Log in</value>
   </data>
+  <data name="Banner_UpdateAvailable" xml:space="preserve">
+    <value>A new version is ready: {0}. The app restarts to update; running downloads stop and continue after the restart.</value>
+    <comment>App update banner. {0}: the new version.</comment>
+  </data>
+  <data name="Banner_UpdateDownloading" xml:space="preserve">
+    <value>Downloading the update ({0}): {1}%</value>
+    <comment>App update banner. {0}: the new version, {1}: percent.</comment>
+  </data>
+  <data name="Banner_UpdateApplying" xml:space="preserve">
+    <value>Applying the update, restarting the app…</value>
+    <comment>App update banner while the engine stops and the app exits.</comment>
+  </data>
+  <data name="Banner_UpdateFailed" xml:space="preserve">
+    <value>Could not update to {0}. See the log for details.</value>
+    <comment>App update banner after a failed download or apply. {0}: the new version.</comment>
+  </data>
+  <data name="Banner_RestartToUpdate" xml:space="preserve">
+    <value>Restart to update</value>
+    <comment>App update banner button.</comment>
+  </data>
 </root>
