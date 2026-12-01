@@ -14,6 +14,7 @@
         <ResourceDictionary Source="/YoutubeDownloadHelper;component/Resources/Theme/Controls.xaml" />
         <ResourceDictionary Source="/YoutubeDownloadHelper;component/Resources/Theme/Controls.Main.xaml" />
         <ResourceDictionary Source="/YoutubeDownloadHelper;component/Resources/Theme/Controls.Dialogs.xaml" />
+        <ResourceDictionary Source="/YoutubeDownloadHelper;component/Resources/AppIcon.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>

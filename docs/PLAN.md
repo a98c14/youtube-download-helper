@@ -869,6 +869,17 @@ Settings the user never changed are not stored, so they follow the current defau
   confirmed the non-ASCII title in shortcuts, Add/Remove Programs and toasts (`docs/spikes/velopack.md`).
   Shortcuts point to `current\YoutubeDownloadHelper.exe` and carry the AUMID `velopack.YoutubeDownloadHelper`, which
   `VelopackApp.Run()` also sets on the process.
+- **App icon:** a red rounded square with a white download arrow. The vector source is
+  `App/Resources/AppIcon.xaml` (`AppIconDrawing` on a 16-unit grid, whole-unit coordinates; the app merges it, and
+  `AppIconImage` is there for in-app use such as the wizard header). `scripts/New-AppIcon.ps1` renders it with WPF to
+  `App/Resources/AppIcon.ico` (16, 20, 24, 32, 40, 48, 64 px as 32-bit DIBs, pixel-snapped about the centre; 256 px
+  PNG) and, with `-PreviewPath`, a light/dark preview (`docs/screenshots/105/icon.png`); both files are committed and
+  the script is rerun after a change to the source. Used by: `ApplicationIcon` of both exes (the engine links the
+  app's file), every window (no `Icon` is set, so WPF shows the exe's icon at the exact system sizes), the tray icon
+  (the .ico embedded in the app, at the system small-icon size, so 16/20/24/32 px by DPI; the red tile reads on light
+  and dark taskbars, so no light variant), toasts (the toolkit's AUMID registration takes the exe's icon; installed,
+  the Velopack shortcut carrying the AUMID shows the same icon) and `vpk pack --icon` (Setup.exe, Add/Remove
+  Programs). App and Engine tests read the icon group from the built exes.
 - **Merging the two publishes** (`scripts/Build-Release.ps1`): files both publish can differ. The app gets some
   assemblies from NuGet packages and the Windows Desktop runtime (the real `WindowsBase`, `System.Drawing`, …), the
   engine the same names from the ASP.NET framework or as base-runtime facades. The higher file version wins, and the

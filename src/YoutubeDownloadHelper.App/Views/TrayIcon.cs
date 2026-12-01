@@ -33,7 +33,6 @@ public sealed class TrayIcon : IDisposable
 
         _icon = new Forms.NotifyIcon
         {
-            // The exe's icon: Windows' default until packaging (M5) gives the app one.
             Icon = AppIcon(),
             Text = TrayViewModel.ToolTip,
             ContextMenuStrip = menu,
@@ -71,10 +70,18 @@ public sealed class TrayIcon : IDisposable
         _icon.Dispose();
     }
 
-    private static System.Drawing.Icon AppIcon() =>
-        Environment.ProcessPath is { } path && System.Drawing.Icon.ExtractAssociatedIcon(path) is { } own
-            ? own
-            : System.Drawing.SystemIcons.Application;
+    /// <summary>
+    /// The app icon (Resources/AppIcon.ico, PLAN.md §9) at the notification area's size for the system DPI (16 px at
+    /// 100 %, 20 at 125 %, 24 at 150 %, 32 at 200 %; the .ico has each). The red tile reads on light and dark taskbars,
+    /// so there is no separate light variant.
+    /// </summary>
+    private static System.Drawing.Icon AppIcon()
+    {
+        using var stream = typeof(TrayIcon).Assembly.GetManifestResourceStream("YoutubeDownloadHelper.App.Resources.AppIcon.ico");
+        return stream is null
+            ? System.Drawing.SystemIcons.Application
+            : new System.Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
+    }
 
     private static Forms.ToolStripMenuItem Item(ICommand command)
     {

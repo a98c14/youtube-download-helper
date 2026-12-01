@@ -21,6 +21,9 @@
     <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
     <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
     <Setter Property="UseLayoutRounding" Value="True" />
+    <!-- No Icon setter: a window without one shows the exe's icon (ApplicationIcon, Resources/AppIcon.ico, PLAN.md
+         §9), extracted by Windows at the exact title-bar and taskbar sizes. A shared .ico ImageSource here would be
+         owned by the first thread that used the style. -->
   </Style>
 
   <!-- Running text (wizard pages). -->

@@ -4,6 +4,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- The app's icon (PLAN.md §9): a file link, not a project reference. -->
+    <ApplicationIcon>..\YoutubeDownloadHelper.App\Resources\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

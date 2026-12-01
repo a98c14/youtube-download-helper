@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Compile Include="..\Shared\CultureCanaryTests.cs" Link="Shared\CultureCanaryTests.cs" />
+    <Compile Include="..\Shared\PeIcon.cs" Link="Shared\PeIcon.cs" />
   </ItemGroup>
 
 </Project>
