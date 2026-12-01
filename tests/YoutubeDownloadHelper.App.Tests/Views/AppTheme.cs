@@ -7,10 +7,17 @@ namespace YoutubeDownloadHelper.App.Tests.Views;
 /// <c>{StaticResource …}</c> theme keys in tests. The app's <c>App</c> class needs the whole host, so a plain
 /// <see cref="Application"/> holds them. Theme dictionaries are sealed and frozen when fetched, which lets every test's
 /// STA thread use them.
+/// <para>
+/// Consequence: once this ran, <see cref="Application.Current"/> is set and owned by that (finished) thread. Code that
+/// reads <c>Application.Current.Windows</c> or <c>MainWindow</c> on a test thread, such as the real dialog services
+/// (<c>UserPrompts</c> and the <c>I*Window</c> implementations), throws a cross-thread
+/// <see cref="InvalidOperationException"/> instead of seeing <see langword="null"/>. Tests use fakes for those.
+/// </para>
 /// </summary>
 internal static class AppTheme
 {
-    private static readonly string[] Dictionaries =
+    /// <summary>App.xaml's merged dictionaries, in order (<c>ThemeTests</c> checks that they match).</summary>
+    internal static readonly string[] Dictionaries =
     [
         "/PresentationFramework.Aero;component/themes/aero.normalcolor.xaml",
         "/YoutubeDownloadHelper;component/Resources/Theme/Colors.xaml",

@@ -42,7 +42,7 @@ around a headless engine that any UI or program can drive. Primary differentiato
 | Area | Decision |
 |---|---|
 | Name | User-facing "Youtube İndirgeç"; internal `YoutubeDownloadHelper` (namespaces `YoutubeDownloadHelper.*`). |
-| Stack | C# / .NET 10, WPF with the built-in Fluent theme (follows system light/dark). Windows 10 + 11, x64. |
+| Stack | C# / .NET 10, WPF with the Aero (Windows 7) control theme plus an app theme, light only (§7.6). Windows 10 + 11, x64. |
 | Process model | **Separate headless engine process** (`YoutubeDownloadHelper.Engine.exe`) + WPF client (`YoutubeDownloadHelper.exe`). |
 | Transport | **Localhost HTTP (REST/JSON) + Server-Sent Events**, `127.0.0.1` only, bearer token. |
 | Audience | Me + a few non-technical friends. One YouTube account per Windows user. |
@@ -687,12 +687,12 @@ output is passed through untranslated (Details/Log only).
     with cookies/token redacted, for helping friends remotely).
 - **First-run wizard:** Language (§7.5) → Welcome → download folder → install tools (progress) → YouTube login (optional;
   explains why it's needed for members-only and Premium) → start with Windows (on by default) → done.
-  - Each page applies its choice on Next (the folder with PATCH /settings, start with Windows through IAutostart);
+  - Each page applies its choice on Next (the folder with `PATCH /settings`, start with Windows through `IAutostart`);
     Skip, on the optional pages (folder, login, start with Windows), moves on without it. The language switches as soon
-    as it is picked. The tools page shows the engine's own first-start installs live (	ool.install,
-    	ools.changed) and never blocks Next: installs go on in the background; Try again is POST /tools/check.
-  - Shown instead of the main window while pp.json has no irstRunCompleted; Finish, and closing the wizard any
-    other way, set it (everything is also in Settings). A --minimized or toast launch does not show it; the first
+    as it is picked. The tools page shows the engine's own first-start installs live (`tool.install`,
+    `tools.changed`) and never blocks Next: installs go on in the background; Try again is `POST /tools/check`.
+  - Shown instead of the main window while `app.json` has no `firstRunCompleted`; Finish, and closing the wizard any
+    other way, set it (everything is also in Settings). A `--minimized` or toast launch does not show it; the first
     window shown later (tray Open, a second launch) is the wizard.
 
 ### 7.3 Tray and notifications
@@ -763,6 +763,50 @@ output is passed through untranslated (Details/Log only).
 - **Paths:** the default download folder `%USERPROFILE%\Downloads\Youtube İndirgeç` contains non-ASCII
   characters on purpose, so Unicode-path problems (yt-dlp, ffmpeg, Deno) surface early. M0 spike: works with
   non-ASCII tools, work and destination folders, given `--encoding utf-8` (`docs/spikes/progress-and-paths.md`).
+
+### 7.6 Visual style
+
+A classic, information-dense "Windows 7 era" look, **light only** (no dark mode, the app does not follow the system
+theme). WPF's Aero theme (`PresentationFramework.Aero`, `aero.normalcolor.xaml`) is the base control theme; the app's
+own dictionaries in `App/Resources/Theme/` sit on top of it, merged in this order by `App.xaml`:
+
+- `Colors.xaml`: the palette below as semantic brushes (`TextSecondaryBrush`, `ErrorTextBrush`, `SelectionBrush`,
+  `StatusDownloadingBrush`, …).
+- `Typography.xaml`: Segoe UI 12px (`AppWindow`, the style every window sets), the font size keys and the shared text
+  styles (`Body`, `Caption`, `Value`, `Secondary`, `Hint`, `Label`, `Strong`, `PageHeader`, `PageMessage`,
+  `ErrorText`, `GroupLabel`, `BadgeText`, `NumberCell`, …).
+- `Icons.xaml`: 16×16 vector icons (`Icon*` geometries, 1.5px stroke) drawn with the `Icon`/`SmallIcon` path styles.
+- `Controls.xaml`: base control styles (`Button`, `TextBox`, `ComboBox`, `ToolBarButtonStyle`, `IconButtonStyle`,
+  `AccentButtonStyle`).
+
+**Views use theme keys only:** no literal colours, font sizes or icon fonts in a view, and no private copies of the
+shared text styles (a view may still set a margin). A new colour or style goes into the theme first. App tests check
+this (`ThemeTests`): no Fluent resource keys or `ThemeMode`, every window resolves its resources, no literal colours or
+font sizes in views.
+
+| Use | Value |
+|---|---|
+| Font | Segoe UI 12px; small 11px, tiny 10px, page header 15px semibold |
+| Window / chrome background | `#F0F0F0` |
+| Content background (lists, panes) | `#FFFFFF` |
+| Text / secondary text | `#1E1E1E` / `#6D6D6D` |
+| Column header text / group label | `#4C607A` / `#4A5A70` (group label 11px semibold, upper case) |
+| Toolbar band | gradient `#FDFDFD`→`#EEF1F5`, bottom border `#C5C9CF`; button 26px high, radius 3, hover border `#A9C8E8`, hover fill `#F2F8FE`→`#DCEBFB` |
+| Sidebar | background `#F6F8FB`, right border `#D5DBE3`, item 22px |
+| Selection (rows, sidebar) | fill `#CCE8FF`, border `#99D1FF` |
+| Table | header 24px, row 21px, alternate row `#F7F9FC`, header divider `#D5D5D5`, column divider `#E5E5E5`, numbers tabular + right aligned |
+| Progress bar | 14px, track `#E6E6E6`, border `#B2B2B2`; fills downloading `#5FD35F`→`#2FA82F`, paused `#F2D35A`→`#D6AD1A`, completed `#7FB4EC`→`#3F84D4`; percentage centred, 10px |
+| Status text | error `#C42B1C`, waiting `#9D5D00`, success `#1E7B1E` |
+| Status dots (sidebar) | all/queued `#8A8A8A`, downloading `#2FA82F`, paused `#D6AD1A`, waiting `#E08A00`, completed `#3F84D4`, failed `#C42B1C` |
+| Accent (badges, links) | `#2A7FD4` (links `#0066CC`) |
+| Primary button | gradient `#2677C9`→`#1D69B6`, border `#1A5EA3`, white text |
+| Controls | button min 75×23, text box / combo box min height 23 |
+| Status bar | 24px, `#F0F0F0`, top border `#D5D5D5`, cells separated by `#D5D5D5` |
+
+All text colours pass 4.5:1 on their background; keep it that way when a value changes. Two values differ from the
+design canvas for that reason: success **text** is `#1E7B1E` (the canvas's `#2FA82F` is 3.1:1 on white; it stays for
+fills, dots and progress), and the primary button is the darker `#2677C9`→`#1D69B6` gradient instead of flat `#2A7FD4`
+(white on `#2A7FD4` is 4.1:1).
 
 ---
 

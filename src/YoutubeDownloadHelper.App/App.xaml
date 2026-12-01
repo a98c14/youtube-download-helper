@@ -12,8 +12,6 @@
         <ResourceDictionary Source="/YoutubeDownloadHelper;component/Resources/Theme/Typography.xaml" />
         <ResourceDictionary Source="/YoutubeDownloadHelper;component/Resources/Theme/Icons.xaml" />
         <ResourceDictionary Source="/YoutubeDownloadHelper;component/Resources/Theme/Controls.xaml" />
-        <!-- TEMP #102: removed in part 3 -->
-        <ResourceDictionary Source="/YoutubeDownloadHelper;component/Resources/Theme/FluentAliases.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>

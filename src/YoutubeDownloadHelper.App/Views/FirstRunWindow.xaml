@@ -9,37 +9,11 @@
         d:DataContext="{d:DesignInstance Type=vm:FirstRunViewModel}"
         Title="{v:Loc FirstRun_Title}"
         Width="640" Height="480" MinWidth="520" MinHeight="400"
-        WindowStartupLocation="CenterScreen" ResizeMode="CanResize">
+        WindowStartupLocation="CenterScreen" ResizeMode="CanResize" Style="{StaticResource AppWindow}">
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="Visible" />
     <v:PresentToVisibilityConverter x:Key="Present" />
     <v:InverseVisibilityConverter x:Key="Hidden" />
-
-    <Style x:Key="PageHeader" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="22" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="0,0,0,16" />
-    </Style>
-    <Style x:Key="Body" TargetType="TextBlock">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Margin" Value="0,0,0,16" />
-    </Style>
-    <Style x:Key="Hint" TargetType="TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Margin" Value="0,8,0,0" />
-    </Style>
-    <Style x:Key="PageMessage" TargetType="TextBlock">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Margin" Value="0,12,0,0" />
-      <Setter Property="Text" Value="{Binding Message}" />
-      <Setter Property="Visibility" Value="{Binding Message, Converter={StaticResource Present}}" />
-      <Style.Triggers>
-        <DataTrigger Binding="{Binding MessageIsError}" Value="True">
-          <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-        </DataTrigger>
-      </Style.Triggers>
-    </Style>
 
     <!-- One template per page (PLAN.md §7.2). -->
     <DataTemplate DataType="{x:Type vm:LanguagePageViewModel}">
@@ -70,7 +44,8 @@
           <TextBox x:Name="FolderBox" Text="{Binding DownloadFolder, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" />
           <Button Grid.Column="1" Content="{v:Loc FirstRun_Browse}" Command="{Binding BrowseCommand}" MinWidth="90" Margin="8,0,0,0" />
         </Grid>
-        <TextBlock x:Name="FolderMessage" Style="{StaticResource PageMessage}" />
+        <TextBlock x:Name="FolderMessage" Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
+                   Style="{StaticResource PageMessage}" />
       </StackPanel>
     </DataTemplate>
 
@@ -90,13 +65,13 @@
                   <RowDefinition Height="Auto" />
                   <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Name}" Style="{StaticResource Strong}" />
                 <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap">
                   <TextBlock.Style>
                     <Style TargetType="TextBlock">
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding IsFailed}" Value="True">
-                          <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                          <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
                         </DataTrigger>
                       </Style.Triggers>
                     </Style>
@@ -122,7 +97,8 @@
         </ItemsControl>
         <TextBlock x:Name="ToolsSummary" Text="{Binding Summary}" Style="{StaticResource Hint}" />
         <Button Content="{v:Loc FirstRun_Retry}" Command="{Binding RetryCommand}" HorizontalAlignment="Left" MinWidth="110" Margin="0,12,0,0" />
-        <TextBlock Style="{StaticResource PageMessage}" />
+        <TextBlock Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
+                   Style="{StaticResource PageMessage}" />
       </StackPanel>
     </DataTemplate>
 
@@ -136,7 +112,8 @@
         <Button x:Name="LogInButton" Content="{v:Loc FirstRun_LogInButton}" Command="{Binding LogInCommand}" HorizontalAlignment="Left" MinWidth="110" />
         <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="4" Margin="0,12,0,0"
                      Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
-        <TextBlock x:Name="LoginMessage" Style="{StaticResource PageMessage}" />
+        <TextBlock x:Name="LoginMessage" Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
+                   Style="{StaticResource PageMessage}" />
         <TextBlock Text="{v:Loc FirstRun_LoginLater}" Style="{StaticResource Hint}" Margin="0,16,0,0" />
       </StackPanel>
     </DataTemplate>
@@ -146,7 +123,8 @@
         <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
         <TextBlock Text="{v:Loc FirstRun_AutostartText}" Style="{StaticResource Body}" />
         <CheckBox x:Name="AutostartBox" Content="{v:Loc Settings_StartWithWindows}" IsChecked="{Binding StartWithWindows}" />
-        <TextBlock Style="{StaticResource PageMessage}" />
+        <TextBlock Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
+                   Style="{StaticResource PageMessage}" />
       </StackPanel>
     </DataTemplate>
 
@@ -176,7 +154,7 @@
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <TextBlock x:Name="StepText" Text="{Binding StepText}" VerticalAlignment="Center"
-                 Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                 Foreground="{DynamicResource TextSecondaryBrush}" />
       <StackPanel Grid.Column="1" Orientation="Horizontal">
         <Button x:Name="BackButton" Content="{v:Loc FirstRun_Back}" Command="{Binding BackCommand}" MinWidth="90" Margin="0,0,8,0" />
         <Button x:Name="SkipButton" Content="{v:Loc FirstRun_Skip}" Command="{Binding SkipCommand}" MinWidth="90" Margin="0,0,8,0"

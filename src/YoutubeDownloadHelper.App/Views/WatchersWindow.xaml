@@ -9,7 +9,7 @@
         d:DataContext="{d:DesignInstance Type=vm:WatchersViewModel}"
         Title="{v:Loc Watchers_Title}"
         Width="760" Height="520" MinWidth="520" MinHeight="340"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}">
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="Visible" />
     <v:PresentToVisibilityConverter x:Key="Present" />
@@ -25,11 +25,11 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <TextBlock Text="{v:Loc Watchers_Intro}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    <TextBlock Text="{v:Loc Watchers_Intro}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
 
     <WrapPanel Grid.Row="1" Margin="0,12,0,8">
       <Button x:Name="AddWatcherButton" Content="{v:Loc Watchers_Add}" Command="{Binding AddCommand}"
-              Style="{DynamicResource AccentButtonStyle}" MinWidth="90" Margin="0,0,8,0" />
+              Style="{StaticResource AccentButtonStyle}" MinWidth="90" Margin="0,0,8,0" />
       <Button x:Name="EditWatcherButton" Content="{v:Loc Watchers_Edit}" Command="{Binding EditCommand}" MinWidth="90" Margin="0,0,8,0" />
       <Button x:Name="CheckNowButton" Content="{v:Loc Watchers_CheckNow}" Command="{Binding CheckNowCommand}" Margin="0,0,8,0" />
       <Button x:Name="ShowItemsButton" Content="{v:Loc Watchers_ShowItems}" Command="{Binding ShowItemsCommand}" Margin="0,0,8,0" />
@@ -50,31 +50,31 @@
               <CheckBox x:Name="EnabledBox" IsChecked="{Binding Enabled}" ToolTip="{v:Loc Watchers_Enabled}"
                         VerticalAlignment="Top" Margin="0,2,8,0" />
               <StackPanel Grid.Column="1">
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                <TextBlock Text="{Binding Name}" Style="{StaticResource Strong}" TextTrimming="CharacterEllipsis" />
+                <TextBlock TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}">
                   <Run Text="{Binding SourcesText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding PresetText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding FolderText, Mode=OneWay}" />
                 </TextBlock>
-                <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorTextBrush}"
                            Visibility="{Binding ErrorText, Converter={StaticResource Present}}" />
-                <TextBlock Text="{Binding NeedsLoginText}" TextWrapping="Wrap" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                <TextBlock Text="{Binding NeedsLoginText}" TextWrapping="Wrap" Foreground="{DynamicResource WaitingTextBrush}"
                            Visibility="{Binding NeedsLogin, Converter={StaticResource Visible}}" />
               </StackPanel>
               <StackPanel Grid.Column="2" Margin="12,0,0,0">
-                <TextBlock Text="{Binding LastCheckedText}" HorizontalAlignment="Right" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                <TextBlock Text="{Binding NextCheckText}" HorizontalAlignment="Right" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <TextBlock Text="{Binding LastCheckedText}" HorizontalAlignment="Right" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="{Binding NextCheckText}" HorizontalAlignment="Right" Foreground="{DynamicResource TextSecondaryBrush}" />
               </StackPanel>
             </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
       <TextBlock x:Name="EmptyText" Text="{v:Loc Watchers_Empty}" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"
-                 Margin="24" Foreground="{DynamicResource TextFillColorSecondaryBrush}" IsHitTestVisible="False"
+                 Margin="24" Foreground="{DynamicResource TextSecondaryBrush}" IsHitTestVisible="False"
                  Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}" />
     </Grid>
 
     <TextBlock x:Name="MessageText" Grid.Row="3" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0"
                Visibility="{Binding Message, Converter={StaticResource Present}}"
-               Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+               Foreground="{DynamicResource ErrorTextBrush}" />
 
     <Button Grid.Row="4" Content="{v:Loc Watchers_Close}" IsCancel="True" HorizontalAlignment="Right" MinWidth="90" Margin="0,12,0,0"
             Click="OnCloseClick" />
