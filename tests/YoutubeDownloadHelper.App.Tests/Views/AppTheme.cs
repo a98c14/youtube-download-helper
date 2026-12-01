@@ -24,6 +24,7 @@ internal static class AppTheme
         "/YoutubeDownloadHelper;component/Resources/Theme/Typography.xaml",
         "/YoutubeDownloadHelper;component/Resources/Theme/Icons.xaml",
         "/YoutubeDownloadHelper;component/Resources/Theme/Controls.xaml",
+        "/YoutubeDownloadHelper;component/Resources/Theme/Controls.Main.xaml",
     ];
 
     private static readonly Lock Gate = new();

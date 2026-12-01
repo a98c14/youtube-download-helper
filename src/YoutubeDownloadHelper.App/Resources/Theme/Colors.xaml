@@ -51,6 +51,8 @@
   <!-- Accent (badges, primary button, links) -->
   <SolidColorBrush x:Key="AccentBrush" Color="#2A7FD4" />
   <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#EAF3FC" />
+  <!-- The sidebar's "N new" pill. White 10px text on the canvas's #2A7FD4 is 4.1:1, so the pill is darker (5.1:1). -->
+  <SolidColorBrush x:Key="PillBackgroundBrush" Color="#1F6FBF" />
   <!-- White on #2A7FD4 is 4.1:1, so the primary button is a shade darker (4.6:1 and up). -->
   <LinearGradientBrush x:Key="AccentButtonBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
     <GradientStop Color="#2677C9" Offset="0" />
@@ -75,6 +77,9 @@
     <GradientStop Color="#DCEBFB" Offset="1" />
   </LinearGradientBrush>
   <SolidColorBrush x:Key="ButtonPressedBorderBrush" Color="#7DA2CE" />
+  <!-- Toolbar and context-menu icon colours (non-text, 3:1 is enough): neutral actions, and pause's darker yellow. -->
+  <SolidColorBrush x:Key="IconNeutralBrush" Color="#4A5A70" />
+  <SolidColorBrush x:Key="IconPauseBrush" Color="#B38A00" />
   <LinearGradientBrush x:Key="ButtonPressedBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
     <GradientStop Color="#DCEBFB" Offset="0" />
     <GradientStop Color="#C4DDF8" Offset="1" />
@@ -83,6 +88,12 @@
   <!-- Sidebar -->
   <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#F6F8FB" />
   <SolidColorBrush x:Key="SidebarBorderBrush" Color="#D5DBE3" />
+  <SolidColorBrush x:Key="SidebarHoverBrush" Color="#E5F3FF" />
+
+  <!-- Text inputs (the toolbar's search box): Windows 7 borders. -->
+  <SolidColorBrush x:Key="InputBorderBrush" Color="#ABADB3" />
+  <SolidColorBrush x:Key="InputHoverBorderBrush" Color="#7EB4EA" />
+  <SolidColorBrush x:Key="InputFocusBorderBrush" Color="#569DE5" />
 
   <!-- Selection (rows, sidebar) -->
   <SolidColorBrush x:Key="SelectionBrush" Color="#CCE8FF" />
