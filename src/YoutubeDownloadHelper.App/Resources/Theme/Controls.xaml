@@ -1,0 +1,129 @@
+<!-- Base control styles on top of WPF's Aero theme (#102, PLAN.md §7): default metrics for buttons and inputs, the
+     toolbar button and the primary (accent) button. Window-specific looks (table, sidebar, progress bar, status bar)
+     live with their window. Brushes come from Colors.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Aero's styles, with Windows 7 dialog metrics: 23px high, at least 75px wide. -->
+  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="MinHeight" Value="23" />
+    <Setter Property="MinWidth" Value="75" />
+    <Setter Property="Padding" Value="10,1" />
+  </Style>
+
+  <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+    <Setter Property="MinHeight" Value="23" />
+    <Setter Property="Padding" Value="2,1" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+    <Setter Property="MinHeight" Value="23" />
+    <Setter Property="Padding" Value="4,2" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style x:Key="FocusRectangle">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle Margin="2" StrokeThickness="1" StrokeDashArray="1 2" SnapsToDevicePixels="True"
+                     Stroke="{DynamicResource TextPrimaryBrush}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A flat toolbar button: no chrome until hovered (light blue gradient), radius 3, 26px high. Content is usually an
+       Icon path and a ToolbarLabel text. -->
+  <Style x:Key="ToolBarButtonStyle" TargetType="ButtonBase">
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRectangle}" />
+    <Setter Property="Cursor" Value="Arrow" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ButtonBase">
+          <Border x:Name="Chrome" CornerRadius="3" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+            <ContentPresenter x:Name="Content" RecognizesAccessKey="True"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonHoverBackgroundBrush}" />
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ButtonHoverBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ButtonHoverBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonPressedBackgroundBrush}" />
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ButtonPressedBorderBrush}" />
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ButtonPressedBackgroundBrush}" />
+              <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource ButtonPressedBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource TextDisabledBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- An icon-only toolbar button (banner dismiss, sidebar "manage watchers"): no minimum size. -->
+  <Style x:Key="IconButtonStyle" TargetType="ButtonBase" BasedOn="{StaticResource ToolBarButtonStyle}">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="3" />
+  </Style>
+
+  <!-- The primary action (Add, OK in a wizard): blue gradient, white text, radius 3. -->
+  <Style x:Key="AccentButtonStyle" TargetType="Button">
+    <Setter Property="MinHeight" Value="23" />
+    <Setter Property="MinWidth" Value="75" />
+    <Setter Property="Padding" Value="10,1" />
+    <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRectangle}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Chrome" CornerRadius="3" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+            <ContentPresenter RecognizesAccessKey="True"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource AccentButtonHoverBackgroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource AccentButtonPressedBackgroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Chrome" Property="Opacity" Value="0.5" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+</ResourceDictionary>

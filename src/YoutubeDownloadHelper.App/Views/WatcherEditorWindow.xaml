@@ -9,7 +9,7 @@
         d:DataContext="{d:DesignInstance Type=vm:WatcherEditorViewModel}"
         Title="{Binding Title}"
         Width="600" SizeToContent="Height" MinWidth="460"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize">
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize" Style="{StaticResource AppWindow}">
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="Visible" />
     <v:InverseVisibilityConverter x:Key="Hidden" />
@@ -32,7 +32,7 @@
     <StackPanel Orientation="Horizontal" Margin="0,6,0,0" Visibility="{Binding LookUpCommand.IsRunning, Converter={StaticResource Visible}}">
       <ProgressBar IsIndeterminate="True" Width="80" VerticalAlignment="Center" />
     </StackPanel>
-    <TextBlock x:Name="ResolvedName" Text="{Binding ResolvedName}" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
+    <TextBlock x:Name="ResolvedName" Text="{Binding ResolvedName}" Style="{StaticResource Strong}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
                Visibility="{Binding HasResolvedName, Converter={StaticResource Visible}}" />
 
     <TextBlock Text="{v:Loc WatcherEditor_Parts}" Margin="0,14,0,4" />
@@ -42,9 +42,9 @@
       <CheckBox x:Name="PastStreamsBox" Content="{v:Loc Watcher_PastStreams}" IsChecked="{Binding PastStreams}" Margin="0,0,16,0" />
       <CheckBox x:Name="MembersOnlyBox" Content="{v:Loc Watcher_MembersOnly}" IsChecked="{Binding MembersOnly}" />
     </WrapPanel>
-    <TextBlock Text="{v:Loc WatcherEditor_PlaylistParts}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+    <TextBlock Text="{v:Loc WatcherEditor_PlaylistParts}" Foreground="{DynamicResource TextSecondaryBrush}"
                Visibility="{Binding IsPlaylist, Converter={StaticResource Visible}}" />
-    <TextBlock Text="{v:Loc WatcherEditor_NeedsAPart}" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,4,0,0"
+    <TextBlock Text="{v:Loc WatcherEditor_NeedsAPart}" Foreground="{DynamicResource WaitingTextBrush}" Margin="0,4,0,0"
                Visibility="{Binding NeedsAPart, Converter={StaticResource Visible}}" />
 
     <Grid Margin="0,14,0,0">
@@ -67,7 +67,7 @@
       <Grid Grid.Row="1" Grid.Column="1" Margin="0,0,8,0">
         <TextBox x:Name="FolderBox" Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" />
         <TextBlock Text="{Binding DefaultFolderText}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0"
-                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
                    Visibility="{Binding HasCustomFolder, Converter={StaticResource Hidden}}" />
       </Grid>
       <Button Grid.Row="1" Grid.Column="2" Content="{v:Loc Add_Browse}" Command="{Binding BrowseFolderCommand}" MinWidth="90" Margin="0,0,8,0" />
@@ -83,13 +83,13 @@
 
     <TextBlock x:Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0"
                Visibility="{Binding Message, Converter={StaticResource Present}}"
-               Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+               Foreground="{DynamicResource ErrorTextBrush}" />
 
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
       <ProgressBar IsIndeterminate="True" Width="80" VerticalAlignment="Center" Margin="0,0,12,0"
                    Visibility="{Binding SaveCommand.IsRunning, Converter={StaticResource Visible}}" />
       <Button x:Name="SaveButton" Content="{v:Loc WatcherEditor_Save}" Command="{Binding SaveCommand}" IsDefault="True"
-              Style="{DynamicResource AccentButtonStyle}" MinWidth="90" Margin="0,0,8,0" />
+              Style="{StaticResource AccentButtonStyle}" MinWidth="90" Margin="0,0,8,0" />
       <Button Content="{v:Loc Add_Cancel}" IsCancel="True" MinWidth="90" />
     </StackPanel>
   </StackPanel>

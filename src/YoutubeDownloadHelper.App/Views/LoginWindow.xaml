@@ -4,7 +4,7 @@
         xmlns:v="clr-namespace:YoutubeDownloadHelper.App.Views"
         Title="{v:Loc Login_Title}"
         Width="560" Height="760" MinWidth="420" MinHeight="500"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindow}">
   <!-- The login window (PLAN.md §5.7). The WebView2 is created in code, once its profile is free. -->
   <DockPanel>
     <TextBlock x:Name="HintText" DockPanel.Dock="Top" Text="{v:Loc Login_Hint}" TextWrapping="Wrap" Margin="12,10" />

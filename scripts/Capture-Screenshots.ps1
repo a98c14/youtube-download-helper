@@ -1,0 +1,263 @@
+#Requires -Version 7
+<#
+.SYNOPSIS
+    Starts the app on FakeYtDlp (via Start-DevApp.ps1), queues sample downloads and saves PNGs of its windows.
+
+.DESCRIPTION
+    Uses a fresh data folder of its own (first run marked as done), so every run starts from the same state. It runs
+    scripts/Start-DevApp.ps1 in a hidden PowerShell, queues https://fake.test/... URLs so the queue shows completed,
+    failed, waiting, paused, downloading and queued items (unless -NoSampleItems), then captures each requested window
+    with PrintWindow into <OutputDir>/<Prefix><name>.png. Dialogs are opened through UI Automation (their toolbar
+    button) and closed again. The app and the engine it started are stopped at the end, and the data folder is deleted.
+
+    Window names: Main, Settings, Watchers, Add. Main and Settings are the ones the redesign issues compare.
+
+.EXAMPLE
+    ./scripts/Capture-Screenshots.ps1 -OutputDir docs/screenshots/102 -Prefix before-
+    ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows Main, Settings, Watchers, Add -Language en -NoBuild
+#>
+param(
+    [string] $OutputDir = 'screenshots',
+    [string] $Prefix = '',
+    [ValidateSet('Main', 'Settings', 'Watchers', 'Add')]
+    [string[]] $Windows = @('Main', 'Settings'),
+    # The UI language (tr or en); the app's default when omitted.
+    [string] $Language,
+    # Main window size in device-independent pixels; left as the app opens it when omitted.
+    [int] $Width,
+    [int] $Height,
+    [ValidateSet('Debug', 'Release')]
+    [string] $Configuration = 'Debug',
+    [switch] $NoBuild,
+    [switch] $NoSampleItems
+)
+
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path $PSScriptRoot -Parent
+$OutputDir = [IO.Path]::GetFullPath($OutputDir, (Get-Location).Path)
+New-Item -ItemType Directory -Force $OutputDir | Out-Null
+
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+if (-not ('YdhCapture.Native' -as [type])) {
+    Add-Type -ReferencedAssemblies System.Collections, System.Runtime.InteropServices -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace YdhCapture
+{
+    public static class Native
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        public struct RECT { public int Left, Top, Right, Bottom; }
+
+        private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
+        [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc proc, IntPtr lParam);
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+        [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int max);
+        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+        [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
+        [DllImport("user32.dll")] private static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+        [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
+        [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out RECT rect, int size);
+
+        public static void UsePhysicalPixels() { SetProcessDpiAwarenessContext(new IntPtr(-4)); }
+
+        public static IntPtr[] Windows(int processId)
+        {
+            var found = new List<IntPtr>();
+            EnumWindows((hwnd, _) =>
+            {
+                uint pid;
+                GetWindowThreadProcessId(hwnd, out pid);
+                if (pid == processId && IsWindowVisible(hwnd) && Title(hwnd).Length > 0) found.Add(hwnd);
+                return true;
+            }, IntPtr.Zero);
+            return found.ToArray();
+        }
+
+        public static string Title(IntPtr hwnd)
+        {
+            var text = new StringBuilder(512);
+            GetWindowText(hwnd, text, text.Capacity);
+            return text.ToString();
+        }
+
+        public static void Resize(IntPtr hwnd, int width, int height)
+        {
+            var scale = GetDpiForWindow(hwnd) / 96.0;
+            SetWindowPos(hwnd, IntPtr.Zero, 40, 40, (int)(width * scale), (int)(height * scale), 0x0004 /* NOZORDER */);
+        }
+
+        public static void Front(IntPtr hwnd) { SetForegroundWindow(hwnd); }
+
+        public static void Close(IntPtr hwnd) { SendMessage(hwnd, 0x0010 /* WM_CLOSE */, IntPtr.Zero, IntPtr.Zero); }
+
+        // The window size, then the visible frame inside it (DWM bounds, without the invisible resize border).
+        public static int[] Bounds(IntPtr hwnd)
+        {
+            RECT window, frame;
+            GetWindowRect(hwnd, out window);
+            if (DwmGetWindowAttribute(hwnd, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out frame, Marshal.SizeOf<RECT>()) != 0) frame = window;
+            return new[] { window.Right - window.Left, window.Bottom - window.Top,
+                frame.Left - window.Left, frame.Top - window.Top, frame.Right - frame.Left, frame.Bottom - frame.Top };
+        }
+
+        // PW_RENDERFULLCONTENT: WPF draws with DirectX.
+        public static bool Print(IntPtr hwnd, IntPtr hdc) { return PrintWindow(hwnd, hdc, 2); }
+    }
+}
+'@
+}
+[YdhCapture.Native]::UsePhysicalPixels()
+
+function Save-Window([IntPtr] $hwnd, [string] $path) {
+    $b = [YdhCapture.Native]::Bounds($hwnd)
+    $full = [System.Drawing.Bitmap]::new($b[0], $b[1], [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    try {
+        $g = [System.Drawing.Graphics]::FromImage($full)
+        $hdc = $g.GetHdc()
+        try { [YdhCapture.Native]::Print($hwnd, $hdc) | Out-Null } finally { $g.ReleaseHdc($hdc); $g.Dispose() }
+        $visible = $full.Clone([System.Drawing.Rectangle]::new($b[2], $b[3], $b[4], $b[5]), $full.PixelFormat)
+        try { $visible.Save($path, [System.Drawing.Imaging.ImageFormat]::Png) } finally { $visible.Dispose() }
+    }
+    finally { $full.Dispose() }
+    Write-Host "Saved $path"
+}
+
+function Get-Label([string] $key) {
+    # The window titles and toolbar labels in both languages, straight from the .resx files.
+    $labels = foreach ($file in 'Strings.resx', 'Strings.en.resx') {
+        [xml] $resx = Get-Content (Join-Path $repo "src/YoutubeDownloadHelper.App/Resources/$file") -Raw
+        ($resx.root.data | Where-Object name -EQ $key).value
+    }
+    $labels | Select-Object -Unique
+}
+
+function Wait-Until([scriptblock] $condition, [int] $seconds, [string] $what) {
+    $deadline = (Get-Date).AddSeconds($seconds)
+    while ((Get-Date) -lt $deadline) {
+        $result = & $condition
+        if ($result) { return $result }
+        Start-Sleep -Milliseconds 250
+    }
+    throw "Timed out waiting for $what."
+}
+
+$dataRoot = Join-Path ([IO.Path]::GetTempPath()) "YoutubeDownloadHelper.Screenshots.$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
+New-Item -ItemType Directory -Force $dataRoot | Out-Null
+$preferences = @{ firstRunCompleted = $true }
+if ($Language) { $preferences.uiLanguage = $Language }
+$preferences | ConvertTo-Json | Set-Content (Join-Path $dataRoot 'app.json') -Encoding utf8NoBOM
+
+$devArgs = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'Start-DevApp.ps1'), '-DataRoot', $dataRoot, '-Configuration', $Configuration)
+if ($NoBuild) { $devArgs += '-NoBuild' }
+$pwsh = (Get-Process -Id $PID).Path
+$dev = Start-Process -FilePath $pwsh -ArgumentList ($devArgs | ForEach-Object { "`"$_`"" }) -WindowStyle Hidden -PassThru
+
+$app = $null
+$info = $null
+try {
+    $discovery = Join-Path $dataRoot 'engine.json'
+    Wait-Until { (Test-Path $discovery) -or $dev.HasExited } 300 'the engine (Start-DevApp.ps1 builds first)' | Out-Null
+    if (-not (Test-Path $discovery)) { throw "Start-DevApp.ps1 exited with code $($dev.ExitCode)." }
+    $info = Get-Content $discovery -Raw | ConvertFrom-Json
+    $headers = @{ Authorization = "Bearer $($info.token)" }
+    $api = "$($info.baseUrl)/api/v1"
+
+    $app = Wait-Until {
+        Get-CimInstance Win32_Process -Filter "Name = 'YoutubeDownloadHelper.exe'" |
+            Where-Object { $_.CommandLine -and $_.CommandLine.Contains($dataRoot, [StringComparison]::OrdinalIgnoreCase) } |
+            Select-Object -First 1
+    } 120 'the app process'
+    $appId = [int] $app.ProcessId
+    $main = Wait-Until { [YdhCapture.Native]::Windows($appId) | Select-Object -First 1 } 60 'the main window'
+
+    if (-not $NoSampleItems) {
+        function Add-Sample([string] $url, [switch] $Paused) {
+            $body = @{ urls = @($url); paused = [bool] $Paused } | ConvertTo-Json
+            $response = Invoke-RestMethod -Method Post -Uri "$api/items" -Headers $headers -ContentType 'application/json' -Body $body
+            $response.results[0].itemId
+        }
+        function Wait-State([long] $id, [string[]] $states, [int] $seconds = 60) {
+            Wait-Until {
+                $state = (Invoke-RestMethod -Uri "$api/items/$id" -Headers $headers).item.state
+                if ($states -contains $state) { $state }
+            } $seconds "item $id to reach $($states -join '/')"
+        }
+
+        # Two run at once, in queue order: finish the short ones first, then fill both slots with downloads that hang.
+        $done = @(
+            Add-Sample 'https://fake.test/success?id=fkdone00001&title=Morning%20walk%20in%20the%20old%20town&channel=City%20Walks&size=180M'
+            Add-Sample 'https://fake.test/success?id=fkdone00002&title=Building%20a%20bookshelf%20from%20scratch&channel=Workshop%20Notes&size=420M'
+            Add-Sample 'https://fake.test/removed?id=fkfail00001&title=Removed%20video'
+            Add-Sample 'https://fake.test/http-429?id=fkwait00001&title=Late%20night%20jazz%20session&channel=Jazz%20Club'
+        )
+        foreach ($id in $done) { Wait-State $id 'completed', 'failed', 'waitingRetry', 'waitingAuth', 'waitingToolFix' | Out-Null }
+
+        $paused = Add-Sample 'https://fake.test/hang?id=fkpause0001&title=Mountain%20lake%20timelapse%204K&channel=Slow%20TV&size=1600M&stop=0.37&speed=64M'
+        Wait-State $paused 'downloading' | Out-Null
+        Start-Sleep -Seconds 2
+        Invoke-RestMethod -Method Post -Uri "$api/items/$paused/pause" -Headers $headers | Out-Null
+
+        Add-Sample 'https://fake.test/hang?id=fkdown00001&title=Learning%20WPF%20layout%20in%20one%20hour&channel=Desktop%20Dev&size=900M&stop=0.64&speed=32M' | Out-Null
+        Add-Sample 'https://fake.test/hang?id=fkdown00002&title=Live%20concert%20recording&channel=Stage%20Sessions&size=2G&stop=0.18&speed=48M' | Out-Null
+        Add-Sample 'https://fake.test/success?id=fkqueue0001&title=Weekly%20news%20roundup&channel=News%20Desk' | Out-Null
+        Add-Sample 'https://fake.test/success?id=fkqueue0002&title=Cooking%20pasta%20three%20ways&channel=Home%20Kitchen' | Out-Null
+        Start-Sleep -Seconds 4
+    }
+
+    if ($Width -gt 0 -and $Height -gt 0) { [YdhCapture.Native]::Resize($main, $Width, $Height) }
+    [YdhCapture.Native]::Front($main)
+    Start-Sleep -Seconds 1
+
+    $mainElement = [System.Windows.Automation.AutomationElement]::FromHandle($main)
+    $toolbarKey = @{ Settings = 'Toolbar_Settings'; Watchers = 'Toolbar_Watchers'; Add = 'Toolbar_Add' }
+    $titleKey = @{ Settings = 'Settings_Title'; Watchers = 'Watchers_Title'; Add = 'Add_Title' }
+
+    foreach ($name in $Windows) {
+        $path = Join-Path $OutputDir "$Prefix$($name.ToLowerInvariant()).png"
+        if ($name -eq 'Main') {
+            Save-Window $main $path
+            continue
+        }
+
+        # The toolbar button is the parent of the text element showing its label.
+        $labels = Get-Label $toolbarKey[$name]
+        $text = $mainElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
+            Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Text -and $labels -contains $_.Current.Name } |
+            Select-Object -First 1
+        if (-not $text) { Write-Warning "No toolbar button for $name; skipped."; continue }
+        $button = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($text)
+        while ($button -and $button.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) {
+            $button = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($button)
+        }
+        $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+
+        $titles = Get-Label $titleKey[$name]
+        $dialog = Wait-Until {
+            [YdhCapture.Native]::Windows($appId) | Where-Object { $_ -ne $main -and $titles -contains [YdhCapture.Native]::Title($_) } |
+                Select-Object -First 1
+        } 15 "the $name window"
+        Start-Sleep -Milliseconds 1500
+        Save-Window $dialog $path
+        [YdhCapture.Native]::Close($dialog)
+        Wait-Until { -not ([YdhCapture.Native]::Windows($appId) -contains $dialog) } 10 "the $name window to close" | Out-Null
+    }
+}
+finally {
+    # The app restarts a stopped engine, so it goes first.
+    if ($app) { Stop-Process -Id $app.ProcessId -Force -ErrorAction SilentlyContinue }
+    if ($info) {
+        try { Invoke-RestMethod -Method Post -Uri "$($info.baseUrl)/api/v1/engine/shutdown" -Headers @{ Authorization = "Bearer $($info.token)" } | Out-Null }
+        catch { Stop-Process -Id $info.pid -Force -ErrorAction SilentlyContinue }
+        try { Wait-Process -Id $info.pid -Timeout 15 -ErrorAction SilentlyContinue } catch { }
+    }
+    if (-not $dev.HasExited) { Stop-Process -Id $dev.Id -Force -ErrorAction SilentlyContinue }
+    Remove-Item $dataRoot -Recurse -Force -ErrorAction SilentlyContinue
+}
