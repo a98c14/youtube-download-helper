@@ -92,7 +92,7 @@ Test projects may reference anything. `YoutubeDownloadHelper.ArchTests` enforces
 
 ## Shared conventions (every PR)
 
-1. **Branching:** branch from `rewrite`, open the PR against `rewrite`, one issue per PR, `Closes #N` in the PR
+1. **Branching:** branch from `main`, open the PR against `main`, one issue per PR, `Closes #N` in the PR
    body.
 2. **Plan first:** read the `docs/PLAN.md` sections cited in the issue. If the implementation forces a change to
    the plan, update `PLAN.md` in the same PR and say so in the PR description.
