@@ -15,7 +15,14 @@
     <NeutralLanguage>tr-TR</NeutralLanguage>
     <!-- Program.Main checks for a running instance before WPF starts. -->
     <StartupObject>YoutubeDownloadHelper.App.Program</StartupObject>
+    <!-- Generated from Resources\AppIcon.xaml by scripts\New-AppIcon.ps1 (PLAN.md §9). The engine uses it too. -->
+    <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The tray icon (TrayIcon). Windows show the exe's icon (no Icon set, see the AppWindow style). -->
+    <EmbeddedResource Include="Resources\AppIcon.ico" LogicalName="YoutubeDownloadHelper.App.Resources.AppIcon.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- WinForms is only used for the tray icon: keep its names out of the WPF code. -->

@@ -1399,4 +1399,31 @@
   <data name="FirstRun_DoneToolsPending" xml:space="preserve">
     <value>The tools are still installing in the background; downloads start once they are ready.</value>
   </data>
+  <data name="FirstRun_LanguageSubtitle" xml:space="preserve">
+    <value>Bir dil seçin / Choose a language</value>
+  </data>
+  <data name="FirstRun_WelcomeSubtitle" xml:space="preserve">
+    <value>This wizard sets up the basics.</value>
+  </data>
+  <data name="FirstRun_FolderSubtitle" xml:space="preserve">
+    <value>Choose the folder downloads are saved to.</value>
+  </data>
+  <data name="FirstRun_ToolsSubtitle" xml:space="preserve">
+    <value>Installing the tools needed for downloading.</value>
+  </data>
+  <data name="FirstRun_LoginSubtitle" xml:space="preserve">
+    <value>For members-only videos and Premium quality.</value>
+  </data>
+  <data name="FirstRun_AutostartSubtitle" xml:space="preserve">
+    <value>Choose whether the app starts with Windows.</value>
+  </data>
+  <data name="FirstRun_DoneSubtitle" xml:space="preserve">
+    <value>Setup is complete.</value>
+  </data>
+  <data name="FirstRun_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Login_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
 </root>

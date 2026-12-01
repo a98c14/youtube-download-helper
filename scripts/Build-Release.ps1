@@ -98,7 +98,8 @@ foreach ($exe in $mainExe, 'YoutubeDownloadHelper.Engine.exe') {
 
 Invoke-Checked 'vpk pack' {
     dotnet vpk pack --packId $packId --packTitle $packTitle --packAuthors a98c14 --packVersion $Version `
-        --packDir $packDir --mainExe $mainExe --runtime win-x64 --delta none --outputDir $OutputDir
+        --packDir $packDir --mainExe $mainExe --runtime win-x64 --delta none --outputDir $OutputDir `
+        --icon (Join-Path $repo 'src/YoutubeDownloadHelper.App/Resources/AppIcon.ico')
 }
 
 Get-ChildItem $OutputDir -File | Format-Table Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } } -AutoSize

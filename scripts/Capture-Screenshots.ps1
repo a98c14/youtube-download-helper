@@ -16,18 +16,22 @@
     results; Picker opens a 30-video playlist (one entry already queued, so it shows the marker) and PickerTabs a channel
     URL without a tab, both through the Add dialog. Settings<Page> selects that page of the Settings window. Watchers
     and WatcherEditor first create three sample watchers; WatcherEditor presses Add in the Watchers window and looks up
-    a channel URL.
+    a channel URL. Wizard starts without the first run marked as done and captures every page of the first-run wizard
+    (wizard-1-language.png … wizard-7-done.png; Next on each page, Skip on "start with Windows" so nothing is
+    registered), then finishes it. Login opens the login window from Settings → Account (WebView2 loads Google's
+    sign-in page, so it needs the network).
 
 .EXAMPLE
     ./scripts/Capture-Screenshots.ps1 -OutputDir docs/screenshots/102 -Prefix before-
     ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows Main, Settings, Watchers, Add -Language en -NoBuild
     ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows AddResults, Picker, PickerTabs -NoSampleItems
+    ./scripts/Capture-Screenshots.ps1 -OutputDir docs/screenshots/105 -Windows Wizard, Login -Language tr -NoSampleItems
 #>
 param(
     [string] $OutputDir = 'screenshots',
     [string] $Prefix = '',
     [ValidateSet('Main', 'Settings', 'Watchers', 'Add', 'AddResults', 'Picker', 'PickerTabs', 'SettingsGeneral', 'SettingsDownloads',
-        'SettingsAccount', 'SettingsUpdates', 'SettingsAdvanced', 'WatcherEditor')]
+        'SettingsAccount', 'SettingsUpdates', 'SettingsAdvanced', 'WatcherEditor', 'Wizard', 'Login')]
     [string[]] $Windows = @('Main', 'Settings'),
     # The UI language (tr or en); the app's default when omitted.
     [string] $Language,
@@ -182,6 +186,7 @@ function Wait-Until([scriptblock] $condition, [int] $seconds, [string] $what) {
 $dataRoot = Join-Path ([IO.Path]::GetTempPath()) "YoutubeDownloadHelper.Screenshots.$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
 New-Item -ItemType Directory -Force $dataRoot | Out-Null
 $preferences = @{ firstRunCompleted = $true }
+if ($Windows -contains 'Wizard') { $preferences.Remove('firstRunCompleted') }
 # The engine's uiLanguage wins once the app connects (PLAN.md §7.5), so it is set there too, below.
 $culture = switch ($Language) { 'en' { 'en-US' } 'tr' { 'tr-TR' } default { $Language } }
 if ($Language) { $preferences.uiLanguage = $culture }
@@ -212,7 +217,37 @@ try {
             Select-Object -First 1
     } 120 'the app process'
     $appId = [int] $app.ProcessId
-    $main = Wait-Until { [YdhCapture.Native]::Windows($appId) | Select-Object -First 1 } 60 'the main window'
+
+    function Find-ById([IntPtr] $hwnd, [string] $id) {
+        $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+        Wait-Until {
+            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
+        } 10 "the element '$id'"
+    }
+
+    $wizardWindow = [IntPtr]::Zero
+    if ($Windows -contains 'Wizard') {
+        # Without firstRunCompleted the wizard is shown instead of the main window (PLAN.md §7.2).
+        $wizardTitles = Get-Label 'FirstRun_Title'
+        $wizardWindow = Wait-Until {
+            [YdhCapture.Native]::Windows($appId) | Where-Object { $wizardTitles -contains [YdhCapture.Native]::Title($_) } | Select-Object -First 1
+        } 60 'the first-run wizard'
+        [YdhCapture.Native]::Front($wizardWindow)
+        [YdhCapture.Native]::MouseAway()
+        $pages = 'language', 'welcome', 'folder', 'tools', 'login', 'autostart', 'done'
+        for ($n = 0; $n -lt $pages.Count; $n++) {
+            Start-Sleep -Milliseconds 1500
+            Save-Window $wizardWindow (Join-Path $OutputDir "$($Prefix)wizard-$($n + 1)-$($pages[$n]).png")
+            # Skip on "start with Windows": Next would register the dev build to start with Windows.
+            $button = switch ($pages[$n]) { 'autostart' { 'SkipButton' } 'done' { 'FinishButton' } default { 'NextButton' } }
+            (Find-ById $wizardWindow $button).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        }
+        Wait-Until { -not ([YdhCapture.Native]::Windows($appId) -contains $wizardWindow) } 10 'the wizard to close' | Out-Null
+        $Windows = @($Windows | Where-Object { $_ -ne 'Wizard' })
+    }
+
+    $main = Wait-Until { [YdhCapture.Native]::Windows($appId) | Where-Object { $_ -ne $wizardWindow } | Select-Object -First 1 } 60 'the main window'
 
     if (-not $NoSampleItems) {
         function Add-Sample([string] $url, [switch] $Paused) {
@@ -338,14 +373,6 @@ try {
         Find-Dialog $titleKey[$name] @($main)
     }
 
-    function Find-ById([IntPtr] $hwnd, [string] $id) {
-        $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
-        Wait-Until {
-            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
-        } 10 "the element '$id'"
-    }
-
     # Types the URL lines into the Add dialog and presses Add (UI Automation invokes asynchronously, so a picker it
     # opens doesn't block).
     function Submit-Add([IntPtr] $add, [string[]] $lines) {
@@ -361,7 +388,7 @@ try {
         }
 
         $dialogName = if ($name -in 'AddResults', 'Picker', 'PickerTabs') { 'Add' }
-                      elseif ($name -in $settingsPages) { 'Settings' }
+                      elseif ($name -in $settingsPages -or $name -eq 'Login') { 'Settings' }
                       elseif ($name -eq 'WatcherEditor') { 'Watchers' }
                       else { $name }
         $dialog = Open-Dialog $dialogName
@@ -410,6 +437,21 @@ try {
                 $items[[array]::IndexOf($settingsPages, $name)].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
                 Start-Sleep -Milliseconds 1500
                 Save-Window $dialog $path
+            }
+            'Login' {
+                # Settings → Account → Log in opens the login window (no owner, so it outlives Settings).
+                $list = Find-ById $dialog 'PageList'
+                $items = $list.FindAll([System.Windows.Automation.TreeScope]::Children,
+                    [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))
+                $items[[array]::IndexOf($settingsPages, 'SettingsAccount')].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+                Start-Sleep -Milliseconds 800
+                (Find-ById $dialog 'LogInButton').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                $login = Find-Dialog 'Login_Title' @($main, $dialog)
+                [YdhCapture.Native]::Front($login)
+                [YdhCapture.Native]::MouseAway()
+                Start-Sleep -Seconds 8
+                Save-Window $login $path
+                Close-Dialog $login
             }
             'WatcherEditor' {
                 (Find-ById $dialog 'AddWatcherButton').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()

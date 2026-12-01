@@ -167,6 +167,9 @@ public abstract partial class FirstRunPageViewModel(LocalizationService localiza
 
     public string Title => Localization[Key];
 
+    /// <summary>The one line under the title in the wizard's header (<c>&lt;Key&gt;Subtitle</c>).</summary>
+    public string Subtitle => Localization[Key + "Subtitle"];
+
     /// <summary>Whether the page is optional: Skip moves on without applying it.</summary>
     public virtual bool CanSkip => false;
 
@@ -186,7 +189,11 @@ public abstract partial class FirstRunPageViewModel(LocalizationService localiza
     public virtual Task<bool> LeaveAsync() => Task.FromResult(true);
 
     /// <summary>The UI language changed: texts the view model makes itself are made again.</summary>
-    public virtual void RefreshTexts() => OnPropertyChanged(nameof(Title));
+    public virtual void RefreshTexts()
+    {
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(Subtitle));
+    }
 
     protected void Report(string? message, bool isError)
     {

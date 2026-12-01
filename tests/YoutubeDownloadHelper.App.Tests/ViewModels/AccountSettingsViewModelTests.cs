@@ -173,6 +173,23 @@ public sealed class AccountSettingsViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task The_login_windows_import_link_imports_the_chosen_file()
+    {
+        // #105: the login window's footer link closes it with the file the user picked.
+        await _shell.StartAndWaitAsync();
+        var file = Path.Combine(_shell.DataRoot, "cookies.txt");
+        await File.WriteAllTextAsync(file, "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t0\tSID\tx\n", TestContext.Current.CancellationToken);
+        _browser.Result = new BrowserLoginResult(BrowserLoginOutcome.ImportFile, [], ImportPath: file);
+
+        await Page.LogInCommand.ExecuteAsync(null);
+
+        var body = Assert.Single(AuthBodies);
+        Assert.StartsWith(PutCookies, body, StringComparison.Ordinal);
+        Assert.Contains("\"netscape\"", body, StringComparison.Ordinal);
+        Assert.False(Page.MessageIsError);
+    }
+
+    [Fact]
     public async Task A_cancelled_or_unreadable_import_sends_nothing()
     {
         await _shell.StartAndWaitAsync();

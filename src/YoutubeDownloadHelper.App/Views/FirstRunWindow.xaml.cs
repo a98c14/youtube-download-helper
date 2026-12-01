@@ -21,4 +21,7 @@ public partial class FirstRunWindow : Window
             viewModel.Dispose();
         };
     }
+
+    /// <summary>Cancel closes the wizard; like any other way of closing it, that counts as done.</summary>
+    private void OnCancel(object sender, RoutedEventArgs e) => Close();
 }

@@ -16,12 +16,16 @@ public enum BrowserLoginOutcome
 
     /// <summary>WebView2 failed (the profile folder is in use, the browser process crashed, …).</summary>
     Failed,
+
+    /// <summary>The user chose to import a <c>cookies.txt</c> instead (<see cref="BrowserLoginResult.ImportPath"/>).</summary>
+    ImportFile,
 }
 
 /// <param name="Outcome">How it ended.</param>
 /// <param name="Cookies">The <c>youtube.com</c> cookies, when signed in.</param>
 /// <param name="Error">What failed, for the log.</param>
-public sealed record BrowserLoginResult(BrowserLoginOutcome Outcome, IReadOnlyList<CookieInfo> Cookies, string? Error = null)
+/// <param name="ImportPath">The <c>cookies.txt</c> to import, for <see cref="BrowserLoginOutcome.ImportFile"/>.</param>
+public sealed record BrowserLoginResult(BrowserLoginOutcome Outcome, IReadOnlyList<CookieInfo> Cookies, string? Error = null, string? ImportPath = null)
 {
     public static BrowserLoginResult Cancelled { get; } = new(BrowserLoginOutcome.Cancelled, []);
 }

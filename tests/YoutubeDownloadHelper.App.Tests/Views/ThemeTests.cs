@@ -97,15 +97,32 @@ public sealed partial class ThemeTests
         Assert.True(offenders.Count == 0, "Views must use the theme's keys:\n" + string.Join('\n', offenders));
     }
 
+    [Fact]
+    public void View_code_uses_theme_keys_only()
+    {
+        // #105: the code-behind and the tray icon too: no literal colours, brushes or fonts (theme keys through
+        // TryFindResource / SetResourceReference instead).
+        var offenders = Directory.EnumerateFiles(Path.Combine(AppSource, "Views"), "*.cs")
+            .SelectMany(f => File.ReadAllLines(f).Select((line, i) => (File: f, Line: i + 1, Text: line)))
+            .Where(l => LiteralInCode().IsMatch(l.Text))
+            .Select(l => $"{Path.GetFileName(l.File)}:{l.Line}: {l.Text.Trim()}")
+            .ToList();
+
+        Assert.True(offenders.Count == 0, "View code must use the theme's keys:\n" + string.Join('\n', offenders));
+    }
+
     [Theory]
     [InlineData("AddWindow")]
     [InlineData("PlaylistPickerWindow")]
     [InlineData("SettingsWindow")]
     [InlineData("WatchersWindow")]
     [InlineData("WatcherEditorWindow")]
+    [InlineData("FirstRunWindow")]
+    [InlineData("LoginWindow")]
     public void Every_dialog_uses_the_common_frame(string view)
     {
-        // #104: the white content area and the footer band with its buttons, from Controls.Dialogs.xaml.
+        // #104: the white content area and the footer band with its buttons, from Controls.Dialogs.xaml (#105: also the
+        // first-run wizard and the login window).
         var xaml = File.ReadAllText(Path.Combine(AppSource, "Views", view + ".xaml"));
 
         foreach (var key in new[] { "DialogContent", "DialogFooter", "DialogButtons" })
@@ -245,6 +262,9 @@ public sealed partial class ThemeTests
 
     [GeneratedRegex(@"\bFontSize=""\d|Property=""FontSize""\s+Value=""\d", RegexOptions.CultureInvariant)]
     private static partial Regex LiteralFontSize();
+
+    [GeneratedRegex(@"\b(Colors|Brushes|SystemColors)\.(?!\w*(Key|ResourceKey)\b)\w+|Color\.From|new\s+(SolidColorBrush|LinearGradientBrush|System\.Drawing\.Font|Font)\b|FontSize\s*=\s*\d|""#[0-9A-Fa-f]{3,8}""", RegexOptions.CultureInvariant)]
+    private static partial Regex LiteralInCode();
 
     [GeneratedRegex(@"""#[0-9A-Fa-f]{3,8}""", RegexOptions.CultureInvariant)]
     private static partial Regex HexColor();

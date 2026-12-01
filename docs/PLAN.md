@@ -694,12 +694,22 @@ output is passed through untranslated (Details/Log only).
   - Shown instead of the main window while `app.json` has no `firstRunCompleted`; Finish, and closing the wizard any
     other way, set it (everything is also in Settings). A `--minimized` or toast launch does not show it; the first
     window shown later (tray Open, a second launch) is the wizard.
+  - Layout (#105): a Windows 7 wizard. A white header band (the page's bold title, a one-line subtitle and the app icon
+    on the right, a divider below), the page in the common dialog frame's content area, and its footer with the step
+    counter on the left and Back / Skip (optional pages) / Next (Finish on the last page) / Cancel. Cancel closes the
+    wizard (so it counts as done). The tools page has a row per tool: a check or error icon, its name, its status text
+    ("Downloading… 40%", no spinner) and the theme's progress bar while it installs. A page's note or error is a tinted
+    band with its icon.
+- **Login window** (§5.7): the common dialog frame around the hint and the WebView2 (the page itself is Google's);
+  the footer has an "Import cookies.txt…" link on the left (it picks the file, closes the window and imports it, as
+  Settings → Account does) and Cancel.
 
 ### 7.3 Tray and notifications
 
 - Closing the window minimizes to the tray (configurable: the `closeToTray` setting, on by default; the app keeps a
   copy in `app.json` so it can decide before the engine answers). Tray menu: Open, Pause all / Resume all, Add from
-  clipboard, Exit.
+  clipboard, Exit. The icon is WinForms' `NotifyIcon`; its menu is a WPF `ContextMenu` (Aero, with the `Icon*` icons
+  like the queue's menu), opened on a right click and made the foreground window so a click elsewhere closes it.
 - Toast library: `Microsoft.Toolkit.Uwp.Notifications` (`ToastContentBuilder`, `ToastNotificationManagerCompat`).
   It works unpackaged under Velopack and needs a Windows TFM for `YoutubeDownloadHelper.App` (`net10.0-windows10.0.19041.0`). It
   registers the Velopack AUMID with the display name "Youtube İndirgeç" and a COM activator on `current\YoutubeDownloadHelper.exe`
@@ -773,7 +783,7 @@ own dictionaries in `App/Resources/Theme/` sit on top of it, merged in this orde
 - `Colors.xaml`: the palette below as semantic brushes (`TextSecondaryBrush`, `ErrorTextBrush`, `SelectionBrush`,
   `StatusDownloadingBrush`, …).
 - `Typography.xaml`: Segoe UI 12px (`AppWindow`, the style every window sets), the font size keys and the shared text
-  styles (`Body`, `Caption`, `Value`, `Secondary`, `Hint`, `Label`, `Strong`, `PageHeader`, `PageMessage`,
+  styles (`Body`, `Caption`, `Value`, `Secondary`, `Hint`, `Label`, `Strong`, `PageHeader`,
   `ErrorText`, `GroupLabel`, `BadgeText`, `NumberCell`, …).
 - `Icons.xaml`: 16×16 vector icons (`Icon*` geometries, 1.5px stroke) drawn with the `Icon`/`SmallIcon` path styles.
 - `Controls.xaml`: base control styles (`Button`, `TextBox`, `ComboBox`, `ToolBarButtonStyle`, `IconButtonStyle`,
@@ -786,13 +796,15 @@ own dictionaries in `App/Resources/Theme/` sit on top of it, merged in this orde
   `DialogFooter` `#F0F0F0` band with a top divider, `DialogButtons` bottom-right with `DialogPrimaryButton` (default +
   accent) then `DialogButton` (Cancel)), section headings and group boxes, error/warning messages with their icon, link
   buttons, tinted pills, `DialogTable` (the `Table` in a 1px frame, read-only), the Settings page list (the sidebar's
-  look, `DialogPageList`) and the Watchers table's status texts. Every dialog (Add, picker, Settings, Watchers, watcher
-  editor) uses the common frame; `ThemeTests` checks it.
+  look, `DialogPageList`) and the Watchers table's status texts, the tinted message band (`DialogMessageBand`) and the
+  wizard's header band and tool rows (`Wizard*`). Every dialog (Add, picker, Settings, Watchers, watcher editor, the
+  first-run wizard and the login window) uses the common frame; `ThemeTests` checks it.
 
 **Views use theme keys only:** no literal colours, font sizes or icon fonts in a view, and no private copies of the
 shared text styles (a view may still set a margin). A new colour or style goes into the theme first. App tests check
 this (`ThemeTests`): no Fluent resource keys or `ThemeMode`, every window resolves its resources, no literal colours or
-font sizes in views.
+font sizes in views, and none in the views' code either (`Colors.*`, `Brushes.*`, `new SolidColorBrush`, fonts; code
+looks theme keys up with `TryFindResource` / `SetResourceReference`).
 
 | Use | Value |
 |---|---|
@@ -869,6 +881,17 @@ Settings the user never changed are not stored, so they follow the current defau
   confirmed the non-ASCII title in shortcuts, Add/Remove Programs and toasts (`docs/spikes/velopack.md`).
   Shortcuts point to `current\YoutubeDownloadHelper.exe` and carry the AUMID `velopack.YoutubeDownloadHelper`, which
   `VelopackApp.Run()` also sets on the process.
+- **App icon:** a red rounded square with a white download arrow. The vector source is
+  `App/Resources/AppIcon.xaml` (`AppIconDrawing` on a 16-unit grid, whole-unit coordinates; the app merges it, and
+  `AppIconImage` is there for in-app use such as the wizard header). `scripts/New-AppIcon.ps1` renders it with WPF to
+  `App/Resources/AppIcon.ico` (16, 20, 24, 32, 40, 48, 64 px as 32-bit DIBs, pixel-snapped about the centre; 256 px
+  PNG) and, with `-PreviewPath`, a light/dark preview (`docs/screenshots/105/icon.png`); both files are committed and
+  the script is rerun after a change to the source. Used by: `ApplicationIcon` of both exes (the engine links the
+  app's file), every window (no `Icon` is set, so WPF shows the exe's icon at the exact system sizes), the tray icon
+  (the .ico embedded in the app, at the system small-icon size, so 16/20/24/32 px by DPI; the red tile reads on light
+  and dark taskbars, so no light variant), toasts (the toolkit's AUMID registration takes the exe's icon; installed,
+  the Velopack shortcut carrying the AUMID shows the same icon) and `vpk pack --icon` (Setup.exe, Add/Remove
+  Programs). App and Engine tests read the icon group from the built exes.
 - **Merging the two publishes** (`scripts/Build-Release.ps1`): files both publish can differ. The app gets some
   assemblies from NuGet packages and the Windows Desktop runtime (the real `WindowsBase`, `System.Drawing`, …), the
   engine the same names from the ASP.NET framework or as base-runtime facades. The higher file version wins, and the

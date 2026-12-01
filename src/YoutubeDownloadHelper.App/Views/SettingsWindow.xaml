@@ -82,18 +82,8 @@
         </GroupBox>
         <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="4" Margin="0,0,0,8"
                      Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
-        <TextBlock x:Name="AccountMessage" Text="{Binding Message}"
-                   Visibility="{Binding Message, Converter={StaticResource Present}}">
-          <TextBlock.Style>
-            <Style TargetType="TextBlock" BasedOn="{StaticResource PageStatusText}">
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding MessageIsError}" Value="True">
-                  <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </TextBlock.Style>
-        </TextBlock>
+        <ContentControl x:Name="AccountMessage" Content="{Binding Message}" Style="{StaticResource DialogMessageBand}" Margin="0"
+                        Visibility="{Binding Message, Converter={StaticResource Present}}" />
       </StackPanel>
     </DataTemplate>
 
