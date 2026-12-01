@@ -1392,4 +1392,124 @@
   <data name="Diagnostics_Failed" xml:space="preserve">
     <value>Tanılama verileri dışa aktarılamadı: {0}</value>
   </data>
+  <data name="FirstRun_Title" xml:space="preserve">
+    <value>Youtube İndirgeç kurulumu</value>
+  </data>
+  <data name="FirstRun_Step" xml:space="preserve">
+    <value>Adım {0} / {1}</value>
+  </data>
+  <data name="FirstRun_Back" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="FirstRun_Next" xml:space="preserve">
+    <value>İleri</value>
+  </data>
+  <data name="FirstRun_Skip" xml:space="preserve">
+    <value>Atla</value>
+  </data>
+  <data name="FirstRun_Finish" xml:space="preserve">
+    <value>Bitir</value>
+  </data>
+  <data name="FirstRun_Language" xml:space="preserve">
+    <value>Dil / Language</value>
+  </data>
+  <data name="FirstRun_LanguageText" xml:space="preserve">
+    <value>Uygulamanın dilini seçin. Daha sonra Ayarlar → Genel&apos;den değiştirebilirsiniz.</value>
+  </data>
+  <data name="FirstRun_Welcome" xml:space="preserve">
+    <value>Hoş geldiniz</value>
+  </data>
+  <data name="FirstRun_WelcomeText" xml:space="preserve">
+    <value>Youtube İndirgeç; YouTube videolarını, oynatma listelerini ve kanalları indirir, takip ettiğiniz kanallardaki yeni videoları da kendiliğinden indirir. Birkaç adımda hazır.</value>
+  </data>
+  <data name="FirstRun_Folder" xml:space="preserve">
+    <value>İndirme klasörü</value>
+  </data>
+  <data name="FirstRun_FolderText" xml:space="preserve">
+    <value>İndirilenler bu klasöre, her kanal için ayrı bir alt klasöre kaydedilir.</value>
+  </data>
+  <data name="FirstRun_Browse" xml:space="preserve">
+    <value>Gözat…</value>
+  </data>
+  <data name="FirstRun_Tools" xml:space="preserve">
+    <value>Araçlar</value>
+  </data>
+  <data name="FirstRun_ToolsText" xml:space="preserve">
+    <value>İndirmek için yt-dlp, Deno ve FFmpeg gerekiyor. Şimdi indirilip doğrulanıyorlar.</value>
+  </data>
+  <data name="FirstRun_ToolsReady" xml:space="preserve">
+    <value>Tüm araçlar hazır.</value>
+  </data>
+  <data name="FirstRun_ToolsPending" xml:space="preserve">
+    <value>Devam edebilirsiniz; kurulum arka planda sürer.</value>
+  </data>
+  <data name="FirstRun_ToolWaiting" xml:space="preserve">
+    <value>Bekliyor…</value>
+  </data>
+  <data name="FirstRun_ToolInstalled" xml:space="preserve">
+    <value>Yüklü ({0})</value>
+  </data>
+  <data name="FirstRun_ToolDownloading" xml:space="preserve">
+    <value>İndiriliyor… %{0}</value>
+  </data>
+  <data name="FirstRun_ToolDownloadingNoSize" xml:space="preserve">
+    <value>İndiriliyor…</value>
+  </data>
+  <data name="FirstRun_ToolVerifying" xml:space="preserve">
+    <value>Doğrulanıyor…</value>
+  </data>
+  <data name="FirstRun_ToolExtracting" xml:space="preserve">
+    <value>Açılıyor…</value>
+  </data>
+  <data name="FirstRun_ToolTesting" xml:space="preserve">
+    <value>Test ediliyor…</value>
+  </data>
+  <data name="FirstRun_ToolSwitching" xml:space="preserve">
+    <value>Tamamlanıyor…</value>
+  </data>
+  <data name="FirstRun_ToolFailed" xml:space="preserve">
+    <value>Yüklenemedi.</value>
+  </data>
+  <data name="FirstRun_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="FirstRun_Login" xml:space="preserve">
+    <value>YouTube girişi</value>
+  </data>
+  <data name="FirstRun_LoginText" xml:space="preserve">
+    <value>İsteğe bağlı. Giriş yalnızca kanal üyelerine özel videolar ve YouTube Premium kalitesi için gerekir. Giriş, uygulamanın kendi tarayıcı penceresinde yapılır; şifreniz uygulamaya kaydedilmez.</value>
+  </data>
+  <data name="FirstRun_LogInButton" xml:space="preserve">
+    <value>Giriş yap</value>
+  </data>
+  <data name="FirstRun_RuntimeNeeded" xml:space="preserve">
+    <value>Giriş penceresi için Microsoft Edge WebView2 Runtime gerekiyor. Giriş yap önce onu yükler.</value>
+  </data>
+  <data name="FirstRun_RuntimeInstalling" xml:space="preserve">
+    <value>WebView2 Runtime yükleniyor…</value>
+  </data>
+  <data name="FirstRun_RuntimeDownloadFailed" xml:space="preserve">
+    <value>WebView2 Runtime indirilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin ya da bu adımı atlayın.</value>
+  </data>
+  <data name="FirstRun_RuntimeInstallFailed" xml:space="preserve">
+    <value>WebView2 Runtime yüklenemedi. Daha sonra Ayarlar → Hesap&apos;tan bir cookies.txt dosyası içe aktarabilirsiniz.</value>
+  </data>
+  <data name="FirstRun_LoginLater" xml:space="preserve">
+    <value>Daha sonra Ayarlar → Hesap&apos;tan da giriş yapabilirsiniz.</value>
+  </data>
+  <data name="FirstRun_Autostart" xml:space="preserve">
+    <value>Windows ile başlat</value>
+  </data>
+  <data name="FirstRun_AutostartText" xml:space="preserve">
+    <value>Uygulama Windows açılınca sistem tepsisinde başlar; böylece takip edilen kanallar kontrol edilir ve yarım kalan indirmeler sürer.</value>
+  </data>
+  <data name="FirstRun_Done" xml:space="preserve">
+    <value>Hazır</value>
+  </data>
+  <data name="FirstRun_DoneText" xml:space="preserve">
+    <value>Bir video indirmek için bağlantısını kopyalayıp Ekle&apos;ye tıklayın. Tüm ayarlar Ayarlar penceresinde.</value>
+  </data>
+  <data name="FirstRun_DoneToolsPending" xml:space="preserve">
+    <value>Araçların kurulumu arka planda sürüyor; indirmeler araçlar hazır olunca başlar.</value>
+  </data>
 </root>

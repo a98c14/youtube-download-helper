@@ -102,6 +102,10 @@ public static class AppServices
             sp.GetRequiredService<AppEvents>(),
             sp.GetRequiredService<ILogger<AccountService>>()));
         services.AddSingleton<SettingsServices>();
+
+        // The first-run wizard (PLAN.md §7.2), and the WebView2 runtime it installs when missing (PLAN.md §9).
+        services.AddSingleton<IWebView2Runtime>(sp => new EvergreenWebView2Runtime(sp.GetRequiredService<ILogger<EvergreenWebView2Runtime>>()));
+        services.AddSingleton<FirstRunServices>();
         services.AddSingleton<ISettingsWindow, WpfSettingsWindow>();
         services.AddSingleton<IShellLauncher, ShellLauncher>();
         services.AddSingleton<IUserPrompts, WpfUserPrompts>();
