@@ -7,13 +7,16 @@
     Uses a fresh data folder of its own (first run marked as done), so every run starts from the same state. It runs
     scripts/Start-DevApp.ps1 in a hidden PowerShell, queues https://fake.test/... URLs so the queue shows completed,
     failed, waiting, paused, downloading and queued items (unless -NoSampleItems), then captures each requested window
-    with PrintWindow into <OutputDir>/<Prefix><name>.png. Dialogs are opened through UI Automation (their toolbar
+    with PrintWindow into <OutputDir>/<Prefix><name>.png (the name in kebab case: settings-general.png). Dialogs are opened through UI Automation (their toolbar
     button) and closed again. The app and the engine it started are stopped at the end, and the data folder is deleted.
 
-    Window names: Main, Settings, Watchers, Add, AddResults, Picker, PickerTabs. Main and Settings are the ones the
-    redesign issues compare. AddResults submits a valid, an already queued and an invalid line in the Add dialog and
-    captures its results; Picker opens a 30-video playlist (one entry already queued, so it shows the marker) and
-    PickerTabs a channel URL without a tab, both through the Add dialog.
+    Window names: Main, Settings, Watchers, Add, AddResults, Picker, PickerTabs, SettingsGeneral, SettingsDownloads,
+    SettingsAccount, SettingsUpdates, SettingsAdvanced, WatcherEditor. Main and Settings are the ones the redesign issues
+    compare. AddResults submits a valid, an already queued and an invalid line in the Add dialog and captures its
+    results; Picker opens a 30-video playlist (one entry already queued, so it shows the marker) and PickerTabs a channel
+    URL without a tab, both through the Add dialog. Settings<Page> selects that page of the Settings window. Watchers
+    and WatcherEditor first create three sample watchers; WatcherEditor presses Add in the Watchers window and looks up
+    a channel URL.
 
 .EXAMPLE
     ./scripts/Capture-Screenshots.ps1 -OutputDir docs/screenshots/102 -Prefix before-
@@ -23,7 +26,8 @@
 param(
     [string] $OutputDir = 'screenshots',
     [string] $Prefix = '',
-    [ValidateSet('Main', 'Settings', 'Watchers', 'Add', 'AddResults', 'Picker', 'PickerTabs')]
+    [ValidateSet('Main', 'Settings', 'Watchers', 'Add', 'AddResults', 'Picker', 'PickerTabs', 'SettingsGeneral', 'SettingsDownloads',
+        'SettingsAccount', 'SettingsUpdates', 'SettingsAdvanced', 'WatcherEditor')]
     [string[]] $Windows = @('Main', 'Settings'),
     # The UI language (tr or en); the app's default when omitted.
     [string] $Language,
@@ -178,7 +182,9 @@ function Wait-Until([scriptblock] $condition, [int] $seconds, [string] $what) {
 $dataRoot = Join-Path ([IO.Path]::GetTempPath()) "YoutubeDownloadHelper.Screenshots.$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
 New-Item -ItemType Directory -Force $dataRoot | Out-Null
 $preferences = @{ firstRunCompleted = $true }
-if ($Language) { $preferences.uiLanguage = $Language }
+# The engine's uiLanguage wins once the app connects (PLAN.md §7.5), so it is set there too, below.
+$culture = switch ($Language) { 'en' { 'en-US' } 'tr' { 'tr-TR' } default { $Language } }
+if ($Language) { $preferences.uiLanguage = $culture }
 $preferences | ConvertTo-Json | Set-Content (Join-Path $dataRoot 'app.json') -Encoding utf8NoBOM
 
 $devArgs = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'Start-DevApp.ps1'), '-DataRoot', $dataRoot, '-Configuration', $Configuration)
@@ -196,6 +202,9 @@ try {
     $info = Get-Content $discovery -Raw | ConvertFrom-Json
     $headers = @{ Authorization = "Bearer $($info.token)" }
     $api = "$($info.baseUrl)/api/v1"
+    if ($Language) {
+        Invoke-RestMethod -Method Patch -Uri "$api/settings" -Headers $headers -ContentType 'application/json' -Body (@{ uiLanguage = $culture } | ConvertTo-Json) | Out-Null
+    }
 
     $app = Wait-Until {
         Get-CimInstance Win32_Process -Filter "Name = 'YoutubeDownloadHelper.exe'" |
@@ -284,7 +293,22 @@ try {
         Write-Host "Scroll test: rows $($grid.GetCurrentPattern([System.Windows.Automation.GridPattern]::Pattern).Current.RowCount), 201 steps down $down ms, up $($watch.ElapsedMilliseconds) ms"
     }
     $toolbarKey = @{ Settings = 'Toolbar_Settings'; Watchers = 'Toolbar_Watchers'; Add = 'Toolbar_Add' }
-    $titleKey = @{ Settings = 'Settings_Title'; Watchers = 'Watchers_Title'; Add = 'Add_Title'; Picker = 'Picker_Title' }
+    $titleKey = @{ Settings = 'Settings_Title'; Watchers = 'Watchers_Title'; Add = 'Add_Title'; Picker = 'Picker_Title'; WatcherEditor = 'WatcherEditor_AddTitle' }
+    $settingsPages = @('SettingsGeneral', 'SettingsDownloads', 'SettingsAccount', 'SettingsUpdates', 'SettingsAdvanced')
+
+    if ($Windows | Where-Object { $_ -in 'Watchers', 'WatcherEditor' }) {
+        # Sample watchers: a channel (videos and shorts), a playlist and a disabled playlist with a custom folder (FakeYtDlp
+        # has a single channel).
+        $samples = @(
+            @{ url = 'https://fake.test/channel/videos?title=City%20Walks&channel=City%20Walks'; include = @{ videos = $true; shorts = $true } }
+            @{ url = 'https://fake.test/playlist?id=PLjazzfavourites&count=5&title=Jazz%20favourites&channel=Jazz%20Club' }
+            @{ url = 'https://fake.test/playlist?id=PLworkshopnotes&count=3&title=Workshop%20Notes&channel=Workshop%20Notes'; enabled = $false; folderOverride = 'D:\Videos\Workshop' }
+        )
+        foreach ($sample in $samples) {
+            Invoke-RestMethod -Method Post -Uri "$api/watchers" -Headers $headers -ContentType 'application/json' -Body ($sample | ConvertTo-Json) | Out-Null
+        }
+        Start-Sleep -Seconds 3
+    }
 
     function Find-Dialog([string] $titleKeyName, [IntPtr[]] $except) {
         $titles = Get-Label $titleKeyName
@@ -330,13 +354,16 @@ try {
     }
 
     foreach ($name in $Windows) {
-        $path = Join-Path $OutputDir "$Prefix$($name.ToLowerInvariant()).png"
+        $path = Join-Path $OutputDir "$Prefix$(($name -creplace '(?<=[a-z])([A-Z])', '-$1').ToLowerInvariant()).png"
         if ($name -eq 'Main') {
             Save-Window $main $path
             continue
         }
 
-        $dialogName = if ($name -in 'AddResults', 'Picker', 'PickerTabs') { 'Add' } else { $name }
+        $dialogName = if ($name -in 'AddResults', 'Picker', 'PickerTabs') { 'Add' }
+                      elseif ($name -in $settingsPages) { 'Settings' }
+                      elseif ($name -eq 'WatcherEditor') { 'Watchers' }
+                      else { $name }
         $dialog = Open-Dialog $dialogName
         if (-not $dialog) { Write-Warning "No toolbar button for $dialogName; skipped."; continue }
 
@@ -374,6 +401,25 @@ try {
                 Save-Window $picker $path
                 Close-Dialog $picker
                 Start-Sleep -Milliseconds 500
+            }
+            { $_ -in $settingsPages } {
+                # The page list's items are in the pages' order.
+                $list = Find-ById $dialog 'PageList'
+                $items = $list.FindAll([System.Windows.Automation.TreeScope]::Children,
+                    [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))
+                $items[[array]::IndexOf($settingsPages, $name)].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+                Start-Sleep -Milliseconds 1500
+                Save-Window $dialog $path
+            }
+            'WatcherEditor' {
+                (Find-ById $dialog 'AddWatcherButton').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                $editor = Find-Dialog $titleKey.WatcherEditor @($main, $dialog)
+                (Find-ById $editor 'UrlBox').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(
+                    'https://fake.test/channel/videos?title=Stage%20Sessions&channel=Stage%20Sessions')
+                (Find-ById $editor 'LookUpButton').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                Start-Sleep -Milliseconds 2500
+                Save-Window $editor $path
+                Close-Dialog $editor
             }
             default {
                 Start-Sleep -Milliseconds 1500

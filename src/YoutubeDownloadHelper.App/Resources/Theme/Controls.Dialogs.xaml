@@ -279,4 +279,67 @@
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
 
+  <!-- Settings -->
+
+  <!-- The options dialog's page list on the left: the main window's sidebar look (background, right border, 22px items in
+       the selection fill and border when selected). -->
+  <Style x:Key="DialogPagePanel" TargetType="Border" BasedOn="{StaticResource SidebarPanel}">
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+
+  <Style x:Key="DialogPageItem" TargetType="ListBoxItem" BasedOn="{StaticResource SidebarItem}">
+    <Setter Property="Margin" Value="6,0,6,1" />
+  </Style>
+
+  <Style x:Key="DialogPageList" TargetType="ListBox" BasedOn="{StaticResource SidebarList}">
+    <Setter Property="ItemContainerStyle" Value="{StaticResource DialogPageItem}" />
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle" />
+  </Style>
+
+  <!-- Watchers -->
+
+  <!-- The toolbar band at the top of the Watchers window (the main window's band, buttons left). -->
+  <Style x:Key="DialogToolbar" TargetType="Border" BasedOn="{StaticResource ToolbarBand}" />
+
+  <!-- A watcher's state in the table: the last poll's error (red), "needs login" (amber), otherwise its check times. -->
+  <Style x:Key="WatcherErrorText" TargetType="TextBlock" BasedOn="{StaticResource DialogCellText}">
+    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+  </Style>
+
+  <Style x:Key="WatcherLoginText" TargetType="TextBlock" BasedOn="{StaticResource DialogCellText}">
+    <Setter Property="Foreground" Value="{DynamicResource WaitingTextBrush}" />
+    <Setter Property="Visibility" Value="Collapsed" />
+    <Style.Triggers>
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding ErrorText, Mode=OneWay}" Value="{x:Null}" />
+          <Condition Binding="{Binding NeedsLogin, Mode=OneWay}" Value="True" />
+        </MultiDataTrigger.Conditions>
+        <Setter Property="Visibility" Value="Visible" />
+      </MultiDataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="WatcherCheckText" TargetType="TextBlock" BasedOn="{StaticResource DialogSecondaryCellText}">
+    <Setter Property="Visibility" Value="Collapsed" />
+    <Style.Triggers>
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding ErrorText, Mode=OneWay}" Value="{x:Null}" />
+          <Condition Binding="{Binding NeedsLogin, Mode=OneWay}" Value="False" />
+        </MultiDataTrigger.Conditions>
+        <Setter Property="Visibility" Value="Visible" />
+      </MultiDataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- The note over an empty table ("No watchers yet"). -->
+  <Style x:Key="DialogEmptyText" TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="24" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
 </ResourceDictionary>

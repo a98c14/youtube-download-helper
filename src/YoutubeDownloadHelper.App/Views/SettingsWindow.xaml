@@ -8,64 +8,84 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
         Title="{v:Loc Settings_Title}"
-        Width="720" Height="500" MinWidth="560" MinHeight="400"
+        Width="720" Height="580" MinWidth="560" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource AppWindow}">
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="Visible" />
     <v:PresentToVisibilityConverter x:Key="Present" />
 
+    <!-- A page's status line under its groups; each page's DataTrigger turns it red when it is an error. -->
+    <Style x:Key="PageStatusText" TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
     <!-- One template per page (PLAN.md §7.2). A new page adds its view model and a template here. -->
     <DataTemplate DataType="{x:Type vm:GeneralSettingsViewModel}">
       <StackPanel>
         <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
-        <TextBlock Text="{v:Loc Settings_DownloadFolder}" Style="{StaticResource Label}" />
-        <Grid Margin="0,0,0,16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <TextBox x:Name="DownloadFolderBox" Text="{Binding DownloadFolder, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" />
-          <Button Grid.Column="1" Content="{v:Loc Settings_Browse}" Command="{Binding BrowseFolderCommand}" MinWidth="90" Margin="8,0,0,0" />
-        </Grid>
-        <CheckBox x:Name="StartWithWindowsBox" Content="{v:Loc Settings_StartWithWindows}" IsChecked="{Binding StartWithWindows}" Margin="0,0,0,8" />
-        <CheckBox x:Name="CloseToTrayBox" Content="{v:Loc Settings_CloseToTray}" IsChecked="{Binding CloseToTray}" Margin="0,0,0,8" />
-        <CheckBox x:Name="KeepDownloadingBox" Content="{v:Loc Settings_KeepDownloading}" IsChecked="{Binding KeepDownloadingAfterExit}" Margin="0,0,0,16" />
-        <TextBlock Text="{v:Loc Settings_Language}" Style="{StaticResource Label}" />
-        <ComboBox x:Name="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
-                  DisplayMemberPath="NativeName" HorizontalAlignment="Left" MinWidth="200" />
+        <GroupBox Header="{v:Loc Settings_DownloadFolder}" Style="{StaticResource DialogGroupBox}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="DownloadFolderBox" Text="{Binding DownloadFolder, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" />
+            <Button Grid.Column="1" Content="{v:Loc Settings_Browse}" Command="{Binding BrowseFolderCommand}" Margin="6,0,0,0" />
+          </Grid>
+        </GroupBox>
+        <GroupBox Header="{v:Loc Settings_StartupGroup}" Style="{StaticResource DialogGroupBox}">
+          <StackPanel>
+            <CheckBox x:Name="StartWithWindowsBox" Content="{v:Loc Settings_StartWithWindows}" IsChecked="{Binding StartWithWindows}" Margin="0,0,0,6" />
+            <CheckBox x:Name="CloseToTrayBox" Content="{v:Loc Settings_CloseToTray}" IsChecked="{Binding CloseToTray}" Margin="0,0,0,6" />
+            <CheckBox x:Name="KeepDownloadingBox" Content="{v:Loc Settings_KeepDownloading}" IsChecked="{Binding KeepDownloadingAfterExit}" />
+          </StackPanel>
+        </GroupBox>
+        <GroupBox Header="{v:Loc Settings_Language}" Style="{StaticResource DialogGroupBox}">
+          <ComboBox x:Name="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                    DisplayMemberPath="NativeName" HorizontalAlignment="Left" MinWidth="200" />
+        </GroupBox>
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:DownloadsSettingsViewModel}">
       <StackPanel>
         <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
-        <TextBlock Text="{v:Loc Settings_DefaultPreset}" Style="{StaticResource Label}" />
-        <ComboBox x:Name="PresetBox" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}"
-                  DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="220" Margin="0,0,0,16" />
-        <TextBlock Text="{v:Loc Settings_FilenamePreview}" Style="{StaticResource Label}" />
-        <TextBox x:Name="FilenamePreviewBox" Text="{Binding FilenamePreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" />
+        <GroupBox Header="{v:Loc Settings_DefaultPreset}" Style="{StaticResource DialogGroupBox}">
+          <ComboBox x:Name="PresetBox" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}"
+                    DisplayMemberPath="Name" HorizontalAlignment="Left" MinWidth="220" />
+        </GroupBox>
+        <GroupBox Header="{v:Loc Settings_FilenamePreview}" Style="{StaticResource DialogGroupBox}">
+          <TextBox x:Name="FilenamePreviewBox" Text="{Binding FilenamePreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" />
+        </GroupBox>
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:AccountSettingsViewModel}">
       <StackPanel>
         <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
-        <TextBlock Text="{v:Loc Account_Status}" Style="{StaticResource Label}" />
-        <TextBlock x:Name="AuthStatusText" Text="{Binding StatusText}" Style="{StaticResource Strong}" Margin="0,0,0,8" />
-        <TextBlock Text="{v:Loc Account_Hint}" Style="{StaticResource Hint}" Margin="0,0,0,16" />
-        <WrapPanel>
-          <Button x:Name="LogInButton" Content="{v:Loc Account_LogIn}" Command="{Binding LogInCommand}" MinWidth="160" Margin="0,0,8,8" />
-          <Button x:Name="LogOutButton" Content="{v:Loc Account_LogOut}" Command="{Binding LogOutCommand}" MinWidth="120" Margin="0,0,8,8" />
-        </WrapPanel>
-        <Button x:Name="ImportCookiesButton" Content="{v:Loc Account_Import}" Command="{Binding ImportCommand}"
-                HorizontalAlignment="Left" MinWidth="160" Margin="0,8,0,0" />
-        <TextBlock Text="{v:Loc Account_ImportHint}" Style="{StaticResource Hint}" Margin="0,4,0,16" />
+        <GroupBox Header="{v:Loc Account_Status}" Style="{StaticResource DialogGroupBox}">
+          <StackPanel>
+            <TextBlock x:Name="AuthStatusText" Text="{Binding StatusText}" Style="{StaticResource Strong}" TextWrapping="Wrap" />
+            <TextBlock Text="{v:Loc Account_Hint}" Style="{StaticResource Hint}" Margin="0,4,0,8" />
+            <WrapPanel>
+              <Button x:Name="LogInButton" Content="{v:Loc Account_LogIn}" Command="{Binding LogInCommand}" Margin="0,0,6,0" />
+              <Button x:Name="LogOutButton" Content="{v:Loc Account_LogOut}" Command="{Binding LogOutCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </GroupBox>
+        <GroupBox Header="{v:Loc Account_CookiesGroup}" Style="{StaticResource DialogGroupBox}">
+          <StackPanel>
+            <Button x:Name="ImportCookiesButton" Content="{v:Loc Account_Import}" Command="{Binding ImportCommand}" HorizontalAlignment="Left" />
+            <TextBlock Text="{v:Loc Account_ImportHint}" Style="{StaticResource Hint}" />
+          </StackPanel>
+        </GroupBox>
         <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="4" Margin="0,0,0,8"
                      Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
-        <TextBlock x:Name="AccountMessage" Text="{Binding Message}" TextWrapping="Wrap"
+        <TextBlock x:Name="AccountMessage" Text="{Binding Message}"
                    Visibility="{Binding Message, Converter={StaticResource Present}}">
           <TextBlock.Style>
-            <Style TargetType="TextBlock">
+            <Style TargetType="TextBlock" BasedOn="{StaticResource PageStatusText}">
               <Style.Triggers>
                 <DataTrigger Binding="{Binding MessageIsError}" Value="True">
                   <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
@@ -80,62 +100,78 @@
     <DataTemplate DataType="{x:Type vm:UpdatesSettingsViewModel}">
       <StackPanel>
         <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
-        <TextBlock Text="{v:Loc Updates_AppVersion}" Style="{StaticResource Label}" />
-        <TextBlock x:Name="AppVersionText" Text="{Binding AppVersion}" Style="{StaticResource Strong}" Margin="0,0,0,8" />
-        <WrapPanel>
-          <Button x:Name="CheckAppButton" Content="{v:Loc Updates_CheckNow}" Command="{Binding CheckAppCommand}" MinWidth="120" Margin="0,0,8,8" />
-          <Button x:Name="InstallAppButton" Content="{v:Loc Banner_RestartToUpdate}" Command="{Binding InstallAppCommand}" MinWidth="160" Margin="0,0,8,8"
-                  Visibility="{Binding CanInstallApp, Converter={StaticResource Visible}}" />
-        </WrapPanel>
-        <TextBlock x:Name="AppStatusText" Text="{Binding AppStatus}" TextWrapping="Wrap" Margin="0,0,0,16"
-                   Visibility="{Binding AppStatus, Converter={StaticResource Present}}">
-          <TextBlock.Style>
-            <Style TargetType="TextBlock">
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding AppStatusIsError}" Value="True">
-                  <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </TextBlock.Style>
-        </TextBlock>
+        <GroupBox Header="{v:Loc Updates_AppVersion}" Style="{StaticResource DialogGroupBox}">
+          <StackPanel>
+            <DockPanel>
+              <WrapPanel DockPanel.Dock="Right">
+                <Button x:Name="CheckAppButton" Content="{v:Loc Updates_CheckNow}" Command="{Binding CheckAppCommand}" Margin="6,0,0,0" />
+                <Button x:Name="InstallAppButton" Content="{v:Loc Banner_RestartToUpdate}" Command="{Binding InstallAppCommand}" Margin="6,0,0,0"
+                        Visibility="{Binding CanInstallApp, Converter={StaticResource Visible}}" />
+              </WrapPanel>
+              <TextBlock x:Name="AppVersionText" Text="{Binding AppVersion}" Style="{StaticResource Strong}" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+            <TextBlock x:Name="AppStatusText" Text="{Binding AppStatus}" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Visibility="{Binding AppStatus, Converter={StaticResource Present}}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding AppStatusIsError}" Value="True">
+                      <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </StackPanel>
+        </GroupBox>
 
-        <TextBlock Text="{v:Loc Updates_Tools}" Style="{StaticResource Label}" FontWeight="SemiBold" Margin="0,8,0,6" />
-        <ItemsControl x:Name="ToolList" ItemsSource="{Binding Tools}" Margin="0,0,0,8" Focusable="False">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Grid Margin="0,0,0,6">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="90" />
-                  <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Name}" />
-                <StackPanel Grid.Column="1">
-                  <TextBlock Text="{Binding Version}" Style="{StaticResource Strong}" />
-                  <TextBlock Text="{Binding Details}" Style="{StaticResource Hint}" Margin="0" />
-                </StackPanel>
-              </Grid>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <Button x:Name="CheckToolsButton" Content="{v:Loc Updates_CheckTools}" Command="{Binding CheckToolsCommand}"
-                HorizontalAlignment="Left" MinWidth="200" Margin="0,0,0,16" />
+        <GroupBox Header="{v:Loc Updates_Tools}" Style="{StaticResource DialogGroupBox}">
+          <StackPanel>
+            <Border Style="{StaticResource DialogTableFrame}">
+              <DataGrid x:Name="ToolList" ItemsSource="{Binding Tools}" Style="{StaticResource DialogTable}"
+                        VerticalScrollBarVisibility="Disabled">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="{v:Loc Column_Tool}" Binding="{Binding Name, Mode=OneWay}" Width="80"
+                                      ElementStyle="{StaticResource DialogCellText}" />
+                  <DataGridTextColumn Header="{v:Loc Column_Version}" Binding="{Binding Version, Mode=OneWay}" Width="Auto" MinWidth="110">
+                    <DataGridTextColumn.ElementStyle>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource DialogCellText}">
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                      </Style>
+                    </DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
+                  <DataGridTextColumn Header="{v:Loc Column_Details}" Binding="{Binding Details, Mode=OneWay}" Width="*">
+                    <DataGridTextColumn.ElementStyle>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource DialogSecondaryCellText}">
+                        <Setter Property="ToolTip" Value="{Binding Details, Mode=OneWay}" />
+                      </Style>
+                    </DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
+                </DataGrid.Columns>
+              </DataGrid>
+            </Border>
+            <Button x:Name="CheckToolsButton" Content="{v:Loc Updates_CheckTools}" Command="{Binding CheckToolsCommand}"
+                    HorizontalAlignment="Left" Margin="0,8,0,0" />
+          </StackPanel>
+        </GroupBox>
 
-        <TextBlock Text="{v:Loc Updates_Channel}" Style="{StaticResource Label}" />
-        <StackPanel Orientation="Horizontal">
-          <RadioButton x:Name="StableChannel" Content="{v:Loc Updates_Stable}" GroupName="YtDlpChannel" Margin="0,0,16,0"
-                       IsChecked="{Binding IsStable}" />
-          <RadioButton x:Name="NightlyChannel" Content="{v:Loc Updates_Nightly}" GroupName="YtDlpChannel" IsChecked="{Binding IsNightly}" />
-        </StackPanel>
-        <TextBlock Text="{v:Loc Updates_NightlyHint}" Style="{StaticResource Hint}" Margin="0,4,0,16" />
-
-        <Button x:Name="RollbackButton" Content="{v:Loc Updates_Rollback}" Command="{Binding RollbackCommand}"
-                HorizontalAlignment="Left" MinWidth="160" />
-        <TextBlock Text="{v:Loc Updates_RollbackHint}" Style="{StaticResource Hint}" Margin="0,4,0,16" />
-        <TextBlock x:Name="ToolsMessageText" Text="{Binding ToolsMessage}" TextWrapping="Wrap"
+        <GroupBox Header="{v:Loc Updates_Channel}" Style="{StaticResource DialogGroupBox}">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="StableChannel" Content="{v:Loc Updates_Stable}" GroupName="YtDlpChannel" Margin="0,0,16,0"
+                           IsChecked="{Binding IsStable}" />
+              <RadioButton x:Name="NightlyChannel" Content="{v:Loc Updates_Nightly}" GroupName="YtDlpChannel" IsChecked="{Binding IsNightly}" />
+            </StackPanel>
+            <TextBlock Text="{v:Loc Updates_NightlyHint}" Style="{StaticResource Hint}" Margin="0,4,0,10" />
+            <Button x:Name="RollbackButton" Content="{v:Loc Updates_Rollback}" Command="{Binding RollbackCommand}" HorizontalAlignment="Left" />
+            <TextBlock Text="{v:Loc Updates_RollbackHint}" Style="{StaticResource Hint}" />
+          </StackPanel>
+        </GroupBox>
+        <TextBlock x:Name="ToolsMessageText" Text="{Binding ToolsMessage}"
                    Visibility="{Binding ToolsMessage, Converter={StaticResource Present}}">
           <TextBlock.Style>
-            <Style TargetType="TextBlock">
+            <Style TargetType="TextBlock" BasedOn="{StaticResource PageStatusText}">
               <Style.Triggers>
                 <DataTrigger Binding="{Binding ToolsMessageIsError}" Value="True">
                   <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
@@ -150,58 +186,71 @@
     <DataTemplate DataType="{x:Type vm:AdvancedSettingsViewModel}">
       <StackPanel>
         <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
-        <TextBlock Text="{v:Loc Settings_ApiPort}" Style="{StaticResource Label}" />
-        <StackPanel Orientation="Horizontal">
-          <TextBox x:Name="ApiPortBox" Text="{Binding ApiPort, UpdateSourceTrigger=PropertyChanged}" Width="100" VerticalContentAlignment="Center" />
-          <TextBlock Text="{Binding CurrentPortText}" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource Hint}" />
-        </StackPanel>
-        <TextBlock Text="{v:Loc Settings_ApiPortHint}" Style="{StaticResource Hint}" Margin="0,4,0,16" />
-        <Button x:Name="CopyTokenButton" Content="{v:Loc Settings_CopyToken}" Command="{Binding CopyTokenCommand}"
-                HorizontalAlignment="Left" MinWidth="200" />
-        <TextBlock Text="{v:Loc Settings_TokenHint}" Style="{StaticResource Hint}" Margin="0,4,0,16" />
-        <TextBlock Text="{v:Loc Settings_DataFolder}" Style="{StaticResource Label}" />
-        <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,8" />
-        <WrapPanel>
-          <Button x:Name="OpenDataFolderButton" Content="{v:Loc Settings_OpenDataFolder}" Command="{Binding OpenDataFolderCommand}" MinWidth="160" Margin="0,0,8,8" />
-          <Button x:Name="OpenLogsButton" Content="{v:Loc Settings_OpenLogs}" Command="{Binding OpenLogsCommand}" MinWidth="160" Margin="0,0,8,8" />
-          <Button x:Name="ExportDiagnosticsButton" Content="{v:Loc Settings_ExportDiagnostics}" Command="{Binding ExportDiagnosticsCommand}"
-                  MinWidth="160" Margin="0,0,8,8" Visibility="{Binding CanExportDiagnostics, Converter={StaticResource Visible}}" />
-        </WrapPanel>
-        <TextBlock x:Name="AdvancedStatus" Text="{Binding Status}" TextWrapping="Wrap"
+        <GroupBox Header="{v:Loc Settings_ApiGroup}" Style="{StaticResource DialogGroupBox}">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="{v:Loc Settings_ApiPort}" Style="{StaticResource DialogFieldLabel}" Margin="0,0,12,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+              <TextBox x:Name="ApiPortBox" Text="{Binding ApiPort, UpdateSourceTrigger=PropertyChanged}" Width="100" VerticalContentAlignment="Center" />
+              <TextBlock Text="{Binding CurrentPortText}" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource Secondary}" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{v:Loc Settings_ApiPortHint}" Style="{StaticResource Hint}" Margin="0,4,0,10" />
+            <Button x:Name="CopyTokenButton" Grid.Row="2" Grid.Column="1" Content="{v:Loc Settings_CopyToken}" Command="{Binding CopyTokenCommand}"
+                    HorizontalAlignment="Left" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{v:Loc Settings_TokenHint}" Style="{StaticResource Hint}" />
+          </Grid>
+        </GroupBox>
+        <GroupBox Header="{v:Loc Settings_DataFolder}" Style="{StaticResource DialogGroupBox}">
+          <StackPanel>
+            <TextBox Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,8" />
+            <WrapPanel>
+              <Button x:Name="OpenDataFolderButton" Content="{v:Loc Settings_OpenDataFolder}" Command="{Binding OpenDataFolderCommand}" Margin="0,0,6,0" />
+              <Button x:Name="OpenLogsButton" Content="{v:Loc Settings_OpenLogs}" Command="{Binding OpenLogsCommand}" Margin="0,0,6,0" />
+              <Button x:Name="ExportDiagnosticsButton" Content="{v:Loc Settings_ExportDiagnostics}" Command="{Binding ExportDiagnosticsCommand}"
+                      Visibility="{Binding CanExportDiagnostics, Converter={StaticResource Visible}}" />
+            </WrapPanel>
+          </StackPanel>
+        </GroupBox>
+        <TextBlock x:Name="AdvancedStatus" Text="{Binding Status}" Style="{StaticResource PageStatusText}"
                    Visibility="{Binding Status, Converter={StaticResource Present}}" />
       </StackPanel>
     </DataTemplate>
   </Window.Resources>
 
-  <Grid Margin="16">
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="170" />
-      <ColumnDefinition Width="*" />
-    </Grid.ColumnDefinitions>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="*" />
-      <RowDefinition Height="Auto" />
-    </Grid.RowDefinitions>
+  <!-- A Windows 7 options dialog (#104): the page list on the left in the sidebar's look, the selected page on the right
+       in the common dialog frame (Controls.Dialogs.xaml) with OK (default), Cancel and Apply in the footer. -->
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+      <DockPanel>
+        <StackPanel Style="{StaticResource DialogButtons}">
+          <Button x:Name="OkButton" Content="{v:Loc Settings_Ok}" Command="{Binding OkCommand}" Style="{StaticResource DialogPrimaryButton}" />
+          <Button Content="{v:Loc Settings_Cancel}" IsCancel="True" Style="{StaticResource DialogButton}" />
+          <Button x:Name="ApplyButton" Content="{v:Loc Settings_Apply}" Command="{Binding ApplyCommand}" Style="{StaticResource DialogButton}" />
+        </StackPanel>
+        <ContentControl x:Name="MessageText" Content="{Binding Message}" Style="{StaticResource DialogErrorMessage}"
+                        VerticalAlignment="Center" Margin="0,0,12,0"
+                        Visibility="{Binding Message, Converter={StaticResource Present}}" />
+      </DockPanel>
+    </Border>
 
-    <ListBox x:Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" DisplayMemberPath="Title"
-             BorderThickness="0" Margin="0,0,16,0" />
-    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-      <ContentControl x:Name="PageContent" Content="{Binding SelectedPage}" Focusable="False" />
-    </ScrollViewer>
+    <Border DockPanel.Dock="Left" Style="{StaticResource DialogPagePanel}" Width="160">
+      <ListBox x:Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" DisplayMemberPath="Title"
+               Style="{StaticResource DialogPageList}" />
+    </Border>
 
-    <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock x:Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
-                 Foreground="{DynamicResource ErrorTextBrush}"
-                 Visibility="{Binding Message, Converter={StaticResource Present}}" />
-      <StackPanel Grid.Column="1" Orientation="Horizontal">
-        <Button x:Name="OkButton" Content="{v:Loc Settings_Ok}" Command="{Binding OkCommand}" IsDefault="True" MinWidth="90" Margin="0,0,8,0" />
-        <Button Content="{v:Loc Settings_Cancel}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
-        <Button x:Name="ApplyButton" Content="{v:Loc Settings_Apply}" Command="{Binding ApplyCommand}" MinWidth="90" />
-      </StackPanel>
-    </Grid>
-  </Grid>
+    <Border Style="{StaticResource DialogContent}" Padding="0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+        <ContentControl x:Name="PageContent" Content="{Binding SelectedPage}" Focusable="False" />
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
 </Window>

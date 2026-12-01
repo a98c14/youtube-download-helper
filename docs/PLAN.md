@@ -777,14 +777,17 @@ own dictionaries in `App/Resources/Theme/` sit on top of it, merged in this orde
   `ErrorText`, `GroupLabel`, `BadgeText`, `NumberCell`, …).
 - `Icons.xaml`: 16×16 vector icons (`Icon*` geometries, 1.5px stroke) drawn with the `Icon`/`SmallIcon` path styles.
 - `Controls.xaml`: base control styles (`Button`, `TextBox`, `ComboBox`, `ToolBarButtonStyle`, `IconButtonStyle`,
-  `AccentButtonStyle`) and the `Table` (`DataGrid`) shared by the queue and the dialogs.
-- `Controls.Main.xaml`: the main window's styles (toolbar band and buttons, search box, sidebar, queue cells, progress
+  `AccentButtonStyle`), the toolbar band and its buttons (main window and Watchers window) and the `Table` (`DataGrid`)
+  shared by the queue and the dialogs.
+- `Controls.Main.xaml`: the main window's styles (search box, sidebar, queue cells, progress
   cell, details pane, status bar, banners). The progress fill follows the row's state: green while it runs or waits in
   the queue, yellow when paused, waiting or failed part way, blue when done.
 - `Controls.Dialogs.xaml`: the dialogs' styles: the common frame (`DialogContent` white area with 12px margins,
   `DialogFooter` `#F0F0F0` band with a top divider, `DialogButtons` bottom-right with `DialogPrimaryButton` (default +
   accent) then `DialogButton` (Cancel)), section headings and group boxes, error/warning messages with their icon, link
-  buttons, tinted pills and `DialogTable` (the `Table` in a 1px frame, read-only).
+  buttons, tinted pills, `DialogTable` (the `Table` in a 1px frame, read-only), the Settings page list (the sidebar's
+  look, `DialogPageList`) and the Watchers table's status texts. Every dialog (Add, picker, Settings, Watchers, watcher
+  editor) uses the common frame; `ThemeTests` checks it.
 
 **Views use theme keys only:** no literal colours, font sizes or icon fonts in a view, and no private copies of the
 shared text styles (a view may still set a margin). A new colour or style goes into the theme first. App tests check
