@@ -685,8 +685,15 @@ output is passed through untranslated (Details/Log only).
     broken and a fix hasn't reached Stable yet"); Roll back yt-dlp (asks first; `POST /tools/yt-dlp/rollback`).
   - Advanced: API port, copy API token, open data folder, open logs, **Export diagnostics** (zip of logs
     with cookies/token redacted, for helping friends remotely).
-- **First-run wizard:** Welcome → download folder → install tools (progress) → YouTube login (optional;
-  explains why it's needed for members-only and Premium) → start with Windows → done.
+- **First-run wizard:** Language (§7.5) → Welcome → download folder → install tools (progress) → YouTube login (optional;
+  explains why it's needed for members-only and Premium) → start with Windows (on by default) → done.
+  - Each page applies its choice on Next (the folder with PATCH /settings, start with Windows through IAutostart);
+    Skip, on the optional pages (folder, login, start with Windows), moves on without it. The language switches as soon
+    as it is picked. The tools page shows the engine's own first-start installs live (	ool.install,
+    	ools.changed) and never blocks Next: installs go on in the background; Try again is POST /tools/check.
+  - Shown instead of the main window while pp.json has no irstRunCompleted; Finish, and closing the wizard any
+    other way, set it (everything is also in Settings). A --minimized or toast launch does not show it; the first
+    window shown later (tray Open, a second launch) is the wizard.
 
 ### 7.3 Tray and notifications
 
@@ -778,7 +785,7 @@ cache\yt-dlp\       yt-dlp's private --cache-dir
 logs\               engine-*.log, app-*.log (rolling, 14 days), jobs\<itemId>-<attempt>.log
 app.json            the app's last UI language (§7.5; the engine's settings are the source of truth), the queue
                     table's columns, per watcher the newest item seen in its sidebar entry (§7.1), and when the
-                    last browser cookie refresh ran (§5.7)
+                    last browser cookie refresh ran (§5.7), and whether the first-run wizard ran (§7.2)
 ```
 
 Every table has an integer `id` (SQLite `AUTOINCREMENT`, so ids are never reused), `created_at` and `updated_at`;
@@ -837,8 +844,10 @@ Settings the user never changed are not stored, so they follow the current defau
     can be retried. One toast per new version. A build not installed by Velopack (development) never checks.
   - The banner's button and a click on the toast are the accept; Settings → Updates (#63) shows the app version and
     calls Check now on the same service.
-- **WebView2 runtime:** present on Windows 11 and on most Windows 10 machines. The wizard detects it and
-  runs the Evergreen bootstrapper if it's missing.
+- **WebView2 runtime:** present on Windows 11 and on most Windows 10 machines. The wizard's login page detects it
+  (IWebView2Runtime); when it is missing, Log in first downloads and runs Microsoft's Evergreen bootstrapper
+  (MicrosoftEdgeWebview2Setup.exe /silent /install, per user without admin rights), then opens the login window.
+  A failed install says so and points to the cookies.txt import; the page can be skipped.
 - **Autostart:** `HKCU\…\Run` → `…\current\YoutubeDownloadHelper.exe --minimized` (stable across updates).
 - **Uninstall:** Velopack deletes the whole install root. The `OnBeforeUninstallFastCallback` hook (killed after
   30 s, no UI; uninstall may be silent) removes the Run key and calls `ToastNotificationManagerCompat.Uninstall()`.

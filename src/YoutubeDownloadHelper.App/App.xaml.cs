@@ -3,6 +3,7 @@ using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using YoutubeDownloadHelper.App.Services;
+using YoutubeDownloadHelper.App.ViewModels;
 using YoutubeDownloadHelper.App.Views;
 
 namespace YoutubeDownloadHelper.App;
@@ -18,6 +19,8 @@ public partial class App : Application
     private MainWindow? _window;
     private EngineSession? _session;
     private TrayIcon? _tray;
+    private FirstRunWindow? _firstRun;
+    private bool _firstRunPending;
     private bool _exiting;
 
     public App(AppOptions options, AppPaths paths, SingleInstance instance, ILoggerFactory loggerFactory)
@@ -63,6 +66,7 @@ public partial class App : Application
             AppLog.ExitFailed(_logger, ex);
         }
 
+        _firstRun?.Close();
         if (_window is not null)
         {
             _window.AllowClose = true;
@@ -109,10 +113,12 @@ public partial class App : Application
         _tray = _services.GetRequiredService<TrayIcon>();
         _tray.Visible = true;
 
-        // --minimized (autostart) and a launch by a toast click start in the tray.
+        // --minimized (autostart) and a launch by a toast click start in the tray. The first-run wizard (PLAN.md §7.2)
+        // shows instead of the main window, the first time a window is shown: such a launch keeps it for later.
+        _firstRunPending = FirstRunViewModel.IsNeeded(_services.GetRequiredService<AppPreferencesStore>());
         if (!_options.Minimized && !_options.ToastActivated)
         {
-            _window.Show();
+            ShowWindow();
         }
 
         _instance.Activated += (_, _) => Dispatcher.BeginInvoke(ShowWindow);
@@ -129,10 +135,37 @@ public partial class App : Application
 
     private void ShowWindow()
     {
-        if (!_exiting)
+        if (_exiting)
+        {
+            return;
+        }
+
+        if (_firstRun is not null)
+        {
+            _firstRun.Activate();
+        }
+        else if (_firstRunPending && _services is not null)
+        {
+            ShowFirstRun(_services);
+        }
+        else
         {
             _window?.BringToFront();
         }
+    }
+
+    /// <summary>The first-run wizard; the main window shows once it is closed.</summary>
+    private void ShowFirstRun(ServiceProvider services)
+    {
+        _firstRunPending = false;
+        _firstRun = new FirstRunWindow(new FirstRunViewModel(services.GetRequiredService<FirstRunServices>()));
+        _firstRun.Closed += (_, _) =>
+        {
+            _firstRun = null;
+            ShowWindow();
+        };
+        _firstRun.Show();
+        _firstRun.Activate();
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
