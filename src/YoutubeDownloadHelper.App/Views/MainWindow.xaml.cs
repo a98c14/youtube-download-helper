@@ -157,7 +157,7 @@ public partial class MainWindow : Window
             menu.Items.Add(reset);
         };
 
-        var style = new Style(typeof(DataGridColumnHeader), TryFindResource("DefaultDataGridColumnHeaderStyle") as Style);
+        var style = new Style(typeof(DataGridColumnHeader), TryFindResource(typeof(DataGridColumnHeader)) as Style);
         style.Setters.Add(new Setter(ContextMenuProperty, menu));
         return style;
     }
@@ -384,7 +384,7 @@ public partial class MainWindow : Window
         protected override void OnRender(DrawingContext drawingContext)
         {
             ArgumentNullException.ThrowIfNull(drawingContext);
-            var brush = TryFindResource("AccentFillColorDefaultBrush") as Brush ?? SystemColors.HighlightBrush;
+            var brush = TryFindResource("AccentBrush") as Brush ?? SystemColors.HighlightBrush;
             drawingContext.DrawRectangle(brush, null, new Rect(0, Math.Max(_y - 1, 0), AdornedElement.RenderSize.Width, 2));
         }
     }

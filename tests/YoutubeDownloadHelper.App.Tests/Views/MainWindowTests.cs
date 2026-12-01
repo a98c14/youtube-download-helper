@@ -131,6 +131,7 @@ public sealed class MainWindowTests
 
     internal static void OnStaThread(Action test)
     {
+        AppTheme.EnsureLoaded();
         ExceptionDispatchInfo? failure = null;
         var thread = new Thread(() =>
         {

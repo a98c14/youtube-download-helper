@@ -123,6 +123,32 @@ engine and deletes the data folder. Requires PowerShell 7. `-Width/-Height` are 
 before shots). The before shots (`docs/screenshots/102/before-{main,settings,watchers,add}.png`) were taken on
 the Fluent theme with Windows in dark mode, Turkish UI.
 
+## Part 2: main window (done)
+
+- `MainWindow.xaml` sets `Style="{StaticResource AppWindow}"`; its local `Icons`, `Glyph`, `ToolbarLabel`, `Caption`,
+  `Value`, `Badge` and `RightAligned` (→ `NumberCell`) are gone. Only the converters and `RowMenu` stay local. No
+  Fluent key, glyph, literal colour or literal font size is left (sizes use `FontSizeLarge` or a theme style; the
+  monospace log boxes inherit 12px; the `Cascadia Mono, Consolas` family stays literal).
+- Icons per the glyph table; the banner dismiss buttons and the sidebar "manage watchers" button use
+  `IconButtonStyle` + `SmallIcon`. Sidebar headings use `GroupLabel`, counts `Secondary`, the error panel title
+  `PageHeader`. The `Opacity="0.7"` placeholders now use `TextSecondaryBrush`.
+- Banners get a 1px border (`Info/Warning/ErrorBorderBrush`; the two top banners only a bottom border), corner
+  radius 2 instead of 4/8. Attempt cards: `ContentBackgroundBrush` / `PaneBorderBrush`.
+- `MainWindow.xaml.cs`: the column header style is based on `TryFindResource(typeof(DataGridColumnHeader))`
+  (was Fluent's `DefaultDataGridColumnHeaderStyle`), the drag-drop insertion line uses `AccentBrush` (was
+  `AccentFillColorDefaultBrush`). No other C# in the app references Fluent keys or glyph code points.
+- Tests: views now need the theme as application resources, so `tests/.../Views/AppTheme.cs` creates a plain
+  `Application` once (on its own STA thread) with Aero + Colors + Typography + Icons + Controls, called from
+  `MainWindowTests.OnStaThread` (every window test goes through it). It deliberately omits `FluentAliases.xaml`,
+  so nothing changes there when part 3 deletes the aliases. App tests: 333/333 (also under tr-TR).
+- Screenshot (Release, 1200×720, Turkish) checked: all icons render, disabled toolbar buttons dimmed, status
+  colours readable.
+
+Remaining Fluent references (grep for the alias prefixes, `AccentFillColor`, `DynamicResource ToolBarButtonStyle`/
+`AccentButtonStyle`, `Segoe Fluent`/`MDL2`): `WatchersWindow.xaml` 9, `AddWindow.xaml` 6,
+`PlaylistPickerWindow.xaml` 6, `SettingsWindow.xaml` 5, `WatcherEditorWindow.xaml` 5, `FirstRunWindow.xaml` 4.
+None in C#. All temporary aliases are still needed by those views. None of those windows sets `AppWindow` yet.
+
 ## Problems / decisions for the orchestrator
 
 - **Contrast deviations from the spec table** (the issue says keep 4.5:1): success *text* is `#1E7B1E` (the spec's
@@ -132,4 +158,7 @@ the Fluent theme with Windows in dark mode, Turkish UI.
   (seen in a test capture after part 1: Aero controls, Fluent-era layout).
 - If a Debug app from `Start-DevApp.ps1` is already running, a Debug build fails on locked files: pass
   `-Configuration Release` to the screenshot script.
+- Since tests now have an `Application.Current` (owned by another thread), a test that runs the real dialog
+  services (`UserPrompts`, `I*Window` implementations: `Application.Current?.Windows` / `MainWindow`) on a test
+  thread would throw a cross-thread `InvalidOperationException` instead of seeing `null`. None does today.
 - Queued items show the URL as title (the engine resolves metadata only when an item starts); fine for screenshots.
