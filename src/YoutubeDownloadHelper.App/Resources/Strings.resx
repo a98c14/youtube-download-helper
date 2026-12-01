@@ -842,6 +842,46 @@
     <value>Araçlar güncellendi</value>
     <comment>Reason of an item event (engine code).</comment>
   </data>
+  <data name="Column_Duration" xml:space="preserve">
+    <value>Süre</value>
+    <comment>Table column (dialogs).</comment>
+  </data>
+  <data name="Column_Details" xml:space="preserve">
+    <value>Ayrıntı</value>
+    <comment>Table column (dialogs).</comment>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Ad</value>
+    <comment>Table column (dialogs).</comment>
+  </data>
+  <data name="Column_Includes" xml:space="preserve">
+    <value>İçerik</value>
+    <comment>Table column (Watchers): which parts of a channel it polls.</comment>
+  </data>
+  <data name="Column_Folder" xml:space="preserve">
+    <value>Klasör</value>
+    <comment>Table column (dialogs).</comment>
+  </data>
+  <data name="Column_Tool" xml:space="preserve">
+    <value>Araç</value>
+    <comment>Table column (Settings → Updates).</comment>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Sürüm</value>
+    <comment>Table column (Settings → Updates).</comment>
+  </data>
+  <data name="Settings_StartupGroup" xml:space="preserve">
+    <value>Başlangıç ve kapanış</value>
+    <comment>Settings → General group box.</comment>
+  </data>
+  <data name="Settings_ApiGroup" xml:space="preserve">
+    <value>API</value>
+    <comment>Settings → Advanced group box.</comment>
+  </data>
+  <data name="Account_CookiesGroup" xml:space="preserve">
+    <value>Çerez dosyası</value>
+    <comment>Settings → Account group box.</comment>
+  </data>
   <data name="Add_Title" xml:space="preserve">
     <value>İndirme ekle</value>
     <comment>The Add dialog&apos;s title.</comment>

@@ -7,19 +7,27 @@
     Uses a fresh data folder of its own (first run marked as done), so every run starts from the same state. It runs
     scripts/Start-DevApp.ps1 in a hidden PowerShell, queues https://fake.test/... URLs so the queue shows completed,
     failed, waiting, paused, downloading and queued items (unless -NoSampleItems), then captures each requested window
-    with PrintWindow into <OutputDir>/<Prefix><name>.png. Dialogs are opened through UI Automation (their toolbar
+    with PrintWindow into <OutputDir>/<Prefix><name>.png (the name in kebab case: settings-general.png). Dialogs are opened through UI Automation (their toolbar
     button) and closed again. The app and the engine it started are stopped at the end, and the data folder is deleted.
 
-    Window names: Main, Settings, Watchers, Add. Main and Settings are the ones the redesign issues compare.
+    Window names: Main, Settings, Watchers, Add, AddResults, Picker, PickerTabs, SettingsGeneral, SettingsDownloads,
+    SettingsAccount, SettingsUpdates, SettingsAdvanced, WatcherEditor. Main and Settings are the ones the redesign issues
+    compare. AddResults submits a valid, an already queued and an invalid line in the Add dialog and captures its
+    results; Picker opens a 30-video playlist (one entry already queued, so it shows the marker) and PickerTabs a channel
+    URL without a tab, both through the Add dialog. Settings<Page> selects that page of the Settings window. Watchers
+    and WatcherEditor first create three sample watchers; WatcherEditor presses Add in the Watchers window and looks up
+    a channel URL.
 
 .EXAMPLE
     ./scripts/Capture-Screenshots.ps1 -OutputDir docs/screenshots/102 -Prefix before-
     ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows Main, Settings, Watchers, Add -Language en -NoBuild
+    ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows AddResults, Picker, PickerTabs -NoSampleItems
 #>
 param(
     [string] $OutputDir = 'screenshots',
     [string] $Prefix = '',
-    [ValidateSet('Main', 'Settings', 'Watchers', 'Add')]
+    [ValidateSet('Main', 'Settings', 'Watchers', 'Add', 'AddResults', 'Picker', 'PickerTabs', 'SettingsGeneral', 'SettingsDownloads',
+        'SettingsAccount', 'SettingsUpdates', 'SettingsAdvanced', 'WatcherEditor')]
     [string[]] $Windows = @('Main', 'Settings'),
     # The UI language (tr or en); the app's default when omitted.
     [string] $Language,
@@ -174,7 +182,9 @@ function Wait-Until([scriptblock] $condition, [int] $seconds, [string] $what) {
 $dataRoot = Join-Path ([IO.Path]::GetTempPath()) "YoutubeDownloadHelper.Screenshots.$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
 New-Item -ItemType Directory -Force $dataRoot | Out-Null
 $preferences = @{ firstRunCompleted = $true }
-if ($Language) { $preferences.uiLanguage = $Language }
+# The engine's uiLanguage wins once the app connects (PLAN.md §7.5), so it is set there too, below.
+$culture = switch ($Language) { 'en' { 'en-US' } 'tr' { 'tr-TR' } default { $Language } }
+if ($Language) { $preferences.uiLanguage = $culture }
 $preferences | ConvertTo-Json | Set-Content (Join-Path $dataRoot 'app.json') -Encoding utf8NoBOM
 
 $devArgs = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'Start-DevApp.ps1'), '-DataRoot', $dataRoot, '-Configuration', $Configuration)
@@ -192,6 +202,9 @@ try {
     $info = Get-Content $discovery -Raw | ConvertFrom-Json
     $headers = @{ Authorization = "Bearer $($info.token)" }
     $api = "$($info.baseUrl)/api/v1"
+    if ($Language) {
+        Invoke-RestMethod -Method Patch -Uri "$api/settings" -Headers $headers -ContentType 'application/json' -Body (@{ uiLanguage = $culture } | ConvertTo-Json) | Out-Null
+    }
 
     $app = Wait-Until {
         Get-CimInstance Win32_Process -Filter "Name = 'YoutubeDownloadHelper.exe'" |
@@ -280,38 +293,141 @@ try {
         Write-Host "Scroll test: rows $($grid.GetCurrentPattern([System.Windows.Automation.GridPattern]::Pattern).Current.RowCount), 201 steps down $down ms, up $($watch.ElapsedMilliseconds) ms"
     }
     $toolbarKey = @{ Settings = 'Toolbar_Settings'; Watchers = 'Toolbar_Watchers'; Add = 'Toolbar_Add' }
-    $titleKey = @{ Settings = 'Settings_Title'; Watchers = 'Watchers_Title'; Add = 'Add_Title' }
+    $titleKey = @{ Settings = 'Settings_Title'; Watchers = 'Watchers_Title'; Add = 'Add_Title'; Picker = 'Picker_Title'; WatcherEditor = 'WatcherEditor_AddTitle' }
+    $settingsPages = @('SettingsGeneral', 'SettingsDownloads', 'SettingsAccount', 'SettingsUpdates', 'SettingsAdvanced')
 
-    foreach ($name in $Windows) {
-        $path = Join-Path $OutputDir "$Prefix$($name.ToLowerInvariant()).png"
-        if ($name -eq 'Main') {
-            Save-Window $main $path
-            continue
+    if ($Windows | Where-Object { $_ -in 'Watchers', 'WatcherEditor' }) {
+        # Sample watchers: a channel (videos and shorts), a playlist and a disabled playlist with a custom folder (FakeYtDlp
+        # has a single channel).
+        $samples = @(
+            @{ url = 'https://fake.test/channel/videos?title=City%20Walks&channel=City%20Walks'; include = @{ videos = $true; shorts = $true } }
+            @{ url = 'https://fake.test/playlist?id=PLjazzfavourites&count=5&title=Jazz%20favourites&channel=Jazz%20Club' }
+            @{ url = 'https://fake.test/playlist?id=PLworkshopnotes&count=3&title=Workshop%20Notes&channel=Workshop%20Notes'; enabled = $false; folderOverride = 'D:\Videos\Workshop' }
+        )
+        foreach ($sample in $samples) {
+            Invoke-RestMethod -Method Post -Uri "$api/watchers" -Headers $headers -ContentType 'application/json' -Body ($sample | ConvertTo-Json) | Out-Null
         }
+        Start-Sleep -Seconds 3
+    }
 
-        # The toolbar button is the parent of the text element showing its label.
+    function Find-Dialog([string] $titleKeyName, [IntPtr[]] $except) {
+        $titles = Get-Label $titleKeyName
+        Wait-Until {
+            [YdhCapture.Native]::Windows($appId) | Where-Object { $except -notcontains $_ -and $titles -contains [YdhCapture.Native]::Title($_) } |
+                Select-Object -First 1
+        } 20 "the $titleKeyName window"
+    }
+
+    function Close-Dialog([IntPtr] $hwnd) {
+        [YdhCapture.Native]::Close($hwnd)
+        Wait-Until { -not ([YdhCapture.Native]::Windows($appId) -contains $hwnd) } 10 'a dialog to close' | Out-Null
+    }
+
+    # Opens a dialog through its toolbar button (the parent of the text element showing its label).
+    function Open-Dialog([string] $name) {
         $labels = Get-Label $toolbarKey[$name]
         $text = $mainElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
             Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Text -and $labels -contains $_.Current.Name } |
             Select-Object -First 1
-        if (-not $text) { Write-Warning "No toolbar button for $name; skipped."; continue }
+        if (-not $text) { return $null }
         $button = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($text)
         while ($button -and $button.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) {
             $button = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($button)
         }
         $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-
-        $titles = Get-Label $titleKey[$name]
-        $dialog = Wait-Until {
-            [YdhCapture.Native]::Windows($appId) | Where-Object { $_ -ne $main -and $titles -contains [YdhCapture.Native]::Title($_) } |
-                Select-Object -First 1
-        } 15 "the $name window"
-        Start-Sleep -Milliseconds 1500
-        Save-Window $dialog $path
-        [YdhCapture.Native]::Close($dialog)
-        Wait-Until { -not ([YdhCapture.Native]::Windows($appId) -contains $dialog) } 10 "the $name window to close" | Out-Null
+        Find-Dialog $titleKey[$name] @($main)
     }
-}
+
+    function Find-ById([IntPtr] $hwnd, [string] $id) {
+        $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+        Wait-Until {
+            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
+        } 10 "the element '$id'"
+    }
+
+    # Types the URL lines into the Add dialog and presses Add (UI Automation invokes asynchronously, so a picker it
+    # opens doesn't block).
+    function Submit-Add([IntPtr] $add, [string[]] $lines) {
+        (Find-ById $add 'UrlBox').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($lines -join "`r`n")
+        (Find-ById $add 'AddButton').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
+
+    foreach ($name in $Windows) {
+        $path = Join-Path $OutputDir "$Prefix$(($name -creplace '(?<=[a-z])([A-Z])', '-$1').ToLowerInvariant()).png"
+        if ($name -eq 'Main') {
+            Save-Window $main $path
+            continue
+        }
+
+        $dialogName = if ($name -in 'AddResults', 'Picker', 'PickerTabs') { 'Add' }
+                      elseif ($name -in $settingsPages) { 'Settings' }
+                      elseif ($name -eq 'WatcherEditor') { 'Watchers' }
+                      else { $name }
+        $dialog = Open-Dialog $dialogName
+        if (-not $dialog) { Write-Warning "No toolbar button for $dialogName; skipped."; continue }
+
+        switch ($name) {
+            'AddResults' {
+                # A new video, one already in the queue (the URL queued here first) and a line that is no URL.
+                $queued = 'https://fake.test/success?id=fkaddqueued&title=Already%20queued%20video&channel=Fake%20Channel'
+                $body = @{ urls = @($queued); paused = $true } | ConvertTo-Json
+                Invoke-RestMethod -Method Post -Uri "$api/items" -Headers $headers -ContentType 'application/json' -Body $body | Out-Null
+                Submit-Add $dialog @(
+                    'https://fake.test/success?id=fkaddnew001&title=A%20new%20video%20to%20download&channel=Fake%20Channel',
+                    $queued,
+                    'hello world')
+                $addRoot = [System.Windows.Automation.AutomationElement]::FromHandle($dialog)
+                Wait-Until {
+                    $results = $addRoot.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'ResultList'))
+                    $results -and -not $results.Current.IsOffscreen
+                } 30 'the Add results' | Out-Null
+                Start-Sleep -Milliseconds 1500
+                Save-Window $dialog $path
+            }
+            { $_ -in 'Picker', 'PickerTabs' } {
+                $url = if ($name -eq 'Picker') { 'https://fake.test/playlist?count=30&title=Sample%20playlist&channel=Fake%20Channel' }
+                       else { 'https://fake.test/channel/tabs?title=Sample%20channel&channel=Sample%20channel' }
+                if ($name -eq 'Picker') {
+                    # Queue the playlist's third entry first, so the picker marks it.
+                    $resolved = Invoke-RestMethod -Method Post -Uri "$api/resolve" -Headers $headers -ContentType 'application/json' -Body (@{ url = $url } | ConvertTo-Json)
+                    $body = @{ urls = @($resolved.entries[2].url); paused = $true } | ConvertTo-Json
+                    Invoke-RestMethod -Method Post -Uri "$api/items" -Headers $headers -ContentType 'application/json' -Body $body | Out-Null
+                }
+                Submit-Add $dialog @($url)
+                $picker = Find-Dialog $titleKey.Picker @($main, $dialog)
+                Start-Sleep -Milliseconds 2000
+                Save-Window $picker $path
+                Close-Dialog $picker
+                Start-Sleep -Milliseconds 500
+            }
+            { $_ -in $settingsPages } {
+                # The page list's items are in the pages' order.
+                $list = Find-ById $dialog 'PageList'
+                $items = $list.FindAll([System.Windows.Automation.TreeScope]::Children,
+                    [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))
+                $items[[array]::IndexOf($settingsPages, $name)].GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+                Start-Sleep -Milliseconds 1500
+                Save-Window $dialog $path
+            }
+            'WatcherEditor' {
+                (Find-ById $dialog 'AddWatcherButton').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                $editor = Find-Dialog $titleKey.WatcherEditor @($main, $dialog)
+                (Find-ById $editor 'UrlBox').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(
+                    'https://fake.test/channel/videos?title=Stage%20Sessions&channel=Stage%20Sessions')
+                (Find-ById $editor 'LookUpButton').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+                Start-Sleep -Milliseconds 2500
+                Save-Window $editor $path
+                Close-Dialog $editor
+            }
+            default {
+                Start-Sleep -Milliseconds 1500
+                Save-Window $dialog $path
+            }
+        }
+        Close-Dialog $dialog
+    }}
 finally {
     # The app restarts a stopped engine, so it goes first.
     if ($app) { Stop-Process -Id $app.ProcessId -Force -ErrorAction SilentlyContinue }

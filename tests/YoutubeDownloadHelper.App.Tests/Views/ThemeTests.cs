@@ -97,6 +97,26 @@ public sealed partial class ThemeTests
         Assert.True(offenders.Count == 0, "Views must use the theme's keys:\n" + string.Join('\n', offenders));
     }
 
+    [Theory]
+    [InlineData("AddWindow")]
+    [InlineData("PlaylistPickerWindow")]
+    [InlineData("SettingsWindow")]
+    [InlineData("WatchersWindow")]
+    [InlineData("WatcherEditorWindow")]
+    public void Every_dialog_uses_the_common_frame(string view)
+    {
+        // #104: the white content area and the footer band with its buttons, from Controls.Dialogs.xaml.
+        var xaml = File.ReadAllText(Path.Combine(AppSource, "Views", view + ".xaml"));
+
+        foreach (var key in new[] { "DialogContent", "DialogFooter", "DialogButtons" })
+        {
+            Assert.Contains("{StaticResource " + key + "}", xaml, StringComparison.Ordinal);
+        }
+
+        Assert.Matches(@"Style=""\{StaticResource Dialog(Primary)?Button\}""", xaml);
+        Assert.DoesNotMatch(@"<Button(?![^>]*Style=)[^>]*IsDefault=""True""", xaml);
+    }
+
     [Fact]
     public async Task Every_window_uses_the_app_window_style_and_resolves_its_resources()
     {

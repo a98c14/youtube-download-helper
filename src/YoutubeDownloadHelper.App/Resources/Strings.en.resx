@@ -731,6 +731,36 @@
   <data name="tool.fixed" xml:space="preserve">
     <value>The tools were updated</value>
   </data>
+  <data name="Column_Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Column_Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Column_Includes" xml:space="preserve">
+    <value>Includes</value>
+  </data>
+  <data name="Column_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Column_Tool" xml:space="preserve">
+    <value>Tool</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Settings_StartupGroup" xml:space="preserve">
+    <value>Startup and exit</value>
+  </data>
+  <data name="Settings_ApiGroup" xml:space="preserve">
+    <value>API</value>
+  </data>
+  <data name="Account_CookiesGroup" xml:space="preserve">
+    <value>Cookies file</value>
+  </data>
   <data name="Add_Title" xml:space="preserve">
     <value>Add downloads</value>
   </data>

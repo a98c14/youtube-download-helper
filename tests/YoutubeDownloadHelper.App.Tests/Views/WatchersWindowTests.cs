@@ -69,7 +69,7 @@ public sealed class WatchersWindowTests
 
         var errors = BindingErrors.Record(() => MainWindowTests.OnStaThread(() => Shown(shell, new WatchersWindow(viewModel), window =>
         {
-            var list = (ListBox)window.FindName("WatcherList");
+            var list = (DataGrid)window.FindName("WatcherList");
             Assert.Equal(2, list.Items.Count);
             Assert.Equal(Visibility.Collapsed, ((TextBlock)window.FindName("EmptyText")).Visibility);
             Assert.False(((Button)window.FindName("EditWatcherButton")).IsEnabled);

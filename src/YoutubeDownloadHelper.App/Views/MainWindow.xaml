@@ -280,7 +280,7 @@
                       CanUserAddRows="False" CanUserDeleteRows="False"
                       CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
                       CanUserResizeRows="False"
-                      Style="{StaticResource QueueGrid}"
+                      Style="{StaticResource Table}"
                       ClipboardCopyMode="None"
                       EnableRowVirtualization="True" EnableColumnVirtualization="True"
                       VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
