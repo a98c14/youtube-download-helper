@@ -661,8 +661,8 @@ output is passed through untranslated (Details/Log only).
 
 - WATCHERS: one entry per watcher (channel name or playlist title) with its item count; selecting it shows the items
   it queued. "N new" counts the items it queued after the newest one the user has seen in its entry (kept in
-  `app.json`), so opening the entry clears it. A button next to the heading (and the toolbar's Watchers) opens the
-  Watchers window (§7.2).
+  `app.json`), so opening the entry clears it. A "Manage watchers…" link under the list (and the toolbar's Watchers)
+  opens the Watchers window (§7.2).
 - Row context menu: Open file, Open folder, Copy URL, Pause/Resume, Retry, Move to top/bottom, Remove,
   Remove and delete files.
 - Queue blocks show as a dismissible banner ("Waiting for network…", "Disk full — free up space or change
@@ -778,6 +778,9 @@ own dictionaries in `App/Resources/Theme/` sit on top of it, merged in this orde
 - `Icons.xaml`: 16×16 vector icons (`Icon*` geometries, 1.5px stroke) drawn with the `Icon`/`SmallIcon` path styles.
 - `Controls.xaml`: base control styles (`Button`, `TextBox`, `ComboBox`, `ToolBarButtonStyle`, `IconButtonStyle`,
   `AccentButtonStyle`).
+- `Controls.Main.xaml`: the main window's styles (toolbar band and buttons, search box, sidebar, queue table, progress
+  cell, details pane, status bar, banners). The progress fill follows the row's state: green while it runs or waits in
+  the queue, yellow when paused, waiting or failed part way, blue when done.
 
 **Views use theme keys only:** no literal colours, font sizes or icon fonts in a view, and no private copies of the
 shared text styles (a view may still set a margin). A new colour or style goes into the theme first. App tests check
@@ -806,7 +809,7 @@ font sizes in views.
 All text colours pass 4.5:1 on their background; keep it that way when a value changes. Two values differ from the
 design canvas for that reason: success **text** is `#1E7B1E` (the canvas's `#2FA82F` is 3.1:1 on white; it stays for
 fills, dots and progress), and the primary button is the darker `#2677C9`→`#1D69B6` gradient instead of flat `#2A7FD4`
-(white on `#2A7FD4` is 4.1:1).
+(white on `#2A7FD4` is 4.1:1). For the same reason the sidebar's "N new" pill is `#1F6FBF` (white 10px text, 5.1:1).
 
 ---
 

@@ -157,7 +157,7 @@ public partial class MainWindow : Window
             menu.Items.Add(reset);
         };
 
-        var style = new Style(typeof(DataGridColumnHeader), TryFindResource(typeof(DataGridColumnHeader)) as Style);
+        var style = new Style(typeof(DataGridColumnHeader), TryFindResource("QueueColumnHeader") as Style);
         style.Setters.Add(new Setter(ContextMenuProperty, menu));
         return style;
     }

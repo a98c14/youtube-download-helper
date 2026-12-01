@@ -151,6 +151,22 @@ public sealed partial class ThemeTests
                         }
                     }
 
+                    // The theme's own styles and templates (e.g. Controls.Main.xaml's queue table) refer to keys through
+                    // DynamicResource, which fails silently; every key they use resolves from a window too.
+                    if (string.Equals(name, nameof(MainWindow), StringComparison.Ordinal))
+                    {
+                        foreach (var file in Directory.EnumerateFiles(Path.Combine(AppSource, "Resources", "Theme"), "*.xaml"))
+                        {
+                            foreach (var key in ResourceReference().Matches(File.ReadAllText(file)).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal))
+                            {
+                                if (window.TryFindResource(key) is null)
+                                {
+                                    problems.Add($"{Path.GetFileName(file)}: resource '{key}' not found");
+                                }
+                            }
+                        }
+                    }
+
                     window.Close();
                 }
             });

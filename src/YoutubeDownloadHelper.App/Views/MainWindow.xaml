@@ -17,50 +17,62 @@
     <v:PresentToVisibilityConverter x:Key="Present" />
 
     <ContextMenu x:Key="RowMenu">
-      <MenuItem Header="{v:Loc Menu_OpenFile}" Command="{Binding Queue.OpenFileCommand}" />
-      <MenuItem Header="{v:Loc Menu_OpenFolder}" Command="{Binding Queue.OpenFolderCommand}" />
-      <MenuItem Header="{v:Loc Menu_CopyUrl}" Command="{Binding Queue.CopyUrlCommand}" InputGestureText="Ctrl+C" />
+      <MenuItem Header="{v:Loc Menu_OpenFile}" Command="{Binding Queue.OpenFileCommand}">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconOpenFile}" /></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{v:Loc Menu_OpenFolder}" Command="{Binding Queue.OpenFolderCommand}">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconOpenFolder}" /></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{v:Loc Menu_CopyUrl}" Command="{Binding Queue.CopyUrlCommand}" InputGestureText="Ctrl+C">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconCopyLink}" /></MenuItem.Icon>
+      </MenuItem>
       <Separator />
-      <MenuItem Header="{v:Loc Menu_Pause}" Command="{Binding Queue.PauseCommand}" />
-      <MenuItem Header="{v:Loc Menu_Resume}" Command="{Binding Queue.ResumeCommand}" />
-      <MenuItem Header="{v:Loc Menu_Retry}" Command="{Binding Queue.RetryCommand}" />
+      <MenuItem Header="{v:Loc Menu_Pause}" Command="{Binding Queue.PauseCommand}">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconPause}" Stroke="{DynamicResource IconPauseBrush}" /></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{v:Loc Menu_Resume}" Command="{Binding Queue.ResumeCommand}">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconResume}" Stroke="{DynamicResource SuccessBrush}" /></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{v:Loc Menu_Retry}" Command="{Binding Queue.RetryCommand}">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconRetry}" /></MenuItem.Icon>
+      </MenuItem>
       <Separator />
-      <MenuItem Header="{v:Loc Menu_MoveTop}" Command="{Binding Queue.MoveToTopCommand}" />
-      <MenuItem Header="{v:Loc Menu_MoveBottom}" Command="{Binding Queue.MoveToBottomCommand}" />
+      <MenuItem Header="{v:Loc Menu_MoveTop}" Command="{Binding Queue.MoveToTopCommand}">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconMoveTop}" /></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{v:Loc Menu_MoveBottom}" Command="{Binding Queue.MoveToBottomCommand}">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconMoveBottom}" /></MenuItem.Icon>
+      </MenuItem>
       <Separator />
-      <MenuItem Header="{v:Loc Menu_Remove}" Command="{Binding Queue.RemoveCommand}" InputGestureText="Del" />
+      <MenuItem Header="{v:Loc Menu_Remove}" Command="{Binding Queue.RemoveCommand}" InputGestureText="Del">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconRemove}" Stroke="{DynamicResource ErrorBrush}" /></MenuItem.Icon>
+      </MenuItem>
       <MenuItem Header="{v:Loc Menu_RemoveAndDelete}" Command="{Binding Queue.RemoveAndDeleteFilesCommand}" InputGestureText="Shift+Del" />
     </ContextMenu>
   </Window.Resources>
 
   <DockPanel>
-    <!-- Status bar (PLAN.md §7.1): engine connection, total speed, yt-dlp version. -->
-    <StatusBar DockPanel.Dock="Bottom" Padding="8,2">
-      <StatusBarItem>
+    <!-- Status bar (PLAN.md §7.1): engine state, yt-dlp version | total speed, YouTube login, language. The spacer is
+         the panel's last child, so the right-hand cells dock right in reverse order. -->
+    <StatusBar DockPanel.Dock="Bottom" Style="{StaticResource MainStatusBar}">
+      <StatusBarItem Style="{StaticResource StatusBarCell}">
         <StackPanel Orientation="Horizontal">
-          <Ellipse Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center">
-            <Ellipse.Style>
-              <Style TargetType="Ellipse">
-                <Setter Property="Fill" Value="{DynamicResource NeutralBrush}" />
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding Status}" Value="Connected">
-                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
-                  </DataTrigger>
-                  <DataTrigger Binding="{Binding Status}" Value="Reconnecting">
-                    <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
-                  </DataTrigger>
-                  <DataTrigger Binding="{Binding Status}" Value="Failed">
-                    <Setter Property="Fill" Value="{DynamicResource ErrorBrush}" />
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </Ellipse.Style>
-          </Ellipse>
-          <TextBlock x:Name="ConnectionStatus" Text="{Binding ConnectionText}" />
+          <Ellipse Style="{StaticResource EngineStatusDot}" />
+          <TextBlock x:Name="ConnectionStatus" Text="{Binding ConnectionText}" VerticalAlignment="Center" />
         </StackPanel>
       </StatusBarItem>
-      <Separator />
-      <StatusBarItem Visibility="{Binding ShowAuth, Converter={StaticResource Visible}}">
+      <StatusBarItem Style="{StaticResource StatusBarCell}">
+        <TextBlock Text="{Binding YtDlpText}" />
+      </StatusBarItem>
+      <StatusBarItem DockPanel.Dock="Right" Style="{StaticResource StatusBarEndCell}">
+        <ComboBox ItemsSource="{Binding Languages, Mode=OneTime}"
+                  SelectedItem="{Binding SelectedLanguage}"
+                  DisplayMemberPath="NativeName"
+                  ToolTip="{v:Loc Status_Language}" AutomationProperties.Name="{v:Loc Status_Language}"
+                  Style="{StaticResource StatusBarComboBox}" />
+      </StatusBarItem>
+      <StatusBarItem DockPanel.Dock="Right" Style="{StaticResource StatusBarCell}"
+                     Visibility="{Binding ShowAuth, Converter={StaticResource Visible}}">
         <TextBlock x:Name="AuthStatus" ToolTip="{Binding AuthMessage}">
           <Run Text="{Binding AuthText, Mode=OneWay}" />
           <InlineUIContainer BaselineAlignment="Center">
@@ -70,44 +82,30 @@
           </InlineUIContainer>
         </TextBlock>
       </StatusBarItem>
-      <Separator Visibility="{Binding ShowAuth, Converter={StaticResource Visible}}" />
-      <StatusBarItem Visibility="{Binding ShowMain, Converter={StaticResource Visible}}">
-        <TextBlock x:Name="TotalSpeed" Text="{Binding Queue.TotalSpeedText}" MinWidth="90" />
+      <StatusBarItem DockPanel.Dock="Right" Style="{StaticResource StatusBarCell}"
+                     Visibility="{Binding ShowMain, Converter={StaticResource Visible}}">
+        <TextBlock x:Name="TotalSpeed" Text="{Binding Queue.TotalSpeedText}" Typography.NumeralAlignment="Tabular" />
       </StatusBarItem>
-      <Separator Visibility="{Binding ShowMain, Converter={StaticResource Visible}}" />
-      <StatusBarItem>
-        <TextBlock Text="{Binding YtDlpText}" />
-      </StatusBarItem>
-      <StatusBarItem HorizontalAlignment="Right">
-        <StackPanel Orientation="Horizontal">
-          <TextBlock Text="{v:Loc Status_Language}" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <ComboBox ItemsSource="{Binding Languages, Mode=OneTime}"
-                    SelectedItem="{Binding SelectedLanguage}"
-                    DisplayMemberPath="NativeName"
-                    MinWidth="110" />
-        </StackPanel>
-      </StatusBarItem>
+      <StatusBarItem Style="{StaticResource StatusBarEndCell}" />
     </StatusBar>
 
     <!-- Connection lost: "Reconnecting…" (PLAN.md §7.4). -->
-    <Border DockPanel.Dock="Top"
-            Visibility="{Binding ShowReconnectBanner, Converter={StaticResource Visible}}"
-            Background="{DynamicResource WarningBackgroundBrush}"
-            BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="0,0,0,1"
-            Padding="12,8">
-      <TextBlock Text="{Binding ReconnectText}" TextWrapping="Wrap" />
+    <Border DockPanel.Dock="Top" Style="{StaticResource WarningBanner}"
+            Visibility="{Binding ShowReconnectBanner, Converter={StaticResource Visible}}">
+      <DockPanel>
+        <Path Style="{StaticResource WarningBannerIcon}" />
+        <TextBlock Text="{Binding ReconnectText}" Style="{StaticResource BannerText}" />
+      </DockPanel>
     </Border>
 
     <!-- App update (PLAN.md §9): "Restart to update". -->
-    <Border DockPanel.Dock="Top" x:Name="UpdateBanner"
-            Visibility="{Binding ShowUpdateBanner, Converter={StaticResource Visible}}"
-            Background="{DynamicResource InfoBackgroundBrush}"
-            BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="0,0,0,1"
-            Padding="12,6">
+    <Border DockPanel.Dock="Top" x:Name="UpdateBanner" Style="{StaticResource InfoBanner}"
+            Visibility="{Binding ShowUpdateBanner, Converter={StaticResource Visible}}">
       <DockPanel>
+        <Path Style="{StaticResource InfoBannerIcon}" />
         <Button DockPanel.Dock="Right" x:Name="InstallUpdateButton" Content="{v:Loc Banner_RestartToUpdate}"
-                Command="{Binding InstallUpdateCommand}" Margin="8,0,0,0" Padding="10,2" />
-        <TextBlock Text="{Binding UpdateText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                Command="{Binding InstallUpdateCommand}" Margin="8,0,0,0" />
+        <TextBlock Text="{Binding UpdateText}" Style="{StaticResource BannerText}" />
       </DockPanel>
     </Border>
 
@@ -121,125 +119,95 @@
           <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Toolbar. -->
-        <Grid Grid.Row="0" Margin="8,6">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Button x:Name="AddButton" Command="{Binding AddCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" Padding="10,5">
-              <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconAdd}" />
-                <TextBlock Text="{v:Loc Toolbar_Add}" Style="{StaticResource ToolbarLabel}" />
-              </StackPanel>
-            </Button>
-            <Button Command="{Binding Queue.ResumeCommand}" Style="{StaticResource ToolBarButtonStyle}" Padding="8,5">
-              <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconResume}" />
-                <TextBlock Text="{v:Loc Toolbar_Resume}" Style="{StaticResource ToolbarLabel}" />
-              </StackPanel>
-            </Button>
-            <Button Command="{Binding Queue.PauseCommand}" Style="{StaticResource ToolBarButtonStyle}" Padding="8,5">
-              <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconPause}" />
-                <TextBlock Text="{v:Loc Toolbar_Pause}" Style="{StaticResource ToolbarLabel}" />
-              </StackPanel>
-            </Button>
-            <Button Command="{Binding Queue.RemoveCommand}" Style="{StaticResource ToolBarButtonStyle}" Padding="8,5">
-              <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconRemove}" />
-                <TextBlock Text="{v:Loc Toolbar_Remove}" Style="{StaticResource ToolbarLabel}" />
-              </StackPanel>
-            </Button>
-            <Border Width="1" Margin="6,4" Background="{DynamicResource DividerBrush}" />
-            <Button Command="{Binding Queue.MoveToTopCommand}" Style="{StaticResource ToolBarButtonStyle}" Padding="8,5">
-              <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconMoveTop}" />
-                <TextBlock Text="{v:Loc Toolbar_Top}" Style="{StaticResource ToolbarLabel}" />
-              </StackPanel>
-            </Button>
-            <Button Command="{Binding Queue.MoveToBottomCommand}" Style="{StaticResource ToolBarButtonStyle}" Padding="8,5">
-              <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconMoveBottom}" />
-                <TextBlock Text="{v:Loc Toolbar_Bottom}" Style="{StaticResource ToolbarLabel}" />
-              </StackPanel>
-            </Button>
-            <Border Width="1" Margin="6,4" Background="{DynamicResource DividerBrush}" />
-            <Button x:Name="WatchersButton" Command="{Binding OpenWatchersCommand}" Style="{StaticResource ToolBarButtonStyle}" Padding="8,5">
-              <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconWatchers}" />
-                <TextBlock Text="{v:Loc Toolbar_Watchers}" Style="{StaticResource ToolbarLabel}" />
-              </StackPanel>
-            </Button>
-            <Button Command="{Binding OpenSettingsCommand}" Style="{StaticResource ToolBarButtonStyle}" Padding="8,5">
-              <StackPanel Orientation="Horizontal">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconSettings}" />
-                <TextBlock Text="{v:Loc Toolbar_Settings}" Style="{StaticResource ToolbarLabel}" />
-              </StackPanel>
-            </Button>
-          </WrapPanel>
-
-          <Grid Grid.Column="1" Width="260" VerticalAlignment="Center">
-            <TextBox x:Name="SearchBox"
-                     Text="{Binding Queue.SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}"
-                     Padding="30,5,8,5" />
-            <Path Style="{StaticResource Icon}" Data="{StaticResource IconSearch}" Margin="9,0,0,0" HorizontalAlignment="Left"
-                  IsHitTestVisible="False" Stroke="{DynamicResource TextSecondaryBrush}" />
-            <TextBlock Text="{v:Loc Toolbar_Search}" Margin="31,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                       Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis">
-              <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                  <Setter Property="Visibility" Value="Collapsed" />
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
-                      <Setter Property="Visibility" Value="Visible" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </TextBlock.Style>
-            </TextBlock>
-          </Grid>
-        </Grid>
+        <!-- Toolbar: Add | Resume Pause Remove | Top Bottom | Watchers Settings, search on the right. -->
+        <Border Grid.Row="0" Style="{StaticResource ToolbarBand}">
+          <DockPanel>
+            <TextBox DockPanel.Dock="Right" x:Name="SearchBox" Style="{StaticResource SearchBox}" Tag="{v:Loc Toolbar_Search}"
+                     AutomationProperties.Name="{v:Loc Toolbar_Search}"
+                     Text="{Binding Queue.SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}" />
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="AddButton" Command="{Binding AddCommand}" Style="{StaticResource MainToolbarButton}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{StaticResource Icon}" Data="{StaticResource IconAdd}" Stroke="{DynamicResource AccentBrush}" />
+                  <TextBlock Text="{v:Loc Toolbar_Add}" Style="{StaticResource ToolbarLabel}" />
+                </StackPanel>
+              </Button>
+              <Border Style="{StaticResource ToolbarSeparator}" />
+              <Button Command="{Binding Queue.ResumeCommand}" Style="{StaticResource MainToolbarButton}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{StaticResource Icon}" Data="{StaticResource IconResume}" Stroke="{DynamicResource SuccessBrush}" />
+                  <TextBlock Text="{v:Loc Toolbar_Resume}" Style="{StaticResource ToolbarLabel}" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding Queue.PauseCommand}" Style="{StaticResource MainToolbarButton}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{StaticResource Icon}" Data="{StaticResource IconPause}" Stroke="{DynamicResource IconPauseBrush}" />
+                  <TextBlock Text="{v:Loc Toolbar_Pause}" Style="{StaticResource ToolbarLabel}" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding Queue.RemoveCommand}" Style="{StaticResource MainToolbarButton}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{StaticResource Icon}" Data="{StaticResource IconRemove}" Stroke="{DynamicResource ErrorBrush}" />
+                  <TextBlock Text="{v:Loc Toolbar_Remove}" Style="{StaticResource ToolbarLabel}" />
+                </StackPanel>
+              </Button>
+              <Border Style="{StaticResource ToolbarSeparator}" />
+              <Button Command="{Binding Queue.MoveToTopCommand}" Style="{StaticResource MainToolbarButton}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{StaticResource Icon}" Data="{StaticResource IconMoveTop}" Stroke="{DynamicResource IconNeutralBrush}" />
+                  <TextBlock Text="{v:Loc Toolbar_Top}" Style="{StaticResource ToolbarLabel}" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding Queue.MoveToBottomCommand}" Style="{StaticResource MainToolbarButton}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{StaticResource Icon}" Data="{StaticResource IconMoveBottom}" Stroke="{DynamicResource IconNeutralBrush}" />
+                  <TextBlock Text="{v:Loc Toolbar_Bottom}" Style="{StaticResource ToolbarLabel}" />
+                </StackPanel>
+              </Button>
+              <Border Style="{StaticResource ToolbarSeparator}" />
+              <Button x:Name="WatchersButton" Command="{Binding OpenWatchersCommand}" Style="{StaticResource MainToolbarButton}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{StaticResource Icon}" Data="{StaticResource IconWatchers}" Stroke="{DynamicResource IconNeutralBrush}" />
+                  <TextBlock Text="{v:Loc Toolbar_Watchers}" Style="{StaticResource ToolbarLabel}" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding OpenSettingsCommand}" Style="{StaticResource MainToolbarButton}">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{StaticResource Icon}" Data="{StaticResource IconSettings}" Stroke="{DynamicResource IconNeutralBrush}" />
+                  <TextBlock Text="{v:Loc Toolbar_Settings}" Style="{StaticResource ToolbarLabel}" />
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+          </DockPanel>
+        </Border>
 
         <!-- A command that failed. -->
-        <Border Grid.Row="1" Margin="8,0,8,6" Padding="12,6" CornerRadius="2" BorderThickness="1"
-                Background="{DynamicResource ErrorBackgroundBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}"
+        <Border Grid.Row="1" Style="{StaticResource ErrorBanner}"
                 Visibility="{Binding Queue.Notice, Converter={StaticResource Present}}">
           <DockPanel>
+            <Path Style="{StaticResource ErrorBannerIcon}" />
             <Button DockPanel.Dock="Right" Command="{Binding Queue.DismissNoticeCommand}" ToolTip="{v:Loc Banner_Dismiss}"
                     Style="{StaticResource IconButtonStyle}">
               <Path Style="{StaticResource SmallIcon}" Data="{StaticResource IconClose}" />
             </Button>
-            <TextBlock x:Name="NoticeText" Text="{Binding Queue.Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <TextBlock x:Name="NoticeText" Text="{Binding Queue.Notice}" Style="{StaticResource BannerText}" />
           </DockPanel>
         </Border>
 
         <!-- Queue blocks (PLAN.md §7.1): dismissible banners. -->
-        <ItemsControl Grid.Row="2" x:Name="BlockBanners" ItemsSource="{Binding Blocks.Banners}" Margin="8,0">
+        <ItemsControl Grid.Row="2" x:Name="BlockBanners" ItemsSource="{Binding Blocks.Banners}">
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:BlockBannerViewModel">
-              <Border Margin="0,0,0,6" Padding="12,6" CornerRadius="2" BorderThickness="1">
-                <Border.Style>
-                  <Style TargetType="Border">
-                    <Setter Property="Background" Value="{DynamicResource InfoBackgroundBrush}" />
-                    <Setter Property="BorderBrush" Value="{DynamicResource InfoBorderBrush}" />
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding IsWarning}" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource WarningBackgroundBrush}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </Border.Style>
+              <Border Style="{StaticResource BlockBanner}">
                 <DockPanel>
+                  <Path Style="{StaticResource BlockBannerIcon}" />
                   <Button DockPanel.Dock="Right" Command="{Binding DismissCommand}" ToolTip="{v:Loc Banner_Dismiss}"
                           Style="{StaticResource IconButtonStyle}">
                     <Path Style="{StaticResource SmallIcon}" Data="{StaticResource IconClose}" />
                   </Button>
                   <Button DockPanel.Dock="Right" Content="{v:Loc Block_ResumeAll}" Command="{Binding ResumeAllCommand}" Margin="0,0,8,0"
                           Visibility="{Binding CanResumeAll, Converter={StaticResource Visible}}" />
-                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Text}" Style="{StaticResource BannerText}" />
                 </DockPanel>
               </Border>
             </DataTemplate>
@@ -248,64 +216,56 @@
 
         <Grid Grid.Row="3">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="190" MinWidth="140" MaxWidth="400" />
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="196" MinWidth="140" MaxWidth="400" />
             <ColumnDefinition Width="*" MinWidth="300" />
           </Grid.ColumnDefinitions>
 
           <!-- Sidebar: status filters with counts, then the watchers with their counts and new counts. -->
-          <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-            <StackPanel x:Name="Sidebar" Margin="8,4,4,8">
-              <TextBlock Text="{v:Loc Sidebar_Status}" Style="{StaticResource GroupLabel}" Margin="10,4,0,4" />
-              <ListBox x:Name="StatusFilters" ItemsSource="{Binding Queue.Filters}" SelectedItem="{Binding Queue.SelectedStatusFilter}"
-                       Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch">
-                <ListBox.ItemTemplate>
-                  <DataTemplate DataType="vm:SidebarFilterViewModel">
-                    <Grid>
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{Binding Count}" Margin="8,0,0,0" Style="{StaticResource Secondary}" />
-                    </Grid>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
+          <Border Grid.Column="0" Style="{StaticResource SidebarPanel}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel x:Name="Sidebar" Margin="0,8">
+                <TextBlock Text="{v:Loc Sidebar_Status}" Style="{StaticResource SidebarGroupLabel}" />
+                <ListBox x:Name="StatusFilters" ItemsSource="{Binding Queue.Filters}" SelectedItem="{Binding Queue.SelectedStatusFilter}"
+                         Style="{StaticResource SidebarList}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:SidebarFilterViewModel">
+                      <DockPanel>
+                        <Ellipse Style="{StaticResource SidebarStatusDot}" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource SidebarCount}" />
+                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
 
-              <DockPanel Margin="10,12,0,4">
-                <Button x:Name="ManageWatchersButton" DockPanel.Dock="Right" Command="{Binding OpenWatchersCommand}"
-                        ToolTip="{v:Loc Sidebar_ManageWatchers}" Style="{StaticResource IconButtonStyle}">
-                  <Path Style="{StaticResource SmallIcon}" Data="{StaticResource IconSettings}" />
-                </Button>
-                <TextBlock Text="{v:Loc Sidebar_Watchers}" Style="{StaticResource GroupLabel}" />
-              </DockPanel>
-              <ListBox x:Name="WatcherFilters" ItemsSource="{Binding Queue.WatcherFilters}" SelectedItem="{Binding Queue.SelectedWatcherFilter}"
-                       Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
-                       Visibility="{Binding Queue.HasWatchers, Converter={StaticResource Visible}}">
-                <ListBox.ItemTemplate>
-                  <DataTemplate DataType="vm:SidebarFilterViewModel">
-                    <Grid>
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{Binding NewText}" Margin="8,0,0,0" FontWeight="SemiBold"
-                                 Foreground="{DynamicResource LinkBrush}"
-                                 Visibility="{Binding HasNew, Converter={StaticResource Visible}}" />
-                      <TextBlock Grid.Column="2" Text="{Binding Count}" Margin="8,0,0,0" Style="{StaticResource Secondary}" />
-                    </Grid>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-            </StackPanel>
-          </ScrollViewer>
+                <TextBlock Text="{v:Loc Sidebar_Watchers}" Style="{StaticResource SidebarGroupLabel}" Margin="12,12,12,3" />
+                <ListBox x:Name="WatcherFilters" ItemsSource="{Binding Queue.WatcherFilters}" SelectedItem="{Binding Queue.SelectedWatcherFilter}"
+                         Style="{StaticResource SidebarList}"
+                         Visibility="{Binding Queue.HasWatchers, Converter={StaticResource Visible}}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:SidebarFilterViewModel">
+                      <DockPanel>
+                        <Path Style="{StaticResource SidebarWatcherIcon}" Data="{StaticResource IconWatchers}" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource SidebarCount}" />
+                        <Border DockPanel.Dock="Right" Style="{StaticResource NewPill}"
+                                Visibility="{Binding HasNew, Converter={StaticResource Visible}}">
+                          <TextBlock Text="{Binding NewText}" Style="{StaticResource NewPillText}" />
+                        </Border>
+                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Style="{StaticResource SidebarLink}">
+                  <Hyperlink x:Name="ManageWatchersLink" Command="{Binding OpenWatchersCommand}"><Run Text="{v:Loc Sidebar_ManageWatchers}" /></Hyperlink>
+                </TextBlock>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
 
-          <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="Transparent" />
+          <GridSplitter Grid.Column="0" Style="{StaticResource SidebarSplitter}" />
 
-          <Grid Grid.Column="2" Margin="0,0,8,0">
+          <Grid Grid.Column="1">
             <Grid.RowDefinitions>
               <RowDefinition Height="*" MinHeight="120" />
               <RowDefinition Height="Auto" />
@@ -320,7 +280,7 @@
                       CanUserAddRows="False" CanUserDeleteRows="False"
                       CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
                       CanUserResizeRows="False"
-                      HeadersVisibility="Column" GridLinesVisibility="None"
+                      Style="{StaticResource QueueGrid}"
                       ClipboardCopyMode="None"
                       EnableRowVirtualization="True" EnableColumnVirtualization="True"
                       VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
@@ -336,45 +296,19 @@
                 <DataGridTextColumn Header="{v:Loc Column_Position}" SortMemberPath="Position" Binding="{Binding PositionText, Mode=OneWay}"
                                     Width="48" MinWidth="36" ElementStyle="{StaticResource NumberCell}" />
                 <DataGridTextColumn Header="{v:Loc Column_Title}" SortMemberPath="Title" Binding="{Binding Title, Mode=OneWay}"
-                                    Width="*" MinWidth="120">
-                  <DataGridTextColumn.ElementStyle>
-                    <Style TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
-                      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                      <Setter Property="ToolTip" Value="{Binding Title, Mode=OneWay}" />
-                    </Style>
-                  </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
+                                    Width="*" MinWidth="120" ElementStyle="{StaticResource QueueTitleText}" />
                 <DataGridTextColumn Header="{v:Loc Column_Channel}" SortMemberPath="Channel" Binding="{Binding Channel, Mode=OneWay}"
                                     Width="120" MinWidth="50" />
                 <DataGridTextColumn Header="{v:Loc Column_Status}" SortMemberPath="Status" Binding="{Binding StatusText, Mode=OneWay}"
-                                    Width="130" MinWidth="60">
-                  <DataGridTextColumn.ElementStyle>
-                    <Style TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
-                      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                      <Setter Property="ToolTip" Value="{Binding ErrorText, Mode=OneWay}" />
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasError, Mode=OneWay}" Value="True">
-                          <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding IsWaiting, Mode=OneWay}" Value="True">
-                          <Setter Property="Foreground" Value="{DynamicResource WaitingTextBrush}" />
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
+                                    Width="130" MinWidth="60" ElementStyle="{StaticResource QueueStatusText}" />
                 <DataGridTemplateColumn Header="{v:Loc Column_Progress}" SortMemberPath="Progress" Width="130" MinWidth="70">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate DataType="vm:QueueItemViewModel">
-                      <Grid Margin="6,0" VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="40" />
-                        </Grid.ColumnDefinitions>
-                        <ProgressBar Minimum="0" Maximum="100" VerticalAlignment="Center"
+                      <Grid VerticalAlignment="Center">
+                        <ProgressBar Style="{StaticResource QueueProgressBar}"
                                      Value="{Binding ProgressValue, Mode=OneWay}"
                                      IsIndeterminate="{Binding IsProgressIndeterminate, Mode=OneWay}" />
-                        <TextBlock Grid.Column="1" Text="{Binding ProgressText, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ProgressText, Mode=OneWay}" Style="{StaticResource ProgressText}" />
                       </Grid>
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
@@ -399,28 +333,34 @@
                        Foreground="{DynamicResource TextSecondaryBrush}" IsHitTestVisible="False" TextWrapping="Wrap" Margin="24"
                        Visibility="{Binding Queue.ShowNoMatch, Converter={StaticResource Visible}}" />
 
-            <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="Transparent" />
+            <GridSplitter Grid.Row="1" Style="{StaticResource DetailsSplitter}" />
 
-            <!-- Details pane (PLAN.md §7.1): General, Attempts & errors, Log. -->
-            <Grid Grid.Row="2" Margin="0,0,0,8">
+            <!-- Details pane (PLAN.md §7.1): Windows 7 tabs General, Attempts & errors, Log on the window-grey strip. -->
+            <Border Grid.Row="2" Style="{StaticResource DetailsPane}">
+              <Grid>
               <TextBlock Text="{Binding Details.PlaceholderText}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"
                          Visibility="{Binding Details.HasItem, Converter={StaticResource Hidden}}" />
-              <TabControl x:Name="DetailsTabs" Visibility="{Binding Details.HasItem, Converter={StaticResource Visible}}">
+              <TabControl x:Name="DetailsTabs" Style="{StaticResource DetailsTabs}" Visibility="{Binding Details.HasItem, Converter={StaticResource Visible}}">
                 <TabItem Header="{v:Loc Details_General}">
-                  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,8">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,8">
                     <StackPanel>
-                      <TextBlock Text="{Binding Details.Title, Mode=OneWay}" Style="{StaticResource Value}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLarge}" />
-                      <WrapPanel>
-                        <Border Style="{StaticResource Badge}" Visibility="{Binding Details.AvailabilityBadge, Converter={StaticResource Present}}">
-                          <TextBlock x:Name="AvailabilityBadge" Text="{Binding Details.AvailabilityBadge}" />
-                        </Border>
-                        <Border Style="{StaticResource Badge}" Visibility="{Binding Details.LiveBadge, Converter={StaticResource Present}}"
-                                Background="{DynamicResource ErrorBackgroundBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}">
-                          <TextBlock Text="{Binding Details.LiveBadge}" />
-                        </Border>
-                      </WrapPanel>
+                      <DockPanel>
+                        <WrapPanel DockPanel.Dock="Right">
+                          <Border Style="{StaticResource Badge}" Visibility="{Binding Details.AvailabilityBadge, Converter={StaticResource Present}}">
+                            <TextBlock x:Name="AvailabilityBadge" Text="{Binding Details.AvailabilityBadge}" />
+                          </Border>
+                          <Border Style="{StaticResource Badge}" Visibility="{Binding Details.LiveBadge, Converter={StaticResource Present}}"
+                                  Background="{DynamicResource ErrorBackgroundBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}">
+                            <TextBlock Text="{Binding Details.LiveBadge}" />
+                          </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Details.Title, Mode=OneWay}" Style="{StaticResource DetailsTitle}" />
+                      </DockPanel>
+                      <!-- Two key/value pairs per row. -->
                       <Grid>
                         <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="Auto" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
@@ -431,45 +371,44 @@
                           <RowDefinition Height="Auto" />
                           <RowDefinition Height="Auto" />
                           <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="{v:Loc Details_Status}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Details.StatusText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="1" Text="{v:Loc Details_Error}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="0" Text="{v:Loc Details_Status}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Details.StatusText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{v:Loc Details_Preset}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding Details.PresetText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+
+                        <TextBlock Grid.Row="1" Text="{v:Loc Details_Error}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.ErrorText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Details.ErrorText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Foreground="{DynamicResource ErrorTextBrush}"
-                                 Visibility="{Binding Details.ErrorText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="2" Text="{v:Loc Details_Url}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Details.Url, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="3" Text="{Binding Details.FileLabel}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Details.FileText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="4" Text="{v:Loc Details_Preset}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Details.PresetText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="5" Text="{v:Loc Details_Channel}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Details.ErrorText, Mode=OneWay}" Style="{StaticResource DetailsErrorValue}"
+                                   Visibility="{Binding Details.ErrorText, Converter={StaticResource Present}}" />
+
+                        <TextBlock Grid.Row="2" Text="{v:Loc Details_Url}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Details.Url, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Details.FileLabel}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding Details.FileText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+
+                        <TextBlock Grid.Row="3" Text="{v:Loc Details_Channel}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.ChannelText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Details.ChannelText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Visibility="{Binding Details.ChannelText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="6" Text="{v:Loc Details_Duration}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Details.ChannelText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                   Visibility="{Binding Details.ChannelText, Converter={StaticResource Present}}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{v:Loc Details_Duration}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.DurationText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Details.DurationText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Visibility="{Binding Details.DurationText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="7" Text="{v:Loc Details_UploadDate}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding Details.DurationText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                   Visibility="{Binding Details.DurationText, Converter={StaticResource Present}}" />
+
+                        <TextBlock Grid.Row="4" Text="{v:Loc Details_Added}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Details.AddedText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+                        <TextBlock Grid.Row="4" Grid.Column="2" Text="{v:Loc Details_UploadDate}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.UploadDateText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Details.UploadDateText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Visibility="{Binding Details.UploadDateText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="8" Text="{v:Loc Details_Added}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Details.AddedText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="9" Text="{v:Loc Details_Updated}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding Details.UpdatedText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="10" Text="{v:Loc Details_NextAttempt}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding Details.UploadDateText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                   Visibility="{Binding Details.UploadDateText, Converter={StaticResource Present}}" />
+
+                        <TextBlock Grid.Row="5" Text="{v:Loc Details_Updated}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Details.UpdatedText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+                        <TextBlock Grid.Row="5" Grid.Column="2" Text="{v:Loc Details_NextAttempt}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.NextAttemptText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="10" Grid.Column="1" Text="{Binding Details.NextAttemptText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Visibility="{Binding Details.NextAttemptText, Converter={StaticResource Present}}" />
+                        <TextBlock Grid.Row="5" Grid.Column="3" Text="{Binding Details.NextAttemptText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                   Visibility="{Binding Details.NextAttemptText, Converter={StaticResource Present}}" />
                       </Grid>
                     </StackPanel>
                   </ScrollViewer>
@@ -509,7 +448,7 @@
                                 </TextBlock>
                                 <Expander Header="{v:Loc Attempt_Details}" Margin="0,6,0,0"
                                           Visibility="{Binding HasRawOutput, Converter={StaticResource Visible}}">
-                                  <TextBox Text="{Binding RawOutput, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="220" Margin="0,4,0,0" />
+                                  <TextBox Text="{Binding RawOutput, Mode=OneWay}" Style="{StaticResource LogText}" MaxHeight="220" Margin="0,4,0,0" />
                                 </Expander>
                               </StackPanel>
                             </Border>
@@ -521,21 +460,22 @@
                 </TabItem>
 
                 <TabItem Header="{v:Loc Details_Log}">
-                  <Grid Margin="12,8">
+                  <Grid Margin="8">
                     <Grid.RowDefinitions>
                       <RowDefinition Height="*" />
                       <RowDefinition Height="Auto" />
                       <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <TextBox x:Name="LogText" Text="{Binding Details.LogText, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-                    <TextBlock Grid.Row="1" Text="{v:Loc Log_Output}" Margin="0,8,0,4" FontWeight="SemiBold"
+                    <TextBox x:Name="LogText" Text="{Binding Details.LogText, Mode=OneWay}" Style="{StaticResource LogText}" />
+                    <TextBlock Grid.Row="1" Text="{v:Loc Log_Output}" Style="{StaticResource Strong}" Margin="0,8,0,4"
                                Visibility="{Binding Details.HasOutput, Converter={StaticResource Visible}}" />
-                    <TextBox Grid.Row="2" Text="{Binding Details.OutputText, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                    <TextBox Grid.Row="2" Text="{Binding Details.OutputText, Mode=OneWay}" Style="{StaticResource LogText}"
                              Visibility="{Binding Details.HasOutput, Converter={StaticResource Visible}}" />
                   </Grid>
                 </TabItem>
               </TabControl>
-            </Grid>
+              </Grid>
+            </Border>
           </Grid>
         </Grid>
       </Grid>
@@ -547,20 +487,20 @@
       </StackPanel>
 
       <!-- The supervisor gave up (PLAN.md §7.4). -->
-      <Border Visibility="{Binding ShowErrorPanel, Converter={StaticResource Visible}}"
-              HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520"
-              Padding="24" CornerRadius="2" BorderThickness="1"
-              Background="{DynamicResource ErrorBackgroundBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}">
-        <StackPanel>
-          <TextBlock Text="{v:Loc Error_Title}" Style="{StaticResource PageHeader}" Margin="0,0,0,8" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Margin="0,0,0,16" />
-          <StackPanel Orientation="Horizontal">
-            <Button x:Name="RetryButton" Content="{v:Loc Error_Retry}" Command="{Binding RetryCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" />
-            <Button Content="{v:Loc Error_OpenLogs}" Command="{Binding OpenLogsCommand}" Margin="0,0,8,0" />
-            <Button Content="{v:Loc Error_ExportDiagnostics}" Command="{Binding ExportDiagnosticsCommand}"
-                    Visibility="{Binding CanExportDiagnostics, Converter={StaticResource Visible}}" />
+      <Border Style="{StaticResource ErrorPanel}" Visibility="{Binding ShowErrorPanel, Converter={StaticResource Visible}}">
+        <DockPanel>
+          <Path Style="{StaticResource ErrorPanelIcon}" />
+          <StackPanel>
+            <TextBlock Text="{v:Loc Error_Title}" Style="{StaticResource PageHeader}" Margin="0,0,0,8" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" Margin="0,0,0,16" />
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="RetryButton" Content="{v:Loc Error_Retry}" Command="{Binding RetryCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" />
+              <Button Content="{v:Loc Error_OpenLogs}" Command="{Binding OpenLogsCommand}" Margin="0,0,8,0" />
+              <Button Content="{v:Loc Error_ExportDiagnostics}" Command="{Binding ExportDiagnosticsCommand}"
+                      Visibility="{Binding CanExportDiagnostics, Converter={StaticResource Visible}}" />
+            </StackPanel>
           </StackPanel>
-        </StackPanel>
+        </DockPanel>
       </Border>
     </Grid>
   </DockPanel>
