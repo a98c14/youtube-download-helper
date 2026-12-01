@@ -1,0 +1,116 @@
+<!-- The app palette (#102, PLAN.md §7). Light only. Views use these keys, never literal colors. Every text brush
+     passes 4.5:1 on the background it is used on; keep it that way when a value changes. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Surfaces -->
+  <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F0F0F0" />
+  <SolidColorBrush x:Key="ContentBackgroundBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="DividerBrush" Color="#D5D5D5" />
+  <SolidColorBrush x:Key="PaneBorderBrush" Color="#D5D5D5" />
+
+  <!-- Text -->
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1E1E1E" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6D6D6D" />
+  <SolidColorBrush x:Key="TextDisabledBrush" Color="#8A8A8A" />
+  <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="ColumnHeaderTextBrush" Color="#4C607A" />
+  <SolidColorBrush x:Key="GroupLabelBrush" Color="#4A5A70" />
+  <SolidColorBrush x:Key="LinkBrush" Color="#0066CC" />
+
+  <!-- Status text -->
+  <SolidColorBrush x:Key="ErrorTextBrush" Color="#C42B1C" />
+  <SolidColorBrush x:Key="WaitingTextBrush" Color="#9D5D00" />
+  <!-- The spec's #2FA82F is 3.1:1 on white, too light for text: a darker green for text, #2FA82F for fills. -->
+  <SolidColorBrush x:Key="SuccessTextBrush" Color="#1E7B1E" />
+
+  <!-- Status fills (dots, icons) -->
+  <SolidColorBrush x:Key="NeutralBrush" Color="#8A8A8A" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="#2FA82F" />
+  <SolidColorBrush x:Key="WarningBrush" Color="#E08A00" />
+  <SolidColorBrush x:Key="ErrorBrush" Color="#C42B1C" />
+  <SolidColorBrush x:Key="InfoBrush" Color="#2A7FD4" />
+
+  <!-- Sidebar status dots -->
+  <SolidColorBrush x:Key="StatusAllBrush" Color="#8A8A8A" />
+  <SolidColorBrush x:Key="StatusQueuedBrush" Color="#8A8A8A" />
+  <SolidColorBrush x:Key="StatusDownloadingBrush" Color="#2FA82F" />
+  <SolidColorBrush x:Key="StatusPausedBrush" Color="#D6AD1A" />
+  <SolidColorBrush x:Key="StatusWaitingBrush" Color="#E08A00" />
+  <SolidColorBrush x:Key="StatusCompletedBrush" Color="#3F84D4" />
+  <SolidColorBrush x:Key="StatusFailedBrush" Color="#C42B1C" />
+
+  <!-- Banners and notices (text on them uses TextPrimaryBrush or the status text brushes) -->
+  <SolidColorBrush x:Key="InfoBackgroundBrush" Color="#E5F1FB" />
+  <SolidColorBrush x:Key="InfoBorderBrush" Color="#99C9EF" />
+  <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#FFF4CE" />
+  <SolidColorBrush x:Key="WarningBorderBrush" Color="#E8C66B" />
+  <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FDE7E9" />
+  <SolidColorBrush x:Key="ErrorBorderBrush" Color="#F1A9A0" />
+
+  <!-- Accent (badges, primary button, links) -->
+  <SolidColorBrush x:Key="AccentBrush" Color="#2A7FD4" />
+  <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#EAF3FC" />
+  <!-- White on #2A7FD4 is 4.1:1, so the primary button is a shade darker (4.6:1 and up). -->
+  <LinearGradientBrush x:Key="AccentButtonBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#2677C9" Offset="0" />
+    <GradientStop Color="#1D69B6" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="AccentButtonHoverBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#1F6FBF" Offset="0" />
+    <GradientStop Color="#185FA8" Offset="1" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="AccentButtonPressedBackgroundBrush" Color="#15558F" />
+  <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#1A5EA3" />
+
+  <!-- Toolbar band and its buttons -->
+  <LinearGradientBrush x:Key="ToolbarBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#FDFDFD" Offset="0" />
+    <GradientStop Color="#EEF1F5" Offset="1" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="ToolbarBorderBrush" Color="#C5C9CF" />
+  <SolidColorBrush x:Key="ButtonHoverBorderBrush" Color="#A9C8E8" />
+  <LinearGradientBrush x:Key="ButtonHoverBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#F2F8FE" Offset="0" />
+    <GradientStop Color="#DCEBFB" Offset="1" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="ButtonPressedBorderBrush" Color="#7DA2CE" />
+  <LinearGradientBrush x:Key="ButtonPressedBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#DCEBFB" Offset="0" />
+    <GradientStop Color="#C4DDF8" Offset="1" />
+  </LinearGradientBrush>
+
+  <!-- Sidebar -->
+  <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#F6F8FB" />
+  <SolidColorBrush x:Key="SidebarBorderBrush" Color="#D5DBE3" />
+
+  <!-- Selection (rows, sidebar) -->
+  <SolidColorBrush x:Key="SelectionBrush" Color="#CCE8FF" />
+  <SolidColorBrush x:Key="SelectionBorderBrush" Color="#99D1FF" />
+
+  <!-- Table -->
+  <SolidColorBrush x:Key="TableAlternateRowBrush" Color="#F7F9FC" />
+  <SolidColorBrush x:Key="TableHeaderDividerBrush" Color="#D5D5D5" />
+  <SolidColorBrush x:Key="TableColumnDividerBrush" Color="#E5E5E5" />
+
+  <!-- Progress bar -->
+  <SolidColorBrush x:Key="ProgressTrackBrush" Color="#E6E6E6" />
+  <SolidColorBrush x:Key="ProgressBorderBrush" Color="#B2B2B2" />
+  <LinearGradientBrush x:Key="ProgressDownloadingBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#5FD35F" Offset="0" />
+    <GradientStop Color="#2FA82F" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="ProgressPausedBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#F2D35A" Offset="0" />
+    <GradientStop Color="#D6AD1A" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="ProgressCompletedBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#7FB4EC" Offset="0" />
+    <GradientStop Color="#3F84D4" Offset="1" />
+  </LinearGradientBrush>
+
+  <!-- Status bar -->
+  <SolidColorBrush x:Key="StatusBarBackgroundBrush" Color="#F0F0F0" />
+  <SolidColorBrush x:Key="StatusBarBorderBrush" Color="#D5D5D5" />
+
+</ResourceDictionary>

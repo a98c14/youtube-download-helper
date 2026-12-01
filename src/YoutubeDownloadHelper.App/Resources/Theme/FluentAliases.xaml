@@ -1,0 +1,19 @@
+<!-- TEMP #102: removed in part 3. The Fluent resource keys the views still use, so every window keeps working while
+     the views move to the theme keys (docs/handoff-102.md has the mapping). Values copy Colors.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#6D6D6D" />
+  <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#6D6D6D" />
+  <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#0066CC" />
+  <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="#C42B1C" />
+  <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="#9D5D00" />
+  <SolidColorBrush x:Key="SystemFillColorSuccessBrush" Color="#1E7B1E" />
+  <SolidColorBrush x:Key="SystemFillColorNeutralBrush" Color="#8A8A8A" />
+  <SolidColorBrush x:Key="SystemFillColorAttentionBrush" Color="#2A7FD4" />
+  <SolidColorBrush x:Key="SystemFillColorCriticalBackgroundBrush" Color="#FDE7E9" />
+  <SolidColorBrush x:Key="SystemFillColorCautionBackgroundBrush" Color="#FFF4CE" />
+  <SolidColorBrush x:Key="SystemFillColorAttentionBackgroundBrush" Color="#E5F1FB" />
+  <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#D5D5D5" />
+  <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#D5D5D5" />
+  <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FFFFFF" />
+</ResourceDictionary>
