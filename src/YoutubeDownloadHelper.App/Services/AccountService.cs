@@ -155,6 +155,8 @@ public sealed partial class AccountService : ObservableObject
                     await client.SetCookiesAsync(new SetCookiesRequest(Cookies: result.Cookies));
                     return _localization[nameof(Strings.Account_LoggedIn)];
                 });
+            case BrowserLoginOutcome.ImportFile when result.ImportPath is { } path:
+                return await ImportFileAsync(path);
             case BrowserLoginOutcome.RuntimeMissing:
                 Report(_localization[nameof(Strings.Account_RuntimeMissing)], failed: true);
                 return false;

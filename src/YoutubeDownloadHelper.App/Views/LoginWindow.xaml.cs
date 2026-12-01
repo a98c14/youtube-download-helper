@@ -143,6 +143,23 @@ public sealed partial class LoginWindow : Window
             c.IsSession ? null : new DateTimeOffset(c.Expires.ToUniversalTime())))];
     }
 
+    private void OnCancel(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>The footer's "Import cookies.txt…" link: picks the file and closes; the caller imports it.</summary>
+    private void OnImport(object sender, RoutedEventArgs e)
+    {
+        if (_finishing)
+        {
+            return;
+        }
+
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = _localization[nameof(Strings.Account_ImportFilter)], CheckFileExists = true };
+        if (dialog.ShowDialog(this) == true)
+        {
+            Finish(new BrowserLoginResult(BrowserLoginOutcome.ImportFile, [], ImportPath: dialog.FileName));
+        }
+    }
+
     private void Finish(BrowserLoginResult result)
     {
         _result.TrySetResult(result);

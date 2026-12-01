@@ -1552,4 +1552,31 @@
   <data name="FirstRun_DoneToolsPending" xml:space="preserve">
     <value>Araçların kurulumu arka planda sürüyor; indirmeler araçlar hazır olunca başlar.</value>
   </data>
+  <data name="FirstRun_LanguageSubtitle" xml:space="preserve">
+    <value>Bir dil seçin / Choose a language</value>
+  </data>
+  <data name="FirstRun_WelcomeSubtitle" xml:space="preserve">
+    <value>Bu sihirbaz ilk ayarları yapar.</value>
+  </data>
+  <data name="FirstRun_FolderSubtitle" xml:space="preserve">
+    <value>İndirilenlerin kaydedileceği klasörü seçin.</value>
+  </data>
+  <data name="FirstRun_ToolsSubtitle" xml:space="preserve">
+    <value>İndirme için gereken araçlar yükleniyor.</value>
+  </data>
+  <data name="FirstRun_LoginSubtitle" xml:space="preserve">
+    <value>Üyelere özel videolar ve Premium kalitesi için.</value>
+  </data>
+  <data name="FirstRun_AutostartSubtitle" xml:space="preserve">
+    <value>Uygulamanın Windows açılınca başlayıp başlamayacağını seçin.</value>
+  </data>
+  <data name="FirstRun_DoneSubtitle" xml:space="preserve">
+    <value>Kurulum tamamlandı.</value>
+  </data>
+  <data name="FirstRun_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Login_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
 </root>

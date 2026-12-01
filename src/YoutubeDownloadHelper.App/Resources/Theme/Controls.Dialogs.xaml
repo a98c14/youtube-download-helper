@@ -126,6 +126,152 @@
     <Setter Property="Tag" Value="{StaticResource IconWarning}" />
   </Style>
 
+  <!-- A page's result as a tinted band with its icon (wizard pages, Settings → Account): blue with the info icon for a
+       note, red with the error icon when the DataContext's MessageIsError is true. Content is the text; hide it when
+       there is none. -->
+  <Style x:Key="DialogMessageBand" TargetType="ContentControl">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="Background" Value="{DynamicResource InfoBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource InfoBorderBrush}" />
+    <Setter Property="Tag" Value="{StaticResource IconInfo}" />
+    <Setter Property="Margin" Value="0,12,0,0" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                  Padding="8,6" SnapsToDevicePixels="True">
+            <DockPanel>
+              <Path x:Name="Icon" DockPanel.Dock="Left" Style="{StaticResource SmallIcon}" VerticalAlignment="Top" Margin="0,1,8,0"
+                    Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{DynamicResource InfoBrush}" />
+              <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" TextWrapping="Wrap"
+                         Foreground="{TemplateBinding Foreground}" />
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+              <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource ErrorBrush}" />
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ErrorBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBorderBrush}" />
+        <Setter Property="Tag" Value="{StaticResource IconError}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Wizard (first run): the Windows 7 wizard's white header band over the common frame's content and footer. -->
+
+  <!-- The header band: white, a divider below; title and subtitle on the left, the app icon on the right. -->
+  <Style x:Key="WizardHeader" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource ContentBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="16,10,12,10" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <Style x:Key="WizardTitle" TargetType="TextBlock">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- The one line under the title, indented as in Windows 7's wizards. -->
+  <Style x:Key="WizardSubtitle" TargetType="TextBlock">
+    <Setter Property="Margin" Value="16,3,0,0" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <Style x:Key="WizardHeaderIcon" TargetType="Image">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Margin" Value="12,0,0,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="DockPanel.Dock" Value="Right" />
+    <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+  </Style>
+
+  <!-- The step counter on the footer's left ("Adım 3 / 7"). -->
+  <Style x:Key="WizardStepText" TargetType="TextBlock" BasedOn="{StaticResource DialogFooterText}" />
+
+  <!-- A tool's install progress: the queue's bar look (track, border, green fill), 10px high; indeterminate is a faint
+       full fill (no animation). -->
+  <Style x:Key="WizardProgressBar" TargetType="ProgressBar">
+    <Setter Property="Height" Value="10" />
+    <Setter Property="Minimum" Value="0" />
+    <Setter Property="Maximum" Value="100" />
+    <Setter Property="Margin" Value="0,4,0,0" />
+    <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProgressBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ProgressDownloadingBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+            <Grid x:Name="PART_Track">
+              <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsIndeterminate" Value="True">
+              <Setter TargetName="PART_Indicator" Property="Opacity" Value="0.35" />
+              <Setter TargetName="PART_Indicator" Property="HorizontalAlignment" Value="Stretch" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A tool row's status icon: a green check once installed, a red error when the last install failed, nothing while
+       it installs (the status text says "Downloading…"; no spinner). -->
+  <Style x:Key="WizardToolIcon" TargetType="Path" BasedOn="{StaticResource SmallIcon}">
+    <Setter Property="Visibility" Value="Hidden" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Margin" Value="0,1,8,0" />
+    <Style.Triggers>
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding IsInstalled}" Value="True" />
+          <Condition Binding="{Binding IsBusy}" Value="False" />
+        </MultiDataTrigger.Conditions>
+        <Setter Property="Visibility" Value="Visible" />
+        <Setter Property="Data" Value="{StaticResource IconCheck}" />
+        <Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" />
+      </MultiDataTrigger>
+      <DataTrigger Binding="{Binding IsFailed}" Value="True">
+        <Setter Property="Visibility" Value="Visible" />
+        <Setter Property="Data" Value="{StaticResource IconError}" />
+        <Setter Property="Stroke" Value="{DynamicResource ErrorBrush}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- A tool row's status text: secondary while it installs, red when it failed. -->
+  <Style x:Key="WizardToolStatus" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding IsFailed}" Value="True">
+        <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
   <!-- Links -->
 
   <!-- A command shown as a hyperlink (Select all, Open): link colour, underlined on hover, no minimum size. -->

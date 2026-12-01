@@ -384,7 +384,11 @@ public partial class MainWindow : Window
         protected override void OnRender(DrawingContext drawingContext)
         {
             ArgumentNullException.ThrowIfNull(drawingContext);
-            var brush = TryFindResource("AccentBrush") as Brush ?? SystemColors.HighlightBrush;
+            if (TryFindResource("AccentBrush") is not Brush brush)
+            {
+                return;
+            }
+
             drawingContext.DrawRectangle(brush, null, new Rect(0, Math.Max(_y - 1, 0), AdornedElement.RenderSize.Width, 2));
         }
     }

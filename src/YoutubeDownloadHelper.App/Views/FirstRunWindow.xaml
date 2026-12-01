@@ -18,7 +18,6 @@
     <!-- One template per page (PLAN.md §7.2). -->
     <DataTemplate DataType="{x:Type vm:LanguagePageViewModel}">
       <StackPanel>
-        <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
         <TextBlock Text="{v:Loc FirstRun_LanguageText}" Style="{StaticResource Body}" />
         <ListBox x:Name="LanguageList" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
                  DisplayMemberPath="NativeName" HorizontalAlignment="Left" MinWidth="220" />
@@ -27,14 +26,12 @@
 
     <DataTemplate DataType="{x:Type vm:WelcomePageViewModel}">
       <StackPanel>
-        <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
         <TextBlock Text="{v:Loc FirstRun_WelcomeText}" Style="{StaticResource Body}" />
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:FolderPageViewModel}">
       <StackPanel>
-        <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
         <TextBlock Text="{v:Loc FirstRun_FolderText}" Style="{StaticResource Body}" />
         <Grid>
           <Grid.ColumnDefinitions>
@@ -44,20 +41,20 @@
           <TextBox x:Name="FolderBox" Text="{Binding DownloadFolder, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" />
           <Button Grid.Column="1" Content="{v:Loc FirstRun_Browse}" Command="{Binding BrowseCommand}" MinWidth="90" Margin="8,0,0,0" />
         </Grid>
-        <TextBlock x:Name="FolderMessage" Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
-                   Style="{StaticResource PageMessage}" />
+        <ContentControl x:Name="FolderMessage" Content="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
+                   Style="{StaticResource DialogMessageBand}" />
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:ToolsPageViewModel}">
       <StackPanel>
-        <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
         <TextBlock Text="{v:Loc FirstRun_ToolsText}" Style="{StaticResource Body}" />
         <ItemsControl x:Name="ToolRows" ItemsSource="{Binding Tools}" Focusable="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type vm:ToolProgressRow}">
               <Grid Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
                   <ColumnDefinition Width="90" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
@@ -65,23 +62,13 @@
                   <RowDefinition Height="Auto" />
                   <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{Binding Name}" Style="{StaticResource Strong}" />
-                <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap">
-                  <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsFailed}" Value="True">
-                          <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </TextBlock.Style>
-                </TextBlock>
-                <ProgressBar Grid.Row="1" Grid.Column="1" Height="4" Margin="0,4,0,0" Maximum="100"
-                             Value="{Binding PercentValue, Mode=OneWay}"
+                <Path Style="{StaticResource WizardToolIcon}" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" Style="{StaticResource Strong}" />
+                <TextBlock Grid.Column="2" Text="{Binding Status}" Style="{StaticResource WizardToolStatus}" />
+                <ProgressBar Grid.Row="1" Grid.Column="2" Value="{Binding PercentValue, Mode=OneWay}"
                              Visibility="{Binding IsBusy, Converter={StaticResource Visible}}">
                   <ProgressBar.Style>
-                    <Style TargetType="ProgressBar">
+                    <Style TargetType="ProgressBar" BasedOn="{StaticResource WizardProgressBar}">
                       <Setter Property="IsIndeterminate" Value="True" />
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding HasPercent}" Value="True">
@@ -97,14 +84,13 @@
         </ItemsControl>
         <TextBlock x:Name="ToolsSummary" Text="{Binding Summary}" Style="{StaticResource Hint}" />
         <Button Content="{v:Loc FirstRun_Retry}" Command="{Binding RetryCommand}" HorizontalAlignment="Left" MinWidth="110" Margin="0,12,0,0" />
-        <TextBlock Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
-                   Style="{StaticResource PageMessage}" />
+        <ContentControl Content="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
+                   Style="{StaticResource DialogMessageBand}" />
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:LoginPageViewModel}">
       <StackPanel>
-        <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
         <TextBlock Text="{v:Loc FirstRun_LoginText}" Style="{StaticResource Body}" />
         <TextBlock x:Name="LoginStatus" Text="{Binding StatusText}" Margin="0,0,0,12" />
         <TextBlock Text="{v:Loc FirstRun_RuntimeNeeded}" Style="{StaticResource Body}"
@@ -112,25 +98,23 @@
         <Button x:Name="LogInButton" Content="{v:Loc FirstRun_LogInButton}" Command="{Binding LogInCommand}" HorizontalAlignment="Left" MinWidth="110" />
         <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="4" Margin="0,12,0,0"
                      Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
-        <TextBlock x:Name="LoginMessage" Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
-                   Style="{StaticResource PageMessage}" />
+        <ContentControl x:Name="LoginMessage" Content="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
+                   Style="{StaticResource DialogMessageBand}" />
         <TextBlock Text="{v:Loc FirstRun_LoginLater}" Style="{StaticResource Hint}" Margin="0,16,0,0" />
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:AutostartPageViewModel}">
       <StackPanel>
-        <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
         <TextBlock Text="{v:Loc FirstRun_AutostartText}" Style="{StaticResource Body}" />
         <CheckBox x:Name="AutostartBox" Content="{v:Loc Settings_StartWithWindows}" IsChecked="{Binding StartWithWindows}" />
-        <TextBlock Text="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
-                   Style="{StaticResource PageMessage}" />
+        <ContentControl Content="{Binding Message}" Visibility="{Binding Message, Converter={StaticResource Present}}"
+                   Style="{StaticResource DialogMessageBand}" />
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:DonePageViewModel}">
       <StackPanel>
-        <TextBlock Text="{Binding Title}" Style="{StaticResource PageHeader}" />
         <TextBlock Text="{v:Loc FirstRun_DoneText}" Style="{StaticResource Body}" />
         <TextBlock Text="{v:Loc FirstRun_DoneToolsPending}" Style="{StaticResource Hint}"
                    Visibility="{Binding ToolsPending, Converter={StaticResource Visible}}" />
@@ -138,32 +122,39 @@
     </DataTemplate>
   </Window.Resources>
 
-  <Grid Margin="24">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="*" />
-      <RowDefinition Height="Auto" />
-    </Grid.RowDefinitions>
+  <!-- Windows 7 wizard (#105): white header band (title, subtitle, app icon), the page in the common dialog frame's
+       white content area, the #F0F0F0 footer with Back / Next (Finish) / Cancel. -->
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Style="{StaticResource WizardHeader}">
+      <DockPanel>
+        <Image Source="{StaticResource AppIconImage}" Style="{StaticResource WizardHeaderIcon}" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="PageTitle" Text="{Binding CurrentPage.Title}" Style="{StaticResource WizardTitle}" />
+          <TextBlock x:Name="PageSubtitle" Text="{Binding CurrentPage.Subtitle}" Style="{StaticResource WizardSubtitle}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <ContentControl x:Name="PageContent" Content="{Binding CurrentPage}" Focusable="False" />
-    </ScrollViewer>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+      <DockPanel>
+        <StackPanel Style="{StaticResource DialogButtons}">
+          <Button x:Name="BackButton" Content="{v:Loc FirstRun_Back}" Command="{Binding BackCommand}" Style="{StaticResource DialogButton}" />
+          <Button x:Name="SkipButton" Content="{v:Loc FirstRun_Skip}" Command="{Binding SkipCommand}" Style="{StaticResource DialogButton}"
+                  Visibility="{Binding CanSkip, Converter={StaticResource Visible}}" />
+          <Button x:Name="NextButton" Content="{v:Loc FirstRun_Next}" Command="{Binding NextCommand}" Style="{StaticResource DialogPrimaryButton}"
+                  Visibility="{Binding IsLastPage, Converter={StaticResource Hidden}}" />
+          <Button x:Name="FinishButton" Content="{v:Loc FirstRun_Finish}" Command="{Binding NextCommand}" Style="{StaticResource DialogPrimaryButton}"
+                  Visibility="{Binding IsLastPage, Converter={StaticResource Visible}}" />
+          <Button x:Name="CancelButton" Content="{v:Loc FirstRun_Cancel}" Click="OnCancel" IsCancel="True" Style="{StaticResource DialogButton}" />
+        </StackPanel>
+        <TextBlock x:Name="StepText" Text="{Binding StepText}" Style="{StaticResource WizardStepText}" />
+      </DockPanel>
+    </Border>
 
-    <Grid Grid.Row="1" Margin="0,16,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock x:Name="StepText" Text="{Binding StepText}" VerticalAlignment="Center"
-                 Foreground="{DynamicResource TextSecondaryBrush}" />
-      <StackPanel Grid.Column="1" Orientation="Horizontal">
-        <Button x:Name="BackButton" Content="{v:Loc FirstRun_Back}" Command="{Binding BackCommand}" MinWidth="90" Margin="0,0,8,0" />
-        <Button x:Name="SkipButton" Content="{v:Loc FirstRun_Skip}" Command="{Binding SkipCommand}" MinWidth="90" Margin="0,0,8,0"
-                Visibility="{Binding CanSkip, Converter={StaticResource Visible}}" />
-        <Button x:Name="NextButton" Content="{v:Loc FirstRun_Next}" Command="{Binding NextCommand}" IsDefault="True" MinWidth="90"
-                Visibility="{Binding IsLastPage, Converter={StaticResource Hidden}}" />
-        <Button x:Name="FinishButton" Content="{v:Loc FirstRun_Finish}" Command="{Binding NextCommand}" MinWidth="90"
-                Visibility="{Binding IsLastPage, Converter={StaticResource Visible}}" />
-      </StackPanel>
-    </Grid>
-  </Grid>
+    <Border Style="{StaticResource DialogContent}">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ContentControl x:Name="PageContent" Content="{Binding CurrentPage}" Focusable="False" />
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
 </Window>

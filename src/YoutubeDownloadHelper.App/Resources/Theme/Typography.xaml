@@ -75,18 +75,6 @@
     <Setter Property="Margin" Value="0,0,0,12" />
   </Style>
 
-  <!-- A page's result message; red when the page view model's MessageIsError is true. The view binds Text and
-       Visibility itself. -->
-  <Style x:Key="PageMessage" TargetType="TextBlock">
-    <Setter Property="TextWrapping" Value="Wrap" />
-    <Setter Property="Margin" Value="0,12,0,0" />
-    <Style.Triggers>
-      <DataTrigger Binding="{Binding MessageIsError}" Value="True">
-        <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
-      </DataTrigger>
-    </Style.Triggers>
-  </Style>
-
   <Style x:Key="ErrorText" TargetType="TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
     <Setter Property="TextWrapping" Value="Wrap" />

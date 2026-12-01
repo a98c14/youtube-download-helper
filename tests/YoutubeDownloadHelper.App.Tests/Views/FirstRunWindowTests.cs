@@ -34,7 +34,11 @@ public sealed class FirstRunWindowTests
                 viewModel.CurrentPage.Enter();
                 window.UpdateLayout();
                 Assert.Same(viewModel.CurrentPage, content.Content);
-                Assert.Contains(Descendants<TextBlock>(content), t => t.Text == viewModel.CurrentPage.Title);
+                // #105: the page's title and subtitle are in the wizard's header band.
+                Assert.Equal(viewModel.CurrentPage.Title, ((TextBlock)window.FindName("PageTitle")).Text);
+                var subtitle = ((TextBlock)window.FindName("PageSubtitle")).Text;
+                Assert.False(string.IsNullOrWhiteSpace(subtitle));
+                Assert.NotEqual(viewModel.CurrentPage.Key + "Subtitle", subtitle);
             }
 
             var finish = (Button)window.FindName("FinishButton");
@@ -46,6 +50,7 @@ public sealed class FirstRunWindowTests
             window.UpdateLayout();
             Assert.Contains(Descendants<ProgressBar>(content), p => !p.IsIndeterminate && p.Value == 10);
             Assert.Equal(Visibility.Collapsed, ((Button)window.FindName("SkipButton")).Visibility);
+            Assert.Equal(Visibility.Visible, ((Button)window.FindName("CancelButton")).Visibility);
         })));
 
         Assert.Empty(errors);

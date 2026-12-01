@@ -5,13 +5,31 @@
         Title="{v:Loc Login_Title}"
         Width="560" Height="760" MinWidth="420" MinHeight="500"
         WindowStartupLocation="CenterScreen" Style="{StaticResource AppWindow}">
-  <!-- The login window (PLAN.md §5.7). The WebView2 is created in code, once its profile is free. -->
+  <!-- The login window (PLAN.md §5.7) in the common dialog frame (#105): the hint and the WebView2 in the white content
+       area, the footer with the cookies.txt import link on the left and Cancel on the right. The WebView2 is created in
+       code, once its profile is free. -->
   <DockPanel>
-    <TextBlock x:Name="HintText" DockPanel.Dock="Top" Text="{v:Loc Login_Hint}" TextWrapping="Wrap" Margin="12,10" />
-    <Grid>
-      <Border x:Name="BrowserHost" />
-      <TextBlock x:Name="StatusText" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="24"
-                 Text="{v:Loc Login_Starting}" />
-    </Grid>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+      <DockPanel>
+        <StackPanel Style="{StaticResource DialogButtons}">
+          <Button x:Name="CancelButton" Content="{v:Loc Login_Cancel}" IsCancel="True" Click="OnCancel" Style="{StaticResource DialogButton}" />
+        </StackPanel>
+        <Button x:Name="ImportButton" Content="{v:Loc Account_Import}" Click="OnImport" Style="{StaticResource LinkButton}"
+                HorizontalAlignment="Left" />
+      </DockPanel>
+    </Border>
+
+    <Border Style="{StaticResource DialogContent}">
+      <DockPanel>
+        <TextBlock x:Name="HintText" DockPanel.Dock="Top" Text="{v:Loc Login_Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+        <Border Style="{StaticResource DialogTableFrame}">
+          <Grid>
+            <Border x:Name="BrowserHost" />
+            <TextBlock x:Name="StatusText" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="24"
+                       Style="{StaticResource Secondary}" Text="{v:Loc Login_Starting}" />
+          </Grid>
+        </Border>
+      </DockPanel>
+    </Border>
   </DockPanel>
 </Window>
