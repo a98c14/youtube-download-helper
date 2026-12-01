@@ -1,0 +1,117 @@
+<Window x:Class="YoutubeDownloadHelper.App.Views.WatcherEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:v="clr-namespace:YoutubeDownloadHelper.App.Views"
+        xmlns:vm="clr-namespace:YoutubeDownloadHelper.App.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:WatcherEditorViewModel}"
+        Title="{Binding Title}"
+        Width="680" SizeToContent="Height" MinWidth="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="NoResize" Style="{StaticResource AppWindow}">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible" />
+    <v:InverseVisibilityConverter x:Key="Hidden" />
+    <v:PresentToVisibilityConverter x:Key="Present" />
+  </Window.Resources>
+
+  <!-- PLAN.md §7.2: URL → resolved name; the channel parts; preset; folder; "Also download the latest N existing videos".
+       A label/value grid in the common dialog frame (Controls.Dialogs.xaml), Save (default) and Cancel in the footer. -->
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+      <DockPanel>
+        <StackPanel Style="{StaticResource DialogButtons}">
+          <Button x:Name="SaveButton" Content="{v:Loc WatcherEditor_Save}" Command="{Binding SaveCommand}" Style="{StaticResource DialogPrimaryButton}" />
+          <Button Content="{v:Loc Add_Cancel}" IsCancel="True" Style="{StaticResource DialogButton}" />
+        </StackPanel>
+        <ProgressBar IsIndeterminate="True" Width="80" Height="14" HorizontalAlignment="Left" VerticalAlignment="Center"
+                     Visibility="{Binding SaveCommand.IsRunning, Converter={StaticResource Visible}}" />
+      </DockPanel>
+    </Border>
+
+    <Border Style="{StaticResource DialogContent}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- URL, then the lookup's progress or the resolved name under it. -->
+        <TextBlock Text="{v:Loc WatcherEditor_Url}" Style="{StaticResource DialogFieldLabel}" />
+        <Grid Grid.Column="1" Margin="0,0,0,8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox x:Name="UrlBox" Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsUrlReadOnly, Mode=OneWay}"
+                   VerticalContentAlignment="Center" />
+          <Button x:Name="LookUpButton" Grid.Column="1" Content="{v:Loc WatcherEditor_LookUp}" Command="{Binding LookUpCommand}"
+                  Margin="6,0,0,0" Visibility="{Binding IsNew, Converter={StaticResource Visible}}" />
+        </Grid>
+        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,-2,0,8">
+          <ProgressBar IsIndeterminate="True" Width="80" Height="14" HorizontalAlignment="Left"
+                       Visibility="{Binding LookUpCommand.IsRunning, Converter={StaticResource Visible}}" />
+          <TextBlock x:Name="ResolvedName" Text="{Binding ResolvedName}" Style="{StaticResource Strong}" TextTrimming="CharacterEllipsis"
+                     Visibility="{Binding HasResolvedName, Converter={StaticResource Visible}}" />
+        </StackPanel>
+
+        <!-- The channel parts to poll (a playlist has none). -->
+        <TextBlock Grid.Row="2" Text="{v:Loc WatcherEditor_Parts}" Style="{StaticResource DialogFieldLabel}" VerticalAlignment="Top" Margin="0,1,12,8" />
+        <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,10">
+          <WrapPanel x:Name="PartsPanel" IsEnabled="{Binding IsChannel}" Visibility="{Binding IsChannel, Converter={StaticResource Visible}}">
+            <CheckBox x:Name="VideosBox" Content="{v:Loc Watcher_Videos}" IsChecked="{Binding Videos}" Margin="0,0,16,0" />
+            <CheckBox x:Name="ShortsBox" Content="{v:Loc Watcher_Shorts}" IsChecked="{Binding Shorts}" Margin="0,0,16,0" />
+            <CheckBox x:Name="PastStreamsBox" Content="{v:Loc Watcher_PastStreams}" IsChecked="{Binding PastStreams}" Margin="0,0,16,0" />
+            <CheckBox x:Name="MembersOnlyBox" Content="{v:Loc Watcher_MembersOnly}" IsChecked="{Binding MembersOnly}" />
+          </WrapPanel>
+          <TextBlock Text="{v:Loc WatcherEditor_PlaylistParts}" Style="{StaticResource Secondary}"
+                     Visibility="{Binding IsPlaylist, Converter={StaticResource Visible}}" />
+          <ContentControl Content="{v:Loc WatcherEditor_NeedsAPart}" Style="{StaticResource DialogWarningMessage}" Margin="0,6,0,0"
+                          Visibility="{Binding NeedsAPart, Converter={StaticResource Visible}}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="3" Text="{v:Loc Add_Preset}" Style="{StaticResource DialogFieldLabel}" />
+        <ComboBox x:Name="PresetBox" Grid.Row="3" Grid.Column="1" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}"
+                  HorizontalAlignment="Left" MinWidth="220" Margin="0,0,0,8" />
+
+        <TextBlock Grid.Row="4" Text="{v:Loc Add_Folder}" Style="{StaticResource DialogFieldLabel}" />
+        <Grid Grid.Row="4" Grid.Column="1" Margin="0,0,0,8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid>
+            <TextBox x:Name="FolderBox" Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" />
+            <TextBlock Text="{Binding DefaultFolderText}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="5,0"
+                       TextTrimming="CharacterEllipsis" Style="{StaticResource Secondary}"
+                       Visibility="{Binding HasCustomFolder, Converter={StaticResource Hidden}}" />
+          </Grid>
+          <Button Grid.Column="1" Content="{v:Loc Add_Browse}" Command="{Binding BrowseFolderCommand}" Margin="6,0,0,0" />
+          <Button Grid.Column="2" Content="{v:Loc Add_UseDefaultFolder}" Command="{Binding UseDefaultFolderCommand}" Margin="6,0,0,0" />
+        </Grid>
+
+        <StackPanel x:Name="BackfillPanel" Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,2,0,0"
+                    Visibility="{Binding IsNew, Converter={StaticResource Visible}}">
+          <CheckBox x:Name="BackfillBox" Content="{v:Loc WatcherEditor_BackfillBefore}" IsChecked="{Binding Backfill}" VerticalAlignment="Center" />
+          <TextBox x:Name="BackfillCountBox" Text="{Binding BackfillCount, UpdateSourceTrigger=PropertyChanged}" Width="56" Margin="8,0"
+                   IsEnabled="{Binding Backfill}" VerticalContentAlignment="Center" />
+          <TextBlock Text="{v:Loc WatcherEditor_BackfillAfter}" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <ContentControl x:Name="MessageText" Grid.Row="6" Grid.ColumnSpan="2" Content="{Binding Message}" Style="{StaticResource DialogErrorMessage}"
+                        Margin="0,10,0,0" Visibility="{Binding Message, Converter={StaticResource Present}}" />
+      </Grid>
+    </Border>
+  </DockPanel>
+</Window>

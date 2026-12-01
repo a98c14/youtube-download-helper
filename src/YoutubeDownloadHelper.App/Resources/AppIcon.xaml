@@ -1,0 +1,25 @@
+<!-- The app icon's vector source (#105, PLAN.md §9): a red rounded square with a white download arrow, on a 16-unit
+     grid with whole-unit coordinates so the 16, 32, 48, 64 and 256 px renderings are crisp. scripts/New-AppIcon.ps1
+     renders it to AppIcon.ico (it snaps the other sizes to whole pixels); rerun it after changing this file. The
+     script loads this file on its own, so it keeps its colours here instead of referencing Colors.xaml. The app
+     merges it for in-app use (AppIconImage, e.g. the wizard header). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <DrawingGroup x:Key="AppIconDrawing">
+    <!-- A transparent 16x16 frame keeps the drawing's bounds at the full grid. -->
+    <GeometryDrawing Brush="Transparent" Geometry="M0,0 H16 V16 H0 Z" />
+    <!-- Tile: 14x14 with a 1-unit margin, corner radius 3. -->
+    <GeometryDrawing Brush="#D42A20">
+      <GeometryDrawing.Geometry>
+        <RectangleGeometry Rect="1,1,14,14" RadiusX="3" RadiusY="3" />
+      </GeometryDrawing.Geometry>
+    </GeometryDrawing>
+    <!-- Arrow: 2-unit shaft and a head 8 units wide, centred on x = 8, above a tray bar. -->
+    <GeometryDrawing Brush="#FFFFFF" Geometry="M7,3 H9 V7 H12 L8,11 L4,7 H7 Z" />
+    <GeometryDrawing Brush="#FFFFFF" Geometry="M4,12 H12 V13 H4 Z" />
+  </DrawingGroup>
+
+  <DrawingImage x:Key="AppIconImage" Drawing="{StaticResource AppIconDrawing}" />
+
+</ResourceDictionary>

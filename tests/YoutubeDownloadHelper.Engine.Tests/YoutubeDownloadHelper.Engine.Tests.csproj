@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\YoutubeDownloadHelper.Contracts\YoutubeDownloadHelper.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\YoutubeDownloadHelper.Core\YoutubeDownloadHelper.Core.csproj" />
+    <ProjectReference Include="..\..\src\YoutubeDownloadHelper.Engine\YoutubeDownloadHelper.Engine.csproj" />
+    <!-- Copies YoutubeDownloadHelper.FakeYtDlp.exe next to the tests, for engine-level downloads. -->
+    <ProjectReference Include="..\..\tools\YoutubeDownloadHelper.FakeYtDlp\YoutubeDownloadHelper.FakeYtDlp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+    <!-- FakeTimeProvider: the idle exit on a fake clock. -->
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\CultureCanaryTests.cs" Link="Shared\CultureCanaryTests.cs" />
+    <Compile Include="..\Shared\PeIcon.cs" Link="Shared\PeIcon.cs" />
+    <Compile Include="..\Shared\Approval.cs" Link="Shared\Approval.cs" />
+    <Compile Include="..\Shared\FakeNetworkProbe.cs" Link="Shared\FakeNetworkProbe.cs" />
+    <Compile Include="..\Shared\FakeToolFeed.cs" Link="Shared\FakeToolFeed.cs" />
+    <Compile Include="..\Shared\TestEngine.cs" Link="Shared\TestEngine.cs" />
+  </ItemGroup>
+
+</Project>

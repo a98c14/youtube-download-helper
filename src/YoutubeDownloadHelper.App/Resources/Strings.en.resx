@@ -1,0 +1,1429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- English. Every key must also be in Strings.resx, with the same placeholders (tested). -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Status_Starting" xml:space="preserve">
+    <value>Starting the engine…</value>
+    <comment>Status bar: no engine connection yet.</comment>
+  </data>
+  <data name="Status_Connected" xml:space="preserve">
+    <value>Engine connected</value>
+    <comment>Status bar.</comment>
+  </data>
+  <data name="Status_Reconnecting" xml:space="preserve">
+    <value>Reconnecting…</value>
+    <comment>Status bar: the connection was lost.</comment>
+  </data>
+  <data name="Status_Failed" xml:space="preserve">
+    <value>Engine not running</value>
+    <comment>Status bar: the supervisor gave up.</comment>
+  </data>
+  <data name="Status_YtDlpVersion" xml:space="preserve">
+    <value>yt-dlp {0}</value>
+    <comment>Status bar. {0}: the yt-dlp version.</comment>
+  </data>
+  <data name="Status_YtDlpMissing" xml:space="preserve">
+    <value>yt-dlp not installed</value>
+    <comment>Status bar.</comment>
+  </data>
+  <data name="Status_Language" xml:space="preserve">
+    <value>Language</value>
+    <comment>Status bar: the language picker's label.</comment>
+  </data>
+  <data name="Banner_Reconnecting" xml:space="preserve">
+    <value>Lost the connection to the engine. Reconnecting…</value>
+    <comment>Banner.</comment>
+  </data>
+  <data name="Banner_Restarting" xml:space="preserve">
+    <value>Restarting the engine (attempt {0} of {1})…</value>
+    <comment>Banner. {0}: attempt, {1}: attempts allowed.</comment>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>The engine could not be started</value>
+    <comment>Error panel heading.</comment>
+  </data>
+  <data name="Error_EngineMissing" xml:space="preserve">
+    <value>{0} was not found. Try reinstalling the app.</value>
+    <comment>{0}: the engine's file name.</comment>
+  </data>
+  <data name="Error_EngineExited" xml:space="preserve">
+    <value>The engine closed while starting (exit code {0}). The logs have the details.</value>
+    <comment>{0}: the exit code.</comment>
+  </data>
+  <data name="Error_StartTimeout" xml:space="preserve">
+    <value>The engine did not respond within {0} seconds.</value>
+    <comment>{0}: seconds.</comment>
+  </data>
+  <data name="Error_Incompatible" xml:space="preserve">
+    <value>An incompatible version of the engine is running. Restart the computer and try again.</value>
+  </data>
+  <data name="Error_EngineLost" xml:space="preserve">
+    <value>The engine stopped again soon after each start. The logs have the details.</value>
+  </data>
+  <data name="Error_Retry" xml:space="preserve">
+    <value>Try again</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Error_OpenLogs" xml:space="preserve">
+    <value>Open logs</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Error_ExportDiagnostics" xml:space="preserve">
+    <value>Export diagnostics</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Format_Speed" xml:space="preserve">
+    <value>{0}/s</value>
+    <comment>{0}: a size, e.g. 1,5 MB.</comment>
+  </data>
+  <data name="Format_EtaSeconds" xml:space="preserve">
+    <value>{0}s</value>
+    <comment>Time left. {0}: seconds.</comment>
+  </data>
+  <data name="Format_EtaMinutes" xml:space="preserve">
+    <value>{0}m {1}s</value>
+    <comment>Time left. {0}: minutes, {1}: seconds.</comment>
+  </data>
+  <data name="Format_EtaHours" xml:space="preserve">
+    <value>{0}h {1}m</value>
+    <comment>Time left. {0}: hours, {1}: minutes.</comment>
+  </data>
+  <data name="Format_EtaDays" xml:space="preserve">
+    <value>{0}d {1}h</value>
+    <comment>Time left. {0}: days, {1}: hours.</comment>
+  </data>
+  <data name="Format_EtaUnknown" xml:space="preserve">
+    <value>∞</value>
+    <comment>Time left, when it is not known.</comment>
+  </data>
+  <data name="error.transient.rateLimited" xml:space="preserve">
+    <value>YouTube is temporarily limiting requests from this connection.</value>
+  </data>
+  <data name="error.transient.serverError" xml:space="preserve">
+    <value>YouTube's server answered with an error (HTTP {status}).</value>
+  </data>
+  <data name="error.transient.forbidden" xml:space="preserve">
+    <value>YouTube refused the download (HTTP 403).</value>
+  </data>
+  <data name="error.transient.network" xml:space="preserve">
+    <value>The connection to YouTube failed.</value>
+  </data>
+  <data name="error.transient.fragment" xml:space="preserve">
+    <value>Part of the video could not be downloaded.</value>
+  </data>
+  <data name="error.auth.membersOnly" xml:space="preserve">
+    <value>This video is for channel members only. Log in with an account that is a member.</value>
+  </data>
+  <data name="error.auth.premiumOnly" xml:space="preserve">
+    <value>This video needs YouTube Premium. Log in with a Premium account.</value>
+  </data>
+  <data name="error.auth.ageRestricted" xml:space="preserve">
+    <value>This video is age-restricted. Log in with an account that can watch it.</value>
+  </data>
+  <data name="error.auth.botCheck" xml:space="preserve">
+    <value>YouTube wants to confirm this is not a bot. Logging in again usually fixes it.</value>
+  </data>
+  <data name="error.auth.loginRequired" xml:space="preserve">
+    <value>YouTube needs you to log in to download this.</value>
+  </data>
+  <data name="error.unavailable.private" xml:space="preserve">
+    <value>This video is private.</value>
+  </data>
+  <data name="error.unavailable.removed" xml:space="preserve">
+    <value>This video has been removed or is no longer available.</value>
+  </data>
+  <data name="error.unavailable.copyright" xml:space="preserve">
+    <value>This video was taken down because of a copyright claim.</value>
+  </data>
+  <data name="error.unavailable.geoBlocked" xml:space="preserve">
+    <value>This video is not available in your country.</value>
+  </data>
+  <data name="error.unavailable.upcoming" xml:space="preserve">
+    <value>This live stream or premiere has not started yet.</value>
+  </data>
+  <data name="error.unavailable.notFound" xml:space="preserve">
+    <value>The video was not found (HTTP 404).</value>
+  </data>
+  <data name="error.unavailable.playlistNotFound" xml:space="preserve">
+    <value>This playlist or channel does not exist.</value>
+  </data>
+  <data name="error.unavailable.unsupportedUrl" xml:space="preserve">
+    <value>This address is not supported: {url}</value>
+  </data>
+  <data name="error.toolBroken.extractor" xml:space="preserve">
+    <value>yt-dlp could not read YouTube's page. A yt-dlp update usually fixes this.</value>
+  </data>
+  <data name="error.toolBroken.signature" xml:space="preserve">
+    <value>yt-dlp could not decode YouTube's video signature. A yt-dlp update usually fixes this.</value>
+  </data>
+  <data name="error.toolBroken.jsRuntimeMissing" xml:space="preserve">
+    <value>yt-dlp could not find its JavaScript runtime (Deno). Repairing the tools fixes this.</value>
+  </data>
+  <data name="error.toolBroken.ffmpegMissing" xml:space="preserve">
+    <value>ffmpeg is missing. Repairing the tools fixes this.</value>
+  </data>
+  <data name="error.toolBroken.badOptions" xml:space="preserve">
+    <value>yt-dlp did not accept the command line. A yt-dlp update usually fixes this.</value>
+  </data>
+  <data name="error.toolBroken.crashed" xml:space="preserve">
+    <value>yt-dlp crashed or could not start (code {exitCode}). Repairing the tools may fix this.</value>
+  </data>
+  <data name="error.localIo.diskFull" xml:space="preserve">
+    <value>The disk is full. Free up space or choose another download folder.</value>
+  </data>
+  <data name="error.localIo.accessDenied" xml:space="preserve">
+    <value>Windows denied access. Choose another download folder or check its permissions.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.fileInUse" xml:space="preserve">
+    <value>Another program is using the file. Close it and retry.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.pathTooLong" xml:space="preserve">
+    <value>The file path is too long. Choose a shorter download folder or file name.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.pathNotFound" xml:space="preserve">
+    <value>The folder does not exist or cannot be created. Choose another download folder.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.unknown" xml:space="preserve">
+    <value>yt-dlp failed (exit code {exitCode}). See the details for its output.</value>
+  </data>
+  <data name="api.unauthorized" xml:space="preserve">
+    <value>The engine refused the request: the access token is not valid.</value>
+  </data>
+  <data name="api.hostNotAllowed" xml:space="preserve">
+    <value>The engine refused the request: the address is not allowed.</value>
+  </data>
+  <data name="api.originNotAllowed" xml:space="preserve">
+    <value>The engine refused a request from a web page.</value>
+  </data>
+  <data name="api.notFound" xml:space="preserve">
+    <value>The engine does not know this request.</value>
+  </data>
+  <data name="api.methodNotAllowed" xml:space="preserve">
+    <value>The engine does not accept this request.</value>
+  </data>
+  <data name="api.badRequest" xml:space="preserve">
+    <value>The engine could not understand the request.</value>
+  </data>
+  <data name="api.invalidParameter" xml:space="preserve">
+    <value>Invalid value: {parameter}</value>
+  </data>
+  <data name="api.httpError" xml:space="preserve">
+    <value>The engine answered with an error (HTTP {status}).</value>
+  </data>
+  <data name="api.internal" xml:space="preserve">
+    <value>An unexpected engine error occurred. See the engine log.</value>
+  </data>
+  <data name="queue.itemNotFound" xml:space="preserve">
+    <value>This item is no longer in the queue.</value>
+  </data>
+  <data name="queue.invalidTransition" xml:space="preserve">
+    <value>This item cannot do that in its current state.</value>
+  </data>
+  <data name="queue.invalidMove" xml:space="preserve">
+    <value>The item cannot be moved there.</value>
+  </data>
+  <data name="queue.notRunning" xml:space="preserve">
+    <value>This item is not downloading right now.</value>
+  </data>
+  <data name="queue.paused" xml:space="preserve">
+    <value>The queue is paused.</value>
+  </data>
+  <data name="queue.block.diskFull" xml:space="preserve">
+    <value>The disk is full. Downloads continue when there is room again.</value>
+  </data>
+  <data name="queue.block.waitingForNetwork" xml:space="preserve">
+    <value>There is no connection to YouTube. Downloads continue when it is back.</value>
+  </data>
+  <data name="queue.block.toolsMissing" xml:space="preserve">
+    <value>The download tools are missing or being repaired.</value>
+  </data>
+  <data name="item.invalidUrl" xml:space="preserve">
+    <value>Not a valid address: {input}</value>
+  </data>
+  <data name="item.invalidVideoId" xml:space="preserve">
+    <value>Not a valid YouTube video ID: {input}</value>
+  </data>
+  <data name="item.alreadyQueued" xml:space="preserve">
+    <value>Already in the queue: {input}</value>
+  </data>
+  <data name="item.alreadyDownloaded" xml:space="preserve">
+    <value>Already downloaded: {input}</value>
+  </data>
+  <data name="item.duplicateInRequest" xml:space="preserve">
+    <value>Added more than once: {input}</value>
+  </data>
+  <data name="item.playlistEmpty" xml:space="preserve">
+    <value>This list has no videos: {input}</value>
+  </data>
+  <data name="item.playlistTooLarge" xml:space="preserve">
+    <value>This list is too large to add at once (at most {limit} videos): {input}. Pick the videos to add instead.</value>
+  </data>
+  <data name="resolve.toolsMissing" xml:space="preserve">
+    <value>The download tools are not ready yet. Try again in a moment.</value>
+  </data>
+  <data name="resolve.unsupported" xml:space="preserve">
+    <value>No video or playlist was found at this address: {input}</value>
+  </data>
+  <data name="tool.install.downloadFailed" xml:space="preserve">
+    <value>{tool} could not be downloaded.</value>
+  </data>
+  <data name="tool.install.assetMissing" xml:space="preserve">
+    <value>The {tool} release has no file for Windows.</value>
+  </data>
+  <data name="tool.install.checksumMissing" xml:space="preserve">
+    <value>The {tool} release publishes no checksum, so it was not installed.</value>
+  </data>
+  <data name="tool.install.checksumMismatch" xml:space="preserve">
+    <value>The downloaded {tool} file does not match its published checksum, so it was not installed.</value>
+  </data>
+  <data name="tool.install.smokeTestFailed" xml:space="preserve">
+    <value>The new {tool} release failed its test ({file}).</value>
+  </data>
+  <data name="tool.install.failed" xml:space="preserve">
+    <value>{tool} could not be installed.</value>
+  </data>
+  <data name="tool.unknown" xml:space="preserve">
+    <value>There is no such tool: {tool}</value>
+  </data>
+  <data name="tool.notManaged" xml:space="preserve">
+    <value>{tool} is set by hand in the engine configuration, so the app does not manage it.</value>
+  </data>
+  <data name="tool.rollback.noPreviousVersion" xml:space="preserve">
+    <value>{tool} has no previous version to roll back to.</value>
+  </data>
+  <data name="tool.rollback.previousVersionBroken" xml:space="preserve">
+    <value>The previous version of {tool} is incomplete or does not run.</value>
+  </data>
+  <data name="preset.best" xml:space="preserve">
+    <value>Best quality</value>
+  </data>
+  <data name="preset.1080p" xml:space="preserve">
+    <value>1080p</value>
+  </data>
+  <data name="preset.720p" xml:space="preserve">
+    <value>720p</value>
+  </data>
+  <data name="preset.audioM4a" xml:space="preserve">
+    <value>Audio only (M4A)</value>
+  </data>
+  <data name="preset.audioMp3" xml:space="preserve">
+    <value>Audio only (MP3)</value>
+  </data>
+  <data name="notify.item.completed" xml:space="preserve">
+    <value>Downloaded: {title}</value>
+  </data>
+  <data name="notify.item.failed" xml:space="preserve">
+    <value>Download failed: {title}</value>
+    <comment>The optional arg errorCode is localized separately.</comment>
+  </data>
+  <data name="notify.auth.loginNeeded" xml:space="preserve">
+    <value>Your YouTube login expired. Log in again to download members-only and age-restricted videos.</value>
+  </data>
+  <data name="auth.noYouTubeCookies" xml:space="preserve">
+    <value>There are no youtube.com cookies among the cookies.</value>
+  </data>
+  <data name="auth.notLoggedIn" xml:space="preserve">
+    <value>You are not logged in to YouTube.</value>
+  </data>
+  <data name="auth.refresh.inProgress" xml:space="preserve">
+    <value>The login is already being refreshed.</value>
+  </data>
+  <data name="auth.refresh.noLease" xml:space="preserve">
+    <value>The login refresh timed out.</value>
+  </data>
+  <data name="auth.refresh.superseded" xml:space="preserve">
+    <value>The login changed during the refresh; the refreshed cookies were not used.</value>
+  </data>
+  <data name="auth.refresh.rejected" xml:space="preserve">
+    <value>The refreshed cookies are not logged in; the stored ones stay.</value>
+  </data>
+  <data name="auth.refresh.unverified" xml:space="preserve">
+    <value>The refreshed cookies could not be verified; the stored ones stay.</value>
+  </data>
+  <data name="watcher.notFound" xml:space="preserve">
+    <value>This watcher no longer exists.</value>
+  </data>
+  <data name="watcher.notChannelOrPlaylist" xml:space="preserve">
+    <value>This is a video. A watcher follows a channel or a playlist: {input}</value>
+  </data>
+  <data name="watcher.alreadyWatched" xml:space="preserve">
+    <value>This channel or playlist is already watched.</value>
+  </data>
+  <data name="notify.watcher.newItems" xml:space="preserve">
+    <value>{title}: {count} new videos</value>
+    <comment>The count is at least 1.</comment>
+  </data>
+  <data name="Toolbar_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Toolbar_Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Toolbar_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Toolbar_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Toolbar_Top" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="Toolbar_Bottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="Toolbar_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Toolbar_Search" xml:space="preserve">
+    <value>Search (title, channel, link)</value>
+  </data>
+  <data name="Sidebar_Status" xml:space="preserve">
+    <value>STATUS</value>
+  </data>
+  <data name="Filter_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Filter_Downloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
+  <data name="Filter_Queued" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="Filter_Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Filter_Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Filter_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Filter_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Column_Position" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Column_Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Column_Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Column_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Column_Progress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Column_Speed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="Column_Eta" xml:space="preserve">
+    <value>ETA</value>
+  </data>
+  <data name="Column_Preset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Column_Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Default columns</value>
+  </data>
+  <data name="State_Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="State_Queued" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="State_Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="State_Resolving" xml:space="preserve">
+    <value>Getting info</value>
+  </data>
+  <data name="State_Downloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
+  <data name="State_PostProcessing" xml:space="preserve">
+    <value>Processing</value>
+  </data>
+  <data name="State_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="State_WaitingRetry" xml:space="preserve">
+    <value>Waiting to retry</value>
+  </data>
+  <data name="State_WaitingRetryAt" xml:space="preserve">
+    <value>Retrying at {0}</value>
+  </data>
+  <data name="State_WaitingAuth" xml:space="preserve">
+    <value>Waiting for login</value>
+  </data>
+  <data name="State_WaitingToolFix" xml:space="preserve">
+    <value>Waiting for a tool update</value>
+  </data>
+  <data name="State_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="State_Skipped" xml:space="preserve">
+    <value>Already downloaded</value>
+  </data>
+  <data name="State_Seen" xml:space="preserve">
+    <value>Seen</value>
+  </data>
+  <data name="State_Removed" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="State_WaitingForStream" xml:space="preserve">
+    <value>Waiting for the stream</value>
+  </data>
+  <data name="State_Recording" xml:space="preserve">
+    <value>Recording</value>
+  </data>
+  <data name="Menu_OpenFile" xml:space="preserve">
+    <value>Open file</value>
+  </data>
+  <data name="Menu_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Menu_CopyUrl" xml:space="preserve">
+    <value>Copy URL</value>
+  </data>
+  <data name="Menu_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Menu_Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Menu_Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Menu_MoveTop" xml:space="preserve">
+    <value>Move to top</value>
+  </data>
+  <data name="Menu_MoveBottom" xml:space="preserve">
+    <value>Move to bottom</value>
+  </data>
+  <data name="Menu_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Menu_RemoveAndDelete" xml:space="preserve">
+    <value>Remove and delete files</value>
+  </data>
+  <data name="Confirm_DeleteTitle" xml:space="preserve">
+    <value>Delete the files?</value>
+  </data>
+  <data name="Confirm_DeleteOne" xml:space="preserve">
+    <value>&quot;{0}&quot; will be removed and its downloaded file deleted. This cannot be undone.</value>
+  </data>
+  <data name="Confirm_DeleteMany" xml:space="preserve">
+    <value>{0} items will be removed and their downloaded files deleted. This cannot be undone.</value>
+  </data>
+  <data name="Block_PausedByUser" xml:space="preserve">
+    <value>Downloads are paused.</value>
+  </data>
+  <data name="Block_ResumeAll" xml:space="preserve">
+    <value>Resume all</value>
+  </data>
+  <data name="Banner_Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Notice_EngineUnreachable" xml:space="preserve">
+    <value>Could not reach the engine. Try again in a moment.</value>
+  </data>
+  <data name="Notice_OpenFailed" xml:space="preserve">
+    <value>Could not open {0}</value>
+  </data>
+  <data name="Notice_ClipboardBusy" xml:space="preserve">
+    <value>Another app is using the clipboard. Try again.</value>
+  </data>
+  <data name="Status_TotalSpeed" xml:space="preserve">
+    <value>↓ {0}</value>
+  </data>
+  <data name="Queue_Empty" xml:space="preserve">
+    <value>The queue is empty. Click Add to download something.</value>
+  </data>
+  <data name="Queue_NoMatch" xml:space="preserve">
+    <value>Nothing to show here.</value>
+  </data>
+  <data name="Details_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Details_Attempts" xml:space="preserve">
+    <value>Attempts &amp; errors</value>
+  </data>
+  <data name="Details_Log" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="Details_None" xml:space="preserve">
+    <value>Select an item to see its details.</value>
+  </data>
+  <data name="Details_Many" xml:space="preserve">
+    <value>{0} items selected.</value>
+  </data>
+  <data name="Details_Url" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="Details_File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Details_DefaultFolder" xml:space="preserve">
+    <value>The download folder (a folder per channel)</value>
+  </data>
+  <data name="Details_Preset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Details_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Details_Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Details_Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Details_UploadDate" xml:space="preserve">
+    <value>Uploaded</value>
+  </data>
+  <data name="Details_Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Details_Updated" xml:space="preserve">
+    <value>Last change</value>
+  </data>
+  <data name="Details_NextAttempt" xml:space="preserve">
+    <value>Next attempt</value>
+  </data>
+  <data name="Details_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Badge_Members" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="Badge_Premium" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="Badge_Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Badge_Upcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="Badge_WasLive" xml:space="preserve">
+    <value>Past stream</value>
+  </data>
+  <data name="Attempt_Title" xml:space="preserve">
+    <value>Attempt {0}</value>
+  </data>
+  <data name="Attempt_Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Attempt_ExitCode" xml:space="preserve">
+    <value>exit code {0}</value>
+  </data>
+  <data name="Attempt_Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Attempt_None" xml:space="preserve">
+    <value>No attempts yet.</value>
+  </data>
+  <data name="Log_Output" xml:space="preserve">
+    <value>Output of the latest run</value>
+  </data>
+  <data name="Log_None" xml:space="preserve">
+    <value>Nothing logged yet.</value>
+  </data>
+  <data name="added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="watcher.seen" xml:space="preserve">
+    <value>Seen by a watcher</value>
+  </data>
+  <data name="user.pause" xml:space="preserve">
+    <value>Paused by you</value>
+  </data>
+  <data name="user.resume" xml:space="preserve">
+    <value>Resumed by you</value>
+  </data>
+  <data name="user.retry" xml:space="preserve">
+    <value>Retried by you</value>
+  </data>
+  <data name="user.remove" xml:space="preserve">
+    <value>Removed by you</value>
+  </data>
+  <data name="engine.interrupted" xml:space="preserve">
+    <value>The engine stopped unexpectedly</value>
+  </data>
+  <data name="engine.stopped" xml:space="preserve">
+    <value>The engine was shut down</value>
+  </data>
+  <data name="job.started" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="job.metadataResolved" xml:space="preserve">
+    <value>Got the video&apos;s details</value>
+  </data>
+  <data name="job.postProcessing" xml:space="preserve">
+    <value>Processing</value>
+  </data>
+  <data name="job.completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="job.inArchive" xml:space="preserve">
+    <value>Already downloaded</value>
+  </data>
+  <data name="retry.due" xml:space="preserve">
+    <value>Time to retry</value>
+  </data>
+  <data name="auth.restored" xml:space="preserve">
+    <value>The login works again</value>
+  </data>
+  <data name="tool.fixed" xml:space="preserve">
+    <value>The tools were updated</value>
+  </data>
+  <data name="Column_Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Column_Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Column_Includes" xml:space="preserve">
+    <value>Includes</value>
+  </data>
+  <data name="Column_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Column_Tool" xml:space="preserve">
+    <value>Tool</value>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Settings_StartupGroup" xml:space="preserve">
+    <value>Startup and exit</value>
+  </data>
+  <data name="Settings_ApiGroup" xml:space="preserve">
+    <value>API</value>
+  </data>
+  <data name="Account_CookiesGroup" xml:space="preserve">
+    <value>Cookies file</value>
+  </data>
+  <data name="Add_Title" xml:space="preserve">
+    <value>Add downloads</value>
+  </data>
+  <data name="Add_Prompt" xml:space="preserve">
+    <value>Paste one link per line: a video, playlist or channel. For playlists and channels you choose the videos.</value>
+  </data>
+  <data name="Add_Preset" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="Add_Folder" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="Add_DefaultFolder" xml:space="preserve">
+    <value>Default: {0}\&lt;channel&gt;</value>
+  </data>
+  <data name="Add_Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Add_UseDefaultFolder" xml:space="preserve">
+    <value>Use default</value>
+  </data>
+  <data name="Add_Paused" xml:space="preserve">
+    <value>Add paused</value>
+  </data>
+  <data name="Add_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Add_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Add_Resolving" xml:space="preserve">
+    <value>Looking up {0}</value>
+  </data>
+  <data name="Add_Adding" xml:space="preserve">
+    <value>Adding…</value>
+  </data>
+  <data name="Add_Summary" xml:space="preserve">
+    <value>{0} added, {1} already there, {2} not added.</value>
+  </data>
+  <data name="Add_SelectionCancelled" xml:space="preserve">
+    <value>The video selection was cancelled.</value>
+  </data>
+  <data name="AddResult_Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="AddResult_Duplicate" xml:space="preserve">
+    <value>Already there</value>
+  </data>
+  <data name="AddResult_Invalid" xml:space="preserve">
+    <value>Invalid</value>
+  </data>
+  <data name="AddResult_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="AddResult_Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Choose videos</value>
+  </data>
+  <data name="Picker_SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Picker_SelectNone" xml:space="preserve">
+    <value>Select none</value>
+  </data>
+  <data name="Picker_Selected" xml:space="preserve">
+    <value>{0} videos selected</value>
+  </data>
+  <data name="Picker_Truncated" xml:space="preserve">
+    <value>Only the first {0} videos are listed.</value>
+  </data>
+  <data name="Picker_AlreadyDownloaded" xml:space="preserve">
+    <value>Already downloaded</value>
+  </data>
+  <data name="Picker_AlreadyQueued" xml:space="preserve">
+    <value>Already queued</value>
+  </data>
+  <data name="Picker_Tabs" xml:space="preserve">
+    <value>This channel&apos;s tabs and playlists; open one to see its videos.</value>
+  </data>
+  <data name="Picker_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Picker_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Picker_Add" xml:space="preserve">
+    <value>Add selected</value>
+  </data>
+  <data name="Picker_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>This list has no videos.</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Tray_PauseAll" xml:space="preserve">
+    <value>Pause all</value>
+  </data>
+  <data name="Tray_ResumeAll" xml:space="preserve">
+    <value>Resume all</value>
+  </data>
+  <data name="Tray_AddFromClipboard" xml:space="preserve">
+    <value>Add from clipboard</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="Toast_OpenFolderHint" xml:space="preserve">
+    <value>Click to open the folder.</value>
+  </data>
+  <data name="Toast_LoginHint" xml:space="preserve">
+    <value>Click to log in.</value>
+  </data>
+  <data name="Toast_UpdateAvailable" xml:space="preserve">
+    <value>A new version is available: {0}</value>
+  </data>
+  <data name="Toast_UpdateHint" xml:space="preserve">
+    <value>Click to update.</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings_Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="Settings_Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings_Advanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="Settings_DownloadFolder" xml:space="preserve">
+    <value>Download folder</value>
+  </data>
+  <data name="Settings_Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Settings_CloseToTray" xml:space="preserve">
+    <value>Close button minimizes to the tray</value>
+  </data>
+  <data name="Settings_KeepDownloading" xml:space="preserve">
+    <value>Keep downloading after Exit</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_DefaultPreset" xml:space="preserve">
+    <value>Default preset</value>
+  </data>
+  <data name="Settings_FilenamePreview" xml:space="preserve">
+    <value>Filename preview</value>
+  </data>
+  <data name="Settings_SampleChannel" xml:space="preserve">
+    <value>Channel name</value>
+  </data>
+  <data name="Settings_SampleTitle" xml:space="preserve">
+    <value>Video title</value>
+  </data>
+  <data name="Settings_ApiPort" xml:space="preserve">
+    <value>API port</value>
+  </data>
+  <data name="Settings_ApiPortHint" xml:space="preserve">
+    <value>Used from the engine's next start.</value>
+  </data>
+  <data name="Settings_CurrentPort" xml:space="preserve">
+    <value>Current: {0}</value>
+  </data>
+  <data name="Settings_CopyToken" xml:space="preserve">
+    <value>Copy API token</value>
+  </data>
+  <data name="Settings_TokenHint" xml:space="preserve">
+    <value>The token changes every time the engine starts.</value>
+  </data>
+  <data name="Settings_TokenCopied" xml:space="preserve">
+    <value>The API token was copied to the clipboard.</value>
+  </data>
+  <data name="Settings_CopyFailed" xml:space="preserve">
+    <value>The clipboard is in use; try again.</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
+  <data name="Settings_OpenDataFolder" xml:space="preserve">
+    <value>Open data folder</value>
+  </data>
+  <data name="Settings_OpenLogs" xml:space="preserve">
+    <value>Open logs</value>
+  </data>
+  <data name="Settings_OpenFailed" xml:space="preserve">
+    <value>Could not open {0}</value>
+  </data>
+  <data name="Settings_ExportDiagnostics" xml:space="preserve">
+    <value>Export diagnostics</value>
+  </data>
+  <data name="Settings_InvalidFolder" xml:space="preserve">
+    <value>The download folder must be a full path (e.g. D:\Videos).</value>
+  </data>
+  <data name="Settings_InvalidPort" xml:space="preserve">
+    <value>The port must be a number from 1 to 65535.</value>
+  </data>
+  <data name="Settings_AutostartFailed" xml:space="preserve">
+    <value>"Start with Windows" could not be saved.</value>
+  </data>
+  <data name="Settings_Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Settings_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Settings_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Sidebar_Watchers" xml:space="preserve">
+    <value>WATCHERS</value>
+  </data>
+  <data name="Sidebar_NewCount" xml:space="preserve">
+    <value>{0} new</value>
+  </data>
+  <data name="Sidebar_ManageWatchers" xml:space="preserve">
+    <value>Manage watchers</value>
+  </data>
+  <data name="Toolbar_Watchers" xml:space="preserve">
+    <value>Watchers</value>
+  </data>
+  <data name="Watcher_Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Watcher_Shorts" xml:space="preserve">
+    <value>Shorts</value>
+  </data>
+  <data name="Watcher_PastStreams" xml:space="preserve">
+    <value>Past streams</value>
+  </data>
+  <data name="Watcher_MembersOnly" xml:space="preserve">
+    <value>Members-only</value>
+  </data>
+  <data name="Watchers_Title" xml:space="preserve">
+    <value>Watchers</value>
+  </data>
+  <data name="Watchers_Intro" xml:space="preserve">
+    <value>Watchers check channels and playlists regularly and queue their new videos.</value>
+  </data>
+  <data name="Watchers_Empty" xml:space="preserve">
+    <value>No watchers yet. Click Add to download a channel's new videos automatically.</value>
+  </data>
+  <data name="Watchers_Add" xml:space="preserve">
+    <value>Add…</value>
+  </data>
+  <data name="Watchers_Edit" xml:space="preserve">
+    <value>Edit…</value>
+  </data>
+  <data name="Watchers_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Watchers_CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Watchers_ShowItems" xml:space="preserve">
+    <value>Show its videos</value>
+  </data>
+  <data name="Watchers_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Watchers_Enabled" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Watchers_RemoveTitle" xml:space="preserve">
+    <value>Remove watcher</value>
+  </data>
+  <data name="Watchers_RemoveConfirm" xml:space="preserve">
+    <value>Remove the watcher “{0}”? The videos it queued stay.</value>
+  </data>
+  <data name="Watchers_Playlist" xml:space="preserve">
+    <value>Playlist</value>
+  </data>
+  <data name="Watchers_DefaultFolder" xml:space="preserve">
+    <value>Download folder</value>
+  </data>
+  <data name="Watchers_Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="Watchers_LastChecked" xml:space="preserve">
+    <value>Last checked: {0}</value>
+  </data>
+  <data name="Watchers_NotChecked" xml:space="preserve">
+    <value>Not checked yet</value>
+  </data>
+  <data name="Watchers_NextCheck" xml:space="preserve">
+    <value>Next check: {0}</value>
+  </data>
+  <data name="Watchers_Disabled" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Watchers_NeedsLogin" xml:space="preserve">
+    <value>Members-only videos need a login.</value>
+  </data>
+  <data name="WatcherEditor_AddTitle" xml:space="preserve">
+    <value>Add watcher</value>
+  </data>
+  <data name="WatcherEditor_EditTitle" xml:space="preserve">
+    <value>Edit watcher</value>
+  </data>
+  <data name="WatcherEditor_Url" xml:space="preserve">
+    <value>Channel or playlist URL</value>
+  </data>
+  <data name="WatcherEditor_LookUp" xml:space="preserve">
+    <value>Look up</value>
+  </data>
+  <data name="WatcherEditor_Parts" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="WatcherEditor_NeedsAPart" xml:space="preserve">
+    <value>Choose at least one.</value>
+  </data>
+  <data name="WatcherEditor_PlaylistParts" xml:space="preserve">
+    <value>The playlist's new videos are downloaded.</value>
+  </data>
+  <data name="WatcherEditor_BackfillBefore" xml:space="preserve">
+    <value>Also download the latest</value>
+  </data>
+  <data name="WatcherEditor_BackfillAfter" xml:space="preserve">
+    <value>existing videos</value>
+  </data>
+  <data name="WatcherEditor_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Log in to YouTube</value>
+  </data>
+  <data name="Login_Hint" xml:space="preserve">
+    <value>Sign in with your Google account. This window closes by itself once you are signed in.</value>
+  </data>
+  <data name="Login_Starting" xml:space="preserve">
+    <value>Opening…</value>
+  </data>
+  <data name="Login_WaitingForProfile" xml:space="preserve">
+    <value>Waiting for the session refresh to finish…</value>
+  </data>
+  <data name="Login_Finishing" xml:space="preserve">
+    <value>Signed in. Finishing…</value>
+  </data>
+  <data name="Account_LoggedIn" xml:space="preserve">
+    <value>Logged in to YouTube.</value>
+  </data>
+  <data name="Account_Imported" xml:space="preserve">
+    <value>Imported {0} cookies.</value>
+  </data>
+  <data name="Account_ImportedSkipped" xml:space="preserve">
+    <value>Imported {0} cookies. Lines that were not cookies were skipped: {1}.</value>
+  </data>
+  <data name="Account_LoggedOut" xml:space="preserve">
+    <value>Logged out.</value>
+  </data>
+  <data name="Account_ProfileNotDeleted" xml:space="preserve">
+    <value>Logged out, but the login window&apos;s data could not be deleted. Try logging out again.</value>
+  </data>
+  <data name="Account_RuntimeMissing" xml:space="preserve">
+    <value>The login window needs the Microsoft Edge WebView2 Runtime, which is not installed. Install it, or import a cookies.txt file instead.</value>
+  </data>
+  <data name="Account_LoginFailed" xml:space="preserve">
+    <value>The login window could not be opened. You can import a cookies.txt file instead.</value>
+  </data>
+  <data name="Account_ReadFailed" xml:space="preserve">
+    <value>The file could not be read: {0}</value>
+  </data>
+  <data name="Account_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Account_LogIn" xml:space="preserve">
+    <value>Log in to YouTube…</value>
+  </data>
+  <data name="Account_LogOut" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="Account_Import" xml:space="preserve">
+    <value>Import cookies.txt…</value>
+  </data>
+  <data name="Account_Hint" xml:space="preserve">
+    <value>Members-only and Premium videos need a login. You sign in in a separate window, apart from your browser.</value>
+  </data>
+  <data name="Account_ImportHint" xml:space="preserve">
+    <value>If the login window does not work, import a cookies.txt file (Netscape format) exported with a browser extension.</value>
+  </data>
+  <data name="Account_ConfirmLogOutTitle" xml:space="preserve">
+    <value>Log out</value>
+  </data>
+  <data name="Account_ConfirmLogOut" xml:space="preserve">
+    <value>Remove the YouTube login from this app? You will have to log in again for members-only videos.</value>
+  </data>
+  <data name="Account_ImportFilter" xml:space="preserve">
+    <value>Cookie files (*.txt)|*.txt|All files (*.*)|*.*</value>
+  </data>
+  <data name="AuthStatus_Valid" xml:space="preserve">
+    <value>Logged in</value>
+  </data>
+  <data name="AuthStatus_ValidAs" xml:space="preserve">
+    <value>Logged in as {0}</value>
+  </data>
+  <data name="AuthStatus_NotLoggedIn" xml:space="preserve">
+    <value>Not logged in</value>
+  </data>
+  <data name="AuthStatus_Expired" xml:space="preserve">
+    <value>Login expired</value>
+  </data>
+  <data name="AuthStatus_Unknown" xml:space="preserve">
+    <value>Checking the login…</value>
+  </data>
+  <data name="Status_Auth" xml:space="preserve">
+    <value>YouTube: {0}</value>
+  </data>
+  <data name="Status_LogIn" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Banner_UpdateAvailable" xml:space="preserve">
+    <value>A new version is ready: {0}. The app restarts to update; running downloads stop and continue after the restart.</value>
+    <comment>App update banner. {0}: the new version.</comment>
+  </data>
+  <data name="Banner_UpdateDownloading" xml:space="preserve">
+    <value>Downloading the update ({0}): {1}%</value>
+    <comment>App update banner. {0}: the new version, {1}: percent.</comment>
+  </data>
+  <data name="Banner_UpdateApplying" xml:space="preserve">
+    <value>Applying the update, restarting the app…</value>
+    <comment>App update banner while the engine stops and the app exits.</comment>
+  </data>
+  <data name="Banner_UpdateFailed" xml:space="preserve">
+    <value>Could not update to {0}. See the log for details.</value>
+    <comment>App update banner after a failed download or apply. {0}: the new version.</comment>
+  </data>
+  <data name="Banner_RestartToUpdate" xml:space="preserve">
+    <value>Restart to update</value>
+    <comment>App update banner button.</comment>
+  </data>
+  <data name="Updates_AppVersion" xml:space="preserve">
+    <value>App version</value>
+  </data>
+  <data name="Updates_DevBuild" xml:space="preserve">
+    <value>development build</value>
+  </data>
+  <data name="Updates_CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Updates_Disabled" xml:space="preserve">
+    <value>Updates are checked only in the installed app.</value>
+  </data>
+  <data name="Updates_Checking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="Updates_UpToDate" xml:space="preserve">
+    <value>The app is up to date.</value>
+  </data>
+  <data name="Updates_CheckFailed" xml:space="preserve">
+    <value>Could not check for updates. See the log for details.</value>
+  </data>
+  <data name="Updates_Tools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="Updates_NotInstalled" xml:space="preserve">
+    <value>not installed</value>
+  </data>
+  <data name="Updates_NotManaged" xml:space="preserve">
+    <value>set in the engine configuration, not updated</value>
+  </data>
+  <data name="Updates_PreviousVersion" xml:space="preserve">
+    <value>previous: {0}</value>
+  </data>
+  <data name="Updates_LastCheck" xml:space="preserve">
+    <value>checked {0}</value>
+  </data>
+  <data name="Updates_CheckTools" xml:space="preserve">
+    <value>Check for tool updates</value>
+  </data>
+  <data name="Updates_ToolsChecking" xml:space="preserve">
+    <value>Checking the tools in the background; the list updates when it is done.</value>
+  </data>
+  <data name="Updates_Channel" xml:space="preserve">
+    <value>yt-dlp channel</value>
+  </data>
+  <data name="Updates_Stable" xml:space="preserve">
+    <value>Stable</value>
+  </data>
+  <data name="Updates_Nightly" xml:space="preserve">
+    <value>Nightly</value>
+  </data>
+  <data name="Updates_NightlyHint" xml:space="preserve">
+    <value>Choose Nightly only if downloads are broken and a fix hasn't reached Stable yet. Changing the channel installs that channel's latest build in the background.</value>
+  </data>
+  <data name="Updates_Rollback" xml:space="preserve">
+    <value>Roll back yt-dlp</value>
+  </data>
+  <data name="Updates_RollbackHint" xml:space="preserve">
+    <value>Goes back to the previous yt-dlp version when a new one breaks downloads.</value>
+  </data>
+  <data name="Updates_ConfirmRollback" xml:space="preserve">
+    <value>Go back from yt-dlp {0} to {1}?</value>
+  </data>
+  <data name="Updates_RolledBack" xml:space="preserve">
+    <value>yt-dlp is back at {0}.</value>
+  </data>
+  <data name="Diagnostics_Filter" xml:space="preserve">
+    <value>Zip files (*.zip)|*.zip</value>
+  </data>
+  <data name="Diagnostics_Failed" xml:space="preserve">
+    <value>Could not export the diagnostics: {0}</value>
+  </data>
+  <data name="FirstRun_Title" xml:space="preserve">
+    <value>Youtube İndirgeç setup</value>
+  </data>
+  <data name="FirstRun_Step" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="FirstRun_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="FirstRun_Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="FirstRun_Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="FirstRun_Finish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="FirstRun_Language" xml:space="preserve">
+    <value>Language / Dil</value>
+  </data>
+  <data name="FirstRun_LanguageText" xml:space="preserve">
+    <value>Choose the app&apos;s language. You can change it later in Settings → General.</value>
+  </data>
+  <data name="FirstRun_Welcome" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="FirstRun_WelcomeText" xml:space="preserve">
+    <value>Youtube İndirgeç downloads YouTube videos, playlists and channels, and downloads new videos from the channels you watch on its own. A few steps and it&apos;s ready.</value>
+  </data>
+  <data name="FirstRun_Folder" xml:space="preserve">
+    <value>Download folder</value>
+  </data>
+  <data name="FirstRun_FolderText" xml:space="preserve">
+    <value>Downloads are saved in this folder, in a subfolder per channel.</value>
+  </data>
+  <data name="FirstRun_Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="FirstRun_Tools" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="FirstRun_ToolsText" xml:space="preserve">
+    <value>Downloading needs yt-dlp, Deno and FFmpeg. They are being downloaded and verified now.</value>
+  </data>
+  <data name="FirstRun_ToolsReady" xml:space="preserve">
+    <value>All tools are ready.</value>
+  </data>
+  <data name="FirstRun_ToolsPending" xml:space="preserve">
+    <value>You can continue; the install goes on in the background.</value>
+  </data>
+  <data name="FirstRun_ToolWaiting" xml:space="preserve">
+    <value>Waiting…</value>
+  </data>
+  <data name="FirstRun_ToolInstalled" xml:space="preserve">
+    <value>Installed ({0})</value>
+  </data>
+  <data name="FirstRun_ToolDownloading" xml:space="preserve">
+    <value>Downloading… {0}%</value>
+  </data>
+  <data name="FirstRun_ToolDownloadingNoSize" xml:space="preserve">
+    <value>Downloading…</value>
+  </data>
+  <data name="FirstRun_ToolVerifying" xml:space="preserve">
+    <value>Verifying…</value>
+  </data>
+  <data name="FirstRun_ToolExtracting" xml:space="preserve">
+    <value>Extracting…</value>
+  </data>
+  <data name="FirstRun_ToolTesting" xml:space="preserve">
+    <value>Testing…</value>
+  </data>
+  <data name="FirstRun_ToolSwitching" xml:space="preserve">
+    <value>Finishing…</value>
+  </data>
+  <data name="FirstRun_ToolFailed" xml:space="preserve">
+    <value>Could not be installed.</value>
+  </data>
+  <data name="FirstRun_Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="FirstRun_Login" xml:space="preserve">
+    <value>YouTube login</value>
+  </data>
+  <data name="FirstRun_LoginText" xml:space="preserve">
+    <value>Optional. Logging in is only needed for members-only videos and YouTube Premium quality. You log in in the app&apos;s own browser window; the app does not store your password.</value>
+  </data>
+  <data name="FirstRun_LogInButton" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="FirstRun_RuntimeNeeded" xml:space="preserve">
+    <value>The login window needs the Microsoft Edge WebView2 Runtime. Log in installs it first.</value>
+  </data>
+  <data name="FirstRun_RuntimeInstalling" xml:space="preserve">
+    <value>Installing the WebView2 Runtime…</value>
+  </data>
+  <data name="FirstRun_RuntimeDownloadFailed" xml:space="preserve">
+    <value>Could not download the WebView2 Runtime. Check your internet connection and try again, or skip this step.</value>
+  </data>
+  <data name="FirstRun_RuntimeInstallFailed" xml:space="preserve">
+    <value>The WebView2 Runtime could not be installed. You can import a cookies.txt file later in Settings → Account.</value>
+  </data>
+  <data name="FirstRun_LoginLater" xml:space="preserve">
+    <value>You can also log in later in Settings → Account.</value>
+  </data>
+  <data name="FirstRun_Autostart" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="FirstRun_AutostartText" xml:space="preserve">
+    <value>The app starts in the tray when Windows starts, so watched channels are checked and unfinished downloads go on.</value>
+  </data>
+  <data name="FirstRun_Done" xml:space="preserve">
+    <value>All set</value>
+  </data>
+  <data name="FirstRun_DoneText" xml:space="preserve">
+    <value>To download a video, copy its link and click Add. Everything is in the Settings window.</value>
+  </data>
+  <data name="FirstRun_DoneToolsPending" xml:space="preserve">
+    <value>The tools are still installing in the background; downloads start once they are ready.</value>
+  </data>
+  <data name="FirstRun_LanguageSubtitle" xml:space="preserve">
+    <value>Bir dil seçin / Choose a language</value>
+  </data>
+  <data name="FirstRun_WelcomeSubtitle" xml:space="preserve">
+    <value>This wizard sets up the basics.</value>
+  </data>
+  <data name="FirstRun_FolderSubtitle" xml:space="preserve">
+    <value>Choose the folder downloads are saved to.</value>
+  </data>
+  <data name="FirstRun_ToolsSubtitle" xml:space="preserve">
+    <value>Installing the tools needed for downloading.</value>
+  </data>
+  <data name="FirstRun_LoginSubtitle" xml:space="preserve">
+    <value>For members-only videos and Premium quality.</value>
+  </data>
+  <data name="FirstRun_AutostartSubtitle" xml:space="preserve">
+    <value>Choose whether the app starts with Windows.</value>
+  </data>
+  <data name="FirstRun_DoneSubtitle" xml:space="preserve">
+    <value>Setup is complete.</value>
+  </data>
+  <data name="FirstRun_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Login_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+</root>

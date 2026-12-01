@@ -1,0 +1,1582 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- Turkish: the neutral (default) language (PLAN.md 7.5). Every key must also be in Strings.en.resx, with the same placeholders (tested). -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Status_Starting" xml:space="preserve">
+    <value>Motor başlatılıyor…</value>
+    <comment>Status bar: no engine connection yet.</comment>
+  </data>
+  <data name="Status_Connected" xml:space="preserve">
+    <value>Motor bağlı</value>
+    <comment>Status bar.</comment>
+  </data>
+  <data name="Status_Reconnecting" xml:space="preserve">
+    <value>Yeniden bağlanılıyor…</value>
+    <comment>Status bar: the connection was lost.</comment>
+  </data>
+  <data name="Status_Failed" xml:space="preserve">
+    <value>Motor çalışmıyor</value>
+    <comment>Status bar: the supervisor gave up.</comment>
+  </data>
+  <data name="Status_YtDlpVersion" xml:space="preserve">
+    <value>yt-dlp {0}</value>
+    <comment>Status bar. {0}: the yt-dlp version.</comment>
+  </data>
+  <data name="Status_YtDlpMissing" xml:space="preserve">
+    <value>yt-dlp kurulu değil</value>
+    <comment>Status bar.</comment>
+  </data>
+  <data name="Status_Language" xml:space="preserve">
+    <value>Dil</value>
+    <comment>Status bar: the language picker's label.</comment>
+  </data>
+  <data name="Banner_Reconnecting" xml:space="preserve">
+    <value>Motorla bağlantı kesildi. Yeniden bağlanılıyor…</value>
+    <comment>Banner.</comment>
+  </data>
+  <data name="Banner_Restarting" xml:space="preserve">
+    <value>Motor yeniden başlatılıyor (deneme {0}/{1})…</value>
+    <comment>Banner. {0}: attempt, {1}: attempts allowed.</comment>
+  </data>
+  <data name="Error_Title" xml:space="preserve">
+    <value>Motor başlatılamadı</value>
+    <comment>Error panel heading.</comment>
+  </data>
+  <data name="Error_EngineMissing" xml:space="preserve">
+    <value>{0} bulunamadı. Uygulamayı yeniden yüklemeyi deneyin.</value>
+    <comment>{0}: the engine's file name.</comment>
+  </data>
+  <data name="Error_EngineExited" xml:space="preserve">
+    <value>Motor başlarken kapandı (çıkış kodu {0}). Ayrıntılar günlük dosyalarında.</value>
+    <comment>{0}: the exit code.</comment>
+  </data>
+  <data name="Error_StartTimeout" xml:space="preserve">
+    <value>Motor {0} saniye içinde yanıt vermedi.</value>
+    <comment>{0}: seconds.</comment>
+  </data>
+  <data name="Error_Incompatible" xml:space="preserve">
+    <value>Motorun uyumsuz bir sürümü çalışıyor. Bilgisayarı yeniden başlatıp tekrar deneyin.</value>
+  </data>
+  <data name="Error_EngineLost" xml:space="preserve">
+    <value>Motor her başlatıldığında kısa süre sonra yeniden kapandı. Ayrıntılar günlük dosyalarında.</value>
+  </data>
+  <data name="Error_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Error_OpenLogs" xml:space="preserve">
+    <value>Günlükleri aç</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Error_ExportDiagnostics" xml:space="preserve">
+    <value>Tanılama bilgilerini dışa aktar</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Format_Speed" xml:space="preserve">
+    <value>{0}/sn</value>
+    <comment>{0}: a size, e.g. 1,5 MB.</comment>
+  </data>
+  <data name="Format_EtaSeconds" xml:space="preserve">
+    <value>{0} sn</value>
+    <comment>Time left. {0}: seconds.</comment>
+  </data>
+  <data name="Format_EtaMinutes" xml:space="preserve">
+    <value>{0} dk {1} sn</value>
+    <comment>Time left. {0}: minutes, {1}: seconds.</comment>
+  </data>
+  <data name="Format_EtaHours" xml:space="preserve">
+    <value>{0} sa {1} dk</value>
+    <comment>Time left. {0}: hours, {1}: minutes.</comment>
+  </data>
+  <data name="Format_EtaDays" xml:space="preserve">
+    <value>{0} g {1} sa</value>
+    <comment>Time left. {0}: days, {1}: hours.</comment>
+  </data>
+  <data name="Format_EtaUnknown" xml:space="preserve">
+    <value>∞</value>
+    <comment>Time left, when it is not known.</comment>
+  </data>
+  <data name="error.transient.rateLimited" xml:space="preserve">
+    <value>YouTube bu bağlantıdan gelen istekleri geçici olarak sınırlıyor.</value>
+  </data>
+  <data name="error.transient.serverError" xml:space="preserve">
+    <value>YouTube sunucusu bir hata döndürdü (HTTP {status}).</value>
+  </data>
+  <data name="error.transient.forbidden" xml:space="preserve">
+    <value>YouTube indirmeyi reddetti (HTTP 403).</value>
+  </data>
+  <data name="error.transient.network" xml:space="preserve">
+    <value>YouTube ile bağlantı kurulamadı.</value>
+  </data>
+  <data name="error.transient.fragment" xml:space="preserve">
+    <value>Videonun bir parçası indirilemedi.</value>
+  </data>
+  <data name="error.auth.membersOnly" xml:space="preserve">
+    <value>Bu video yalnızca kanal üyelerine açık. Üye olan bir hesapla giriş yapın.</value>
+  </data>
+  <data name="error.auth.premiumOnly" xml:space="preserve">
+    <value>Bu video YouTube Premium gerektiriyor. Premium bir hesapla giriş yapın.</value>
+  </data>
+  <data name="error.auth.ageRestricted" xml:space="preserve">
+    <value>Bu videoda yaş sınırı var. Videoyu izleyebilen bir hesapla giriş yapın.</value>
+  </data>
+  <data name="error.auth.botCheck" xml:space="preserve">
+    <value>YouTube bot olmadığınızı doğrulamak istiyor. Yeniden giriş yapmak genellikle sorunu çözer.</value>
+  </data>
+  <data name="error.auth.loginRequired" xml:space="preserve">
+    <value>Bunu indirmek için YouTube'a giriş yapmanız gerekiyor.</value>
+  </data>
+  <data name="error.unavailable.private" xml:space="preserve">
+    <value>Bu video gizli.</value>
+  </data>
+  <data name="error.unavailable.removed" xml:space="preserve">
+    <value>Bu video kaldırılmış ya da artık erişilebilir değil.</value>
+  </data>
+  <data name="error.unavailable.copyright" xml:space="preserve">
+    <value>Bu video bir telif hakkı talebi nedeniyle kaldırıldı.</value>
+  </data>
+  <data name="error.unavailable.geoBlocked" xml:space="preserve">
+    <value>Bu video ülkenizde kullanılamıyor.</value>
+  </data>
+  <data name="error.unavailable.upcoming" xml:space="preserve">
+    <value>Bu canlı yayın ya da prömiyer henüz başlamadı.</value>
+  </data>
+  <data name="error.unavailable.notFound" xml:space="preserve">
+    <value>Video bulunamadı (HTTP 404).</value>
+  </data>
+  <data name="error.unavailable.playlistNotFound" xml:space="preserve">
+    <value>Bu oynatma listesi ya da kanal yok.</value>
+  </data>
+  <data name="error.unavailable.unsupportedUrl" xml:space="preserve">
+    <value>Bu adres desteklenmiyor: {url}</value>
+  </data>
+  <data name="error.toolBroken.extractor" xml:space="preserve">
+    <value>yt-dlp YouTube sayfasını okuyamadı. Bir yt-dlp güncellemesi genellikle bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.signature" xml:space="preserve">
+    <value>yt-dlp YouTube'un video imzasını çözemedi. Bir yt-dlp güncellemesi genellikle bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.jsRuntimeMissing" xml:space="preserve">
+    <value>yt-dlp JavaScript çalışma ortamını (Deno) bulamadı. Araçları onarmak bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.ffmpegMissing" xml:space="preserve">
+    <value>ffmpeg eksik. Araçları onarmak bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.badOptions" xml:space="preserve">
+    <value>yt-dlp komut satırını kabul etmedi. Bir yt-dlp güncellemesi genellikle bunu düzeltir.</value>
+  </data>
+  <data name="error.toolBroken.crashed" xml:space="preserve">
+    <value>yt-dlp çöktü ya da başlatılamadı (kod {exitCode}). Araçları onarmak bunu düzeltebilir.</value>
+  </data>
+  <data name="error.localIo.diskFull" xml:space="preserve">
+    <value>Disk dolu. Yer açın ya da başka bir indirme klasörü seçin.</value>
+  </data>
+  <data name="error.localIo.accessDenied" xml:space="preserve">
+    <value>Windows erişime izin vermedi. Başka bir indirme klasörü seçin ya da klasörün izinlerini denetleyin.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.fileInUse" xml:space="preserve">
+    <value>Dosyayı başka bir program kullanıyor. Programı kapatıp yeniden deneyin.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.pathTooLong" xml:space="preserve">
+    <value>Dosya yolu çok uzun. Daha kısa bir indirme klasörü ya da dosya adı seçin.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.localIo.pathNotFound" xml:space="preserve">
+    <value>Klasör yok ya da oluşturulamıyor. Başka bir indirme klasörü seçin.</value>
+    <comment>The optional arg path is shown in the details.</comment>
+  </data>
+  <data name="error.unknown" xml:space="preserve">
+    <value>yt-dlp başarısız oldu (çıkış kodu {exitCode}). Çıktısı ayrıntılarda.</value>
+  </data>
+  <data name="api.unauthorized" xml:space="preserve">
+    <value>Motor isteği reddetti: erişim anahtarı geçersiz.</value>
+  </data>
+  <data name="api.hostNotAllowed" xml:space="preserve">
+    <value>Motor isteği reddetti: izin verilmeyen adres.</value>
+  </data>
+  <data name="api.originNotAllowed" xml:space="preserve">
+    <value>Motor bir web sayfasından gelen isteği reddetti.</value>
+  </data>
+  <data name="api.notFound" xml:space="preserve">
+    <value>Motor bu isteği tanımıyor.</value>
+  </data>
+  <data name="api.methodNotAllowed" xml:space="preserve">
+    <value>Motor bu isteği kabul etmiyor.</value>
+  </data>
+  <data name="api.badRequest" xml:space="preserve">
+    <value>Motor isteği anlayamadı.</value>
+  </data>
+  <data name="api.invalidParameter" xml:space="preserve">
+    <value>Geçersiz değer: {parameter}</value>
+  </data>
+  <data name="api.httpError" xml:space="preserve">
+    <value>Motor bir hatayla yanıt verdi (HTTP {status}).</value>
+  </data>
+  <data name="api.internal" xml:space="preserve">
+    <value>Motorda beklenmeyen bir hata oluştu. Ayrıntılar motorun günlük dosyasında.</value>
+  </data>
+  <data name="queue.itemNotFound" xml:space="preserve">
+    <value>Bu öğe artık kuyrukta değil.</value>
+  </data>
+  <data name="queue.invalidTransition" xml:space="preserve">
+    <value>Bu öğe şu anki durumunda bunu yapamaz.</value>
+  </data>
+  <data name="queue.invalidMove" xml:space="preserve">
+    <value>Öğe oraya taşınamaz.</value>
+  </data>
+  <data name="queue.notRunning" xml:space="preserve">
+    <value>Bu öğe şu anda indirilmiyor.</value>
+  </data>
+  <data name="queue.paused" xml:space="preserve">
+    <value>Kuyruk duraklatıldı.</value>
+  </data>
+  <data name="queue.block.diskFull" xml:space="preserve">
+    <value>Disk dolu. Yer açıldığında indirmeler devam eder.</value>
+  </data>
+  <data name="queue.block.waitingForNetwork" xml:space="preserve">
+    <value>YouTube'a bağlantı yok. Bağlantı geri geldiğinde indirmeler devam eder.</value>
+  </data>
+  <data name="queue.block.toolsMissing" xml:space="preserve">
+    <value>İndirme araçları eksik ya da onarılıyor.</value>
+  </data>
+  <data name="item.invalidUrl" xml:space="preserve">
+    <value>Geçerli bir adres değil: {input}</value>
+  </data>
+  <data name="item.invalidVideoId" xml:space="preserve">
+    <value>Geçerli bir YouTube video kimliği değil: {input}</value>
+  </data>
+  <data name="item.alreadyQueued" xml:space="preserve">
+    <value>Zaten kuyrukta: {input}</value>
+  </data>
+  <data name="item.alreadyDownloaded" xml:space="preserve">
+    <value>Zaten indirildi: {input}</value>
+  </data>
+  <data name="item.duplicateInRequest" xml:space="preserve">
+    <value>Birden fazla kez eklendi: {input}</value>
+  </data>
+  <data name="item.playlistEmpty" xml:space="preserve">
+    <value>Bu listede video yok: {input}</value>
+  </data>
+  <data name="item.playlistTooLarge" xml:space="preserve">
+    <value>Bu liste tek seferde eklenemeyecek kadar büyük (en fazla {limit} video): {input}. Videoları seçerek ekleyin.</value>
+  </data>
+  <data name="resolve.toolsMissing" xml:space="preserve">
+    <value>İndirme araçları henüz hazır değil. Biraz sonra yeniden deneyin.</value>
+  </data>
+  <data name="resolve.unsupported" xml:space="preserve">
+    <value>Bu adreste video ya da oynatma listesi bulunamadı: {input}</value>
+  </data>
+  <data name="tool.install.downloadFailed" xml:space="preserve">
+    <value>{tool} indirilemedi.</value>
+  </data>
+  <data name="tool.install.assetMissing" xml:space="preserve">
+    <value>{tool} sürümünde Windows için dosya yok.</value>
+  </data>
+  <data name="tool.install.checksumMissing" xml:space="preserve">
+    <value>{tool} sürümü bir sağlama toplamı yayımlamıyor, bu yüzden kurulmadı.</value>
+  </data>
+  <data name="tool.install.checksumMismatch" xml:space="preserve">
+    <value>İndirilen {tool} dosyası yayımlanan sağlama toplamıyla eşleşmiyor, bu yüzden kurulmadı.</value>
+  </data>
+  <data name="tool.install.smokeTestFailed" xml:space="preserve">
+    <value>Yeni {tool} sürümü sınamadan geçemedi ({file}).</value>
+  </data>
+  <data name="tool.install.failed" xml:space="preserve">
+    <value>{tool} kurulamadı.</value>
+  </data>
+  <data name="tool.unknown" xml:space="preserve">
+    <value>Böyle bir araç yok: {tool}</value>
+  </data>
+  <data name="tool.notManaged" xml:space="preserve">
+    <value>{tool} motor yapılandırmasında elle ayarlandığı için uygulama tarafından yönetilmiyor.</value>
+  </data>
+  <data name="tool.rollback.noPreviousVersion" xml:space="preserve">
+    <value>{tool} için geri dönülecek önceki bir sürüm yok.</value>
+  </data>
+  <data name="tool.rollback.previousVersionBroken" xml:space="preserve">
+    <value>{tool} aracının önceki sürümü eksik ya da çalışmıyor.</value>
+  </data>
+  <data name="preset.best" xml:space="preserve">
+    <value>En iyi kalite</value>
+  </data>
+  <data name="preset.1080p" xml:space="preserve">
+    <value>1080p</value>
+  </data>
+  <data name="preset.720p" xml:space="preserve">
+    <value>720p</value>
+  </data>
+  <data name="preset.audioM4a" xml:space="preserve">
+    <value>Yalnızca ses (M4A)</value>
+  </data>
+  <data name="preset.audioMp3" xml:space="preserve">
+    <value>Yalnızca ses (MP3)</value>
+  </data>
+  <data name="notify.item.completed" xml:space="preserve">
+    <value>İndirildi: {title}</value>
+  </data>
+  <data name="notify.item.failed" xml:space="preserve">
+    <value>İndirilemedi: {title}</value>
+    <comment>The optional arg errorCode is localized separately.</comment>
+  </data>
+  <data name="notify.auth.loginNeeded" xml:space="preserve">
+    <value>YouTube oturumunuzun süresi doldu. Üyelere özel ve yaş sınırlı videoları indirmek için yeniden giriş yapın.</value>
+  </data>
+  <data name="auth.noYouTubeCookies" xml:space="preserve">
+    <value>Çerezlerin arasında youtube.com çerezi yok.</value>
+  </data>
+  <data name="auth.notLoggedIn" xml:space="preserve">
+    <value>YouTube'a giriş yapılmamış.</value>
+  </data>
+  <data name="auth.refresh.inProgress" xml:space="preserve">
+    <value>Oturum zaten yenileniyor.</value>
+  </data>
+  <data name="auth.refresh.noLease" xml:space="preserve">
+    <value>Oturum yenileme zaman aşımına uğradı.</value>
+  </data>
+  <data name="auth.refresh.superseded" xml:space="preserve">
+    <value>Yenileme sürerken oturum değişti; yenilenen çerezler kullanılmadı.</value>
+  </data>
+  <data name="auth.refresh.rejected" xml:space="preserve">
+    <value>Yenilenen çerezlerle giriş yapılamadı; kayıtlı çerezler kullanılmaya devam ediyor.</value>
+  </data>
+  <data name="auth.refresh.unverified" xml:space="preserve">
+    <value>Yenilenen çerezler doğrulanamadı; kayıtlı çerezler kullanılmaya devam ediyor.</value>
+  </data>
+  <data name="watcher.notFound" xml:space="preserve">
+    <value>Bu izleyici artık yok.</value>
+  </data>
+  <data name="watcher.notChannelOrPlaylist" xml:space="preserve">
+    <value>Bu bir video. İzleyici bir kanalı ya da oynatma listesini takip eder: {input}</value>
+  </data>
+  <data name="watcher.alreadyWatched" xml:space="preserve">
+    <value>Bu kanal ya da oynatma listesi zaten izleniyor.</value>
+  </data>
+  <data name="notify.watcher.newItems" xml:space="preserve">
+    <value>{title}: {count} yeni video</value>
+  </data>
+  <data name="Toolbar_Add" xml:space="preserve">
+    <value>Ekle</value>
+    <comment>Toolbar: opens the Add dialog.</comment>
+  </data>
+  <data name="Toolbar_Resume" xml:space="preserve">
+    <value>Sürdür</value>
+    <comment>Toolbar: resumes the selected paused items.</comment>
+  </data>
+  <data name="Toolbar_Pause" xml:space="preserve">
+    <value>Duraklat</value>
+    <comment>Toolbar: pauses the selected items.</comment>
+  </data>
+  <data name="Toolbar_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+    <comment>Toolbar: removes the selected items (files are kept).</comment>
+  </data>
+  <data name="Toolbar_Top" xml:space="preserve">
+    <value>En üste</value>
+    <comment>Toolbar: moves the selected items to the top of the queue.</comment>
+  </data>
+  <data name="Toolbar_Bottom" xml:space="preserve">
+    <value>En alta</value>
+    <comment>Toolbar: moves the selected items to the bottom of the queue.</comment>
+  </data>
+  <data name="Toolbar_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+    <comment>Toolbar.</comment>
+  </data>
+  <data name="Toolbar_Search" xml:space="preserve">
+    <value>Ara (başlık, kanal, bağlantı)</value>
+    <comment>Toolbar: the search box&apos;s hint.</comment>
+  </data>
+  <data name="Sidebar_Status" xml:space="preserve">
+    <value>DURUM</value>
+    <comment>Sidebar section header.</comment>
+  </data>
+  <data name="Filter_All" xml:space="preserve">
+    <value>Tümü</value>
+    <comment>Sidebar: the queue and the completed downloads.</comment>
+  </data>
+  <data name="Filter_Downloading" xml:space="preserve">
+    <value>İndiriliyor</value>
+    <comment>Sidebar.</comment>
+  </data>
+  <data name="Filter_Queued" xml:space="preserve">
+    <value>Sırada</value>
+    <comment>Sidebar.</comment>
+  </data>
+  <data name="Filter_Paused" xml:space="preserve">
+    <value>Duraklatıldı</value>
+    <comment>Sidebar.</comment>
+  </data>
+  <data name="Filter_Waiting" xml:space="preserve">
+    <value>Bekliyor</value>
+    <comment>Sidebar: waiting for a retry, a login or a tool update.</comment>
+  </data>
+  <data name="Filter_Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+    <comment>Sidebar: completed and already downloaded.</comment>
+  </data>
+  <data name="Filter_Failed" xml:space="preserve">
+    <value>Başarısız</value>
+    <comment>Sidebar.</comment>
+  </data>
+  <data name="Column_Position" xml:space="preserve">
+    <value>#</value>
+    <comment>Queue column: the place in the queue.</comment>
+  </data>
+  <data name="Column_Title" xml:space="preserve">
+    <value>Başlık</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Channel" xml:space="preserve">
+    <value>Kanal</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Status" xml:space="preserve">
+    <value>Durum</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Progress" xml:space="preserve">
+    <value>İlerleme</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Size" xml:space="preserve">
+    <value>Boyut</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Speed" xml:space="preserve">
+    <value>Hız</value>
+    <comment>Queue column.</comment>
+  </data>
+  <data name="Column_Eta" xml:space="preserve">
+    <value>Kalan</value>
+    <comment>Queue column: time left.</comment>
+  </data>
+  <data name="Column_Preset" xml:space="preserve">
+    <value>Kalite</value>
+    <comment>Queue column: the quality preset.</comment>
+  </data>
+  <data name="Column_Added" xml:space="preserve">
+    <value>Eklenme</value>
+    <comment>Queue column: when the item was added.</comment>
+  </data>
+  <data name="Columns_Reset" xml:space="preserve">
+    <value>Varsayılan sütunlar</value>
+    <comment>Column header menu: restores the default columns.</comment>
+  </data>
+  <data name="State_Added" xml:space="preserve">
+    <value>Eklendi</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Queued" xml:space="preserve">
+    <value>Sırada</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Paused" xml:space="preserve">
+    <value>Duraklatıldı</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Resolving" xml:space="preserve">
+    <value>Bilgi alınıyor</value>
+    <comment>Item state: yt-dlp reads the video&apos;s details.</comment>
+  </data>
+  <data name="State_Downloading" xml:space="preserve">
+    <value>İndiriliyor</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_PostProcessing" xml:space="preserve">
+    <value>İşleniyor</value>
+    <comment>Item state: merging, converting.</comment>
+  </data>
+  <data name="State_Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_WaitingRetry" xml:space="preserve">
+    <value>Yeniden denenecek</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_WaitingRetryAt" xml:space="preserve">
+    <value>{0} yeniden denenecek</value>
+    <comment>Item state. {0}: a time.</comment>
+  </data>
+  <data name="State_WaitingAuth" xml:space="preserve">
+    <value>Giriş bekleniyor</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_WaitingToolFix" xml:space="preserve">
+    <value>Araç güncellemesi bekleniyor</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Failed" xml:space="preserve">
+    <value>Başarısız</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Skipped" xml:space="preserve">
+    <value>Zaten indirilmiş</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_Seen" xml:space="preserve">
+    <value>Görüldü</value>
+    <comment>Item state: a watcher saw the video but did not queue it.</comment>
+  </data>
+  <data name="State_Removed" xml:space="preserve">
+    <value>Kaldırıldı</value>
+    <comment>Item state.</comment>
+  </data>
+  <data name="State_WaitingForStream" xml:space="preserve">
+    <value>Yayın bekleniyor</value>
+    <comment>Item state (reserved for v2).</comment>
+  </data>
+  <data name="State_Recording" xml:space="preserve">
+    <value>Kaydediliyor</value>
+    <comment>Item state (reserved for v2).</comment>
+  </data>
+  <data name="Menu_OpenFile" xml:space="preserve">
+    <value>Dosyayı aç</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_OpenFolder" xml:space="preserve">
+    <value>Klasörü aç</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_CopyUrl" xml:space="preserve">
+    <value>Bağlantıyı kopyala</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_Pause" xml:space="preserve">
+    <value>Duraklat</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_Resume" xml:space="preserve">
+    <value>Sürdür</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_MoveTop" xml:space="preserve">
+    <value>En üste taşı</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_MoveBottom" xml:space="preserve">
+    <value>En alta taşı</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+    <comment>Row menu: the files are kept.</comment>
+  </data>
+  <data name="Menu_RemoveAndDelete" xml:space="preserve">
+    <value>Kaldır ve dosyaları sil</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Confirm_DeleteTitle" xml:space="preserve">
+    <value>Dosyalar silinsin mi?</value>
+    <comment>Confirmation title.</comment>
+  </data>
+  <data name="Confirm_DeleteOne" xml:space="preserve">
+    <value>&quot;{0}&quot; kaldırılacak ve indirilen dosyası silinecek. Bu geri alınamaz.</value>
+    <comment>{0}: the title.</comment>
+  </data>
+  <data name="Confirm_DeleteMany" xml:space="preserve">
+    <value>{0} öğe kaldırılacak ve indirilen dosyaları silinecek. Bu geri alınamaz.</value>
+    <comment>{0}: how many.</comment>
+  </data>
+  <data name="Block_PausedByUser" xml:space="preserve">
+    <value>İndirmeler duraklatıldı.</value>
+    <comment>Banner: the user paused the whole queue.</comment>
+  </data>
+  <data name="Block_ResumeAll" xml:space="preserve">
+    <value>Tümünü sürdür</value>
+    <comment>Banner button.</comment>
+  </data>
+  <data name="Banner_Dismiss" xml:space="preserve">
+    <value>Kapat</value>
+    <comment>Banner close button&apos;s tooltip.</comment>
+  </data>
+  <data name="Notice_EngineUnreachable" xml:space="preserve">
+    <value>Motora ulaşılamadı. Biraz sonra yeniden deneyin.</value>
+    <comment>Notice after a command failed.</comment>
+  </data>
+  <data name="Notice_OpenFailed" xml:space="preserve">
+    <value>Açılamadı: {0}</value>
+    <comment>Notice. {0}: a file or folder path.</comment>
+  </data>
+  <data name="Notice_ClipboardBusy" xml:space="preserve">
+    <value>Pano şu anda başka bir uygulamada. Yeniden deneyin.</value>
+    <comment>Notice.</comment>
+  </data>
+  <data name="Status_TotalSpeed" xml:space="preserve">
+    <value>↓ {0}</value>
+    <comment>Status bar: total download speed. {0}: a speed.</comment>
+  </data>
+  <data name="Queue_Empty" xml:space="preserve">
+    <value>Kuyruk boş. İndirme eklemek için Ekle&apos;ye tıklayın.</value>
+    <comment>Queue table, when there are no items.</comment>
+  </data>
+  <data name="Queue_NoMatch" xml:space="preserve">
+    <value>Burada gösterilecek öğe yok.</value>
+    <comment>Queue table, when the filter or search hides every item.</comment>
+  </data>
+  <data name="Details_General" xml:space="preserve">
+    <value>Genel</value>
+    <comment>Details tab.</comment>
+  </data>
+  <data name="Details_Attempts" xml:space="preserve">
+    <value>Denemeler ve hatalar</value>
+    <comment>Details tab.</comment>
+  </data>
+  <data name="Details_Log" xml:space="preserve">
+    <value>Günlük</value>
+    <comment>Details tab.</comment>
+  </data>
+  <data name="Details_None" xml:space="preserve">
+    <value>Ayrıntılarını görmek için bir öğe seçin.</value>
+    <comment>Details pane, nothing selected.</comment>
+  </data>
+  <data name="Details_Many" xml:space="preserve">
+    <value>{0} öğe seçili.</value>
+    <comment>Details pane. {0}: how many.</comment>
+  </data>
+  <data name="Details_Url" xml:space="preserve">
+    <value>Bağlantı</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_File" xml:space="preserve">
+    <value>Dosya</value>
+    <comment>Details label: the downloaded file.</comment>
+  </data>
+  <data name="Details_Folder" xml:space="preserve">
+    <value>Klasör</value>
+    <comment>Details label: where the file will go.</comment>
+  </data>
+  <data name="Details_DefaultFolder" xml:space="preserve">
+    <value>İndirme klasörü (kanala göre alt klasör)</value>
+    <comment>Details: the item has no folder of its own.</comment>
+  </data>
+  <data name="Details_Preset" xml:space="preserve">
+    <value>Kalite</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Status" xml:space="preserve">
+    <value>Durum</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Channel" xml:space="preserve">
+    <value>Kanal</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Duration" xml:space="preserve">
+    <value>Süre</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_UploadDate" xml:space="preserve">
+    <value>Yüklenme tarihi</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Added" xml:space="preserve">
+    <value>Eklenme</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Updated" xml:space="preserve">
+    <value>Son değişiklik</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_NextAttempt" xml:space="preserve">
+    <value>Sonraki deneme</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_Error" xml:space="preserve">
+    <value>Hata</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Badge_Members" xml:space="preserve">
+    <value>Üyelere özel</value>
+    <comment>Badge: members-only video.</comment>
+  </data>
+  <data name="Badge_Premium" xml:space="preserve">
+    <value>Premium</value>
+    <comment>Badge: YouTube Premium video.</comment>
+  </data>
+  <data name="Badge_Live" xml:space="preserve">
+    <value>Canlı</value>
+    <comment>Badge: a live stream.</comment>
+  </data>
+  <data name="Badge_Upcoming" xml:space="preserve">
+    <value>Yakında</value>
+    <comment>Badge: a scheduled live stream or premiere.</comment>
+  </data>
+  <data name="Badge_WasLive" xml:space="preserve">
+    <value>Geçmiş yayın</value>
+    <comment>Badge: a recorded live stream.</comment>
+  </data>
+  <data name="Attempt_Title" xml:space="preserve">
+    <value>Deneme {0}</value>
+    <comment>{0}: the attempt&apos;s number.</comment>
+  </data>
+  <data name="Attempt_Running" xml:space="preserve">
+    <value>Sürüyor</value>
+    <comment>An attempt still running.</comment>
+  </data>
+  <data name="Attempt_ExitCode" xml:space="preserve">
+    <value>çıkış kodu {0}</value>
+    <comment>{0}: yt-dlp&apos;s exit code.</comment>
+  </data>
+  <data name="Attempt_Details" xml:space="preserve">
+    <value>Ayrıntılar</value>
+    <comment>Expander with yt-dlp&apos;s raw output.</comment>
+  </data>
+  <data name="Attempt_None" xml:space="preserve">
+    <value>Henüz deneme yok.</value>
+    <comment>Attempts tab.</comment>
+  </data>
+  <data name="Log_Output" xml:space="preserve">
+    <value>Son çalıştırmanın çıktısı</value>
+    <comment>Log tab: yt-dlp&apos;s raw output.</comment>
+  </data>
+  <data name="Log_None" xml:space="preserve">
+    <value>Henüz kayıt yok.</value>
+    <comment>Log tab.</comment>
+  </data>
+  <data name="added" xml:space="preserve">
+    <value>Eklendi</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="watcher.seen" xml:space="preserve">
+    <value>Bir izleyici gördü</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="user.pause" xml:space="preserve">
+    <value>Siz duraklattınız</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="user.resume" xml:space="preserve">
+    <value>Siz sürdürdünüz</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="user.retry" xml:space="preserve">
+    <value>Siz yeniden denediniz</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="user.remove" xml:space="preserve">
+    <value>Siz kaldırdınız</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="engine.interrupted" xml:space="preserve">
+    <value>Motor beklenmedik biçimde durdu</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="engine.stopped" xml:space="preserve">
+    <value>Motor kapatıldı</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.started" xml:space="preserve">
+    <value>Başladı</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.metadataResolved" xml:space="preserve">
+    <value>Video bilgileri alındı</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.postProcessing" xml:space="preserve">
+    <value>İşleniyor</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="job.inArchive" xml:space="preserve">
+    <value>Zaten indirilmiş</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="retry.due" xml:space="preserve">
+    <value>Yeniden deneme zamanı geldi</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="auth.restored" xml:space="preserve">
+    <value>Giriş yeniden çalışıyor</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="tool.fixed" xml:space="preserve">
+    <value>Araçlar güncellendi</value>
+    <comment>Reason of an item event (engine code).</comment>
+  </data>
+  <data name="Column_Duration" xml:space="preserve">
+    <value>Süre</value>
+    <comment>Table column (dialogs).</comment>
+  </data>
+  <data name="Column_Details" xml:space="preserve">
+    <value>Ayrıntı</value>
+    <comment>Table column (dialogs).</comment>
+  </data>
+  <data name="Column_Name" xml:space="preserve">
+    <value>Ad</value>
+    <comment>Table column (dialogs).</comment>
+  </data>
+  <data name="Column_Includes" xml:space="preserve">
+    <value>İçerik</value>
+    <comment>Table column (Watchers): which parts of a channel it polls.</comment>
+  </data>
+  <data name="Column_Folder" xml:space="preserve">
+    <value>Klasör</value>
+    <comment>Table column (dialogs).</comment>
+  </data>
+  <data name="Column_Tool" xml:space="preserve">
+    <value>Araç</value>
+    <comment>Table column (Settings → Updates).</comment>
+  </data>
+  <data name="Column_Version" xml:space="preserve">
+    <value>Sürüm</value>
+    <comment>Table column (Settings → Updates).</comment>
+  </data>
+  <data name="Settings_StartupGroup" xml:space="preserve">
+    <value>Başlangıç ve kapanış</value>
+    <comment>Settings → General group box.</comment>
+  </data>
+  <data name="Settings_ApiGroup" xml:space="preserve">
+    <value>API</value>
+    <comment>Settings → Advanced group box.</comment>
+  </data>
+  <data name="Account_CookiesGroup" xml:space="preserve">
+    <value>Çerez dosyası</value>
+    <comment>Settings → Account group box.</comment>
+  </data>
+  <data name="Add_Title" xml:space="preserve">
+    <value>İndirme ekle</value>
+    <comment>The Add dialog&apos;s title.</comment>
+  </data>
+  <data name="Add_Prompt" xml:space="preserve">
+    <value>Her satıra bir bağlantı yapıştırın: video, oynatma listesi veya kanal. Oynatma listeleri ve kanallar için videoları seçersiniz.</value>
+    <comment>Add dialog, above the URL box.</comment>
+  </data>
+  <data name="Add_Preset" xml:space="preserve">
+    <value>Kalite</value>
+    <comment>Add dialog: the preset dropdown&apos;s label.</comment>
+  </data>
+  <data name="Add_Folder" xml:space="preserve">
+    <value>Hedef klasör</value>
+    <comment>Add dialog: the destination folder&apos;s label.</comment>
+  </data>
+  <data name="Add_DefaultFolder" xml:space="preserve">
+    <value>Varsayılan: {0}\&lt;kanal&gt;</value>
+    <comment>Add dialog: the destination when none is chosen. {0}: the download folder.</comment>
+  </data>
+  <data name="Add_Browse" xml:space="preserve">
+    <value>Gözat…</value>
+    <comment>Add dialog button: choose a destination folder.</comment>
+  </data>
+  <data name="Add_UseDefaultFolder" xml:space="preserve">
+    <value>Varsayılanı kullan</value>
+    <comment>Add dialog button: go back to the default destination.</comment>
+  </data>
+  <data name="Add_Paused" xml:space="preserve">
+    <value>Duraklatılmış olarak ekle</value>
+    <comment>Add dialog check box.</comment>
+  </data>
+  <data name="Add_Add" xml:space="preserve">
+    <value>Ekle</value>
+    <comment>Add dialog button.</comment>
+  </data>
+  <data name="Add_Cancel" xml:space="preserve">
+    <value>İptal</value>
+    <comment>Add dialog button.</comment>
+  </data>
+  <data name="Add_Resolving" xml:space="preserve">
+    <value>Bağlantı inceleniyor: {0}</value>
+    <comment>Add dialog status while /resolve runs. {0}: the URL.</comment>
+  </data>
+  <data name="Add_Adding" xml:space="preserve">
+    <value>Ekleniyor…</value>
+    <comment>Add dialog status while the items are added.</comment>
+  </data>
+  <data name="Add_Summary" xml:space="preserve">
+    <value>{0} eklendi, {1} zaten var, {2} eklenemedi.</value>
+    <comment>Add dialog result line. {0}, {1}, {2}: counts.</comment>
+  </data>
+  <data name="Add_SelectionCancelled" xml:space="preserve">
+    <value>Video seçimi iptal edildi.</value>
+    <comment>Add dialog result: the picker of this playlist was closed without adding.</comment>
+  </data>
+  <data name="AddResult_Added" xml:space="preserve">
+    <value>Eklendi</value>
+    <comment>Add dialog: outcome of one link.</comment>
+  </data>
+  <data name="AddResult_Duplicate" xml:space="preserve">
+    <value>Zaten var</value>
+    <comment>Add dialog: outcome of one link (already queued or downloaded).</comment>
+  </data>
+  <data name="AddResult_Invalid" xml:space="preserve">
+    <value>Geçersiz</value>
+    <comment>Add dialog: outcome of one link.</comment>
+  </data>
+  <data name="AddResult_Failed" xml:space="preserve">
+    <value>Başarısız</value>
+    <comment>Add dialog: outcome of one link (looking it up failed).</comment>
+  </data>
+  <data name="AddResult_Skipped" xml:space="preserve">
+    <value>Atlandı</value>
+    <comment>Add dialog: outcome of one link (the user cancelled its picker).</comment>
+  </data>
+  <data name="Picker_Title" xml:space="preserve">
+    <value>Videoları seç</value>
+    <comment>The playlist picker&apos;s title.</comment>
+  </data>
+  <data name="Picker_SelectAll" xml:space="preserve">
+    <value>Tümünü seç</value>
+    <comment>Playlist picker button.</comment>
+  </data>
+  <data name="Picker_SelectNone" xml:space="preserve">
+    <value>Hiçbirini seçme</value>
+    <comment>Playlist picker button.</comment>
+  </data>
+  <data name="Picker_Selected" xml:space="preserve">
+    <value>{0} video seçildi</value>
+    <comment>Playlist picker. {0}: how many videos are selected (in every tab opened).</comment>
+  </data>
+  <data name="Picker_Truncated" xml:space="preserve">
+    <value>Yalnızca ilk {0} video listelendi.</value>
+    <comment>Playlist picker. {0}: how many entries are listed.</comment>
+  </data>
+  <data name="Picker_AlreadyDownloaded" xml:space="preserve">
+    <value>İndirildi</value>
+    <comment>Playlist picker marker of a video in the download archive.</comment>
+  </data>
+  <data name="Picker_AlreadyQueued" xml:space="preserve">
+    <value>Kuyrukta</value>
+    <comment>Playlist picker marker of a video already in the queue.</comment>
+  </data>
+  <data name="Picker_Tabs" xml:space="preserve">
+    <value>Bu kanalın sekmeleri ve oynatma listeleri; videolarını görmek için birini açın.</value>
+    <comment>Playlist picker, above the list of tabs.</comment>
+  </data>
+  <data name="Picker_Open" xml:space="preserve">
+    <value>Aç</value>
+    <comment>Playlist picker button: list a tab&apos;s videos.</comment>
+  </data>
+  <data name="Picker_Back" xml:space="preserve">
+    <value>Geri</value>
+    <comment>Playlist picker button: back to the channel&apos;s tabs.</comment>
+  </data>
+  <data name="Picker_Add" xml:space="preserve">
+    <value>Seçilenleri ekle</value>
+    <comment>Playlist picker button.</comment>
+  </data>
+  <data name="Picker_Loading" xml:space="preserve">
+    <value>Yükleniyor…</value>
+    <comment>Playlist picker status while a tab is listed.</comment>
+  </data>
+  <data name="Picker_Empty" xml:space="preserve">
+    <value>Bu listede video yok.</value>
+    <comment>Playlist picker: an empty playlist or tab.</comment>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Tray_PauseAll" xml:space="preserve">
+    <value>Tümünü duraklat</value>
+  </data>
+  <data name="Tray_ResumeAll" xml:space="preserve">
+    <value>Tümünü sürdür</value>
+  </data>
+  <data name="Tray_AddFromClipboard" xml:space="preserve">
+    <value>Panodan ekle</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Toast_OpenFolderHint" xml:space="preserve">
+    <value>Klasörü açmak için tıklayın.</value>
+  </data>
+  <data name="Toast_LoginHint" xml:space="preserve">
+    <value>Giriş yapmak için tıklayın.</value>
+  </data>
+  <data name="Toast_UpdateAvailable" xml:space="preserve">
+    <value>Yeni sürüm hazır: {0}</value>
+  </data>
+  <data name="Toast_UpdateHint" xml:space="preserve">
+    <value>Güncellemek için tıklayın.</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Settings_General" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="Settings_Downloads" xml:space="preserve">
+    <value>İndirmeler</value>
+  </data>
+  <data name="Settings_Account" xml:space="preserve">
+    <value>Hesap</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Güncellemeler</value>
+  </data>
+  <data name="Settings_Advanced" xml:space="preserve">
+    <value>Gelişmiş</value>
+  </data>
+  <data name="Settings_DownloadFolder" xml:space="preserve">
+    <value>İndirme klasörü</value>
+  </data>
+  <data name="Settings_Browse" xml:space="preserve">
+    <value>Gözat…</value>
+  </data>
+  <data name="Settings_StartWithWindows" xml:space="preserve">
+    <value>Windows ile başlat</value>
+  </data>
+  <data name="Settings_CloseToTray" xml:space="preserve">
+    <value>Kapat düğmesi sistem tepsisine küçültsün</value>
+  </data>
+  <data name="Settings_KeepDownloading" xml:space="preserve">
+    <value>Çıkıştan sonra indirmeye devam et</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Settings_DefaultPreset" xml:space="preserve">
+    <value>Varsayılan biçim</value>
+  </data>
+  <data name="Settings_FilenamePreview" xml:space="preserve">
+    <value>Dosya adı önizlemesi</value>
+  </data>
+  <data name="Settings_SampleChannel" xml:space="preserve">
+    <value>Kanal adı</value>
+  </data>
+  <data name="Settings_SampleTitle" xml:space="preserve">
+    <value>Video başlığı</value>
+  </data>
+  <data name="Settings_ApiPort" xml:space="preserve">
+    <value>API bağlantı noktası</value>
+  </data>
+  <data name="Settings_ApiPortHint" xml:space="preserve">
+    <value>Motor bir sonraki başlatılışında kullanılır.</value>
+  </data>
+  <data name="Settings_CurrentPort" xml:space="preserve">
+    <value>Şu anki: {0}</value>
+  </data>
+  <data name="Settings_CopyToken" xml:space="preserve">
+    <value>API anahtarını kopyala</value>
+  </data>
+  <data name="Settings_TokenHint" xml:space="preserve">
+    <value>Anahtar motor her başladığında değişir.</value>
+  </data>
+  <data name="Settings_TokenCopied" xml:space="preserve">
+    <value>API anahtarı panoya kopyalandı.</value>
+  </data>
+  <data name="Settings_CopyFailed" xml:space="preserve">
+    <value>Pano kullanılamadı; tekrar deneyin.</value>
+  </data>
+  <data name="Settings_DataFolder" xml:space="preserve">
+    <value>Veri klasörü</value>
+  </data>
+  <data name="Settings_OpenDataFolder" xml:space="preserve">
+    <value>Veri klasörünü aç</value>
+  </data>
+  <data name="Settings_OpenLogs" xml:space="preserve">
+    <value>Günlükleri aç</value>
+  </data>
+  <data name="Settings_OpenFailed" xml:space="preserve">
+    <value>Açılamadı: {0}</value>
+  </data>
+  <data name="Settings_ExportDiagnostics" xml:space="preserve">
+    <value>Tanılama verilerini dışa aktar</value>
+  </data>
+  <data name="Settings_InvalidFolder" xml:space="preserve">
+    <value>İndirme klasörü tam bir yol olmalı (ör. D:\Videolar).</value>
+  </data>
+  <data name="Settings_InvalidPort" xml:space="preserve">
+    <value>Bağlantı noktası 1 ile 65535 arasında bir sayı olmalı.</value>
+  </data>
+  <data name="Settings_AutostartFailed" xml:space="preserve">
+    <value>"Windows ile başlat" ayarı kaydedilemedi.</value>
+  </data>
+  <data name="Settings_Ok" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="Settings_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Settings_Apply" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="Sidebar_Watchers" xml:space="preserve">
+    <value>İZLEYİCİLER</value>
+  </data>
+  <data name="Sidebar_NewCount" xml:space="preserve">
+    <value>{0} yeni</value>
+  </data>
+  <data name="Sidebar_ManageWatchers" xml:space="preserve">
+    <value>İzleyicileri yönet</value>
+  </data>
+  <data name="Toolbar_Watchers" xml:space="preserve">
+    <value>İzleyiciler</value>
+  </data>
+  <data name="Watcher_Videos" xml:space="preserve">
+    <value>Videolar</value>
+  </data>
+  <data name="Watcher_Shorts" xml:space="preserve">
+    <value>Shorts</value>
+  </data>
+  <data name="Watcher_PastStreams" xml:space="preserve">
+    <value>Geçmiş yayınlar</value>
+  </data>
+  <data name="Watcher_MembersOnly" xml:space="preserve">
+    <value>Yalnızca üyelere</value>
+  </data>
+  <data name="Watchers_Title" xml:space="preserve">
+    <value>İzleyiciler</value>
+  </data>
+  <data name="Watchers_Intro" xml:space="preserve">
+    <value>İzleyiciler kanalları ve oynatma listelerini düzenli olarak kontrol eder ve yeni videoları kuyruğa ekler.</value>
+  </data>
+  <data name="Watchers_Empty" xml:space="preserve">
+    <value>Henüz izleyici yok. Bir kanalın yeni videolarını kendiliğinden indirmek için Ekle'ye tıklayın.</value>
+  </data>
+  <data name="Watchers_Add" xml:space="preserve">
+    <value>Ekle…</value>
+  </data>
+  <data name="Watchers_Edit" xml:space="preserve">
+    <value>Düzenle…</value>
+  </data>
+  <data name="Watchers_Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Watchers_CheckNow" xml:space="preserve">
+    <value>Şimdi kontrol et</value>
+  </data>
+  <data name="Watchers_ShowItems" xml:space="preserve">
+    <value>Videolarını göster</value>
+  </data>
+  <data name="Watchers_Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Watchers_Enabled" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="Watchers_RemoveTitle" xml:space="preserve">
+    <value>İzleyiciyi kaldır</value>
+  </data>
+  <data name="Watchers_RemoveConfirm" xml:space="preserve">
+    <value>“{0}” izleyicisi kaldırılsın mı? Kuyruğa eklediği videolar kalır.</value>
+  </data>
+  <data name="Watchers_Playlist" xml:space="preserve">
+    <value>Oynatma listesi</value>
+  </data>
+  <data name="Watchers_DefaultFolder" xml:space="preserve">
+    <value>İndirme klasörü</value>
+  </data>
+  <data name="Watchers_Checking" xml:space="preserve">
+    <value>Kontrol ediliyor…</value>
+  </data>
+  <data name="Watchers_LastChecked" xml:space="preserve">
+    <value>Son kontrol: {0}</value>
+  </data>
+  <data name="Watchers_NotChecked" xml:space="preserve">
+    <value>Henüz kontrol edilmedi</value>
+  </data>
+  <data name="Watchers_NextCheck" xml:space="preserve">
+    <value>Sonraki kontrol: {0}</value>
+  </data>
+  <data name="Watchers_Disabled" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="Watchers_NeedsLogin" xml:space="preserve">
+    <value>Üyelere özel videolar için giriş gerekiyor.</value>
+  </data>
+  <data name="WatcherEditor_AddTitle" xml:space="preserve">
+    <value>İzleyici ekle</value>
+  </data>
+  <data name="WatcherEditor_EditTitle" xml:space="preserve">
+    <value>İzleyiciyi düzenle</value>
+  </data>
+  <data name="WatcherEditor_Url" xml:space="preserve">
+    <value>Kanal ya da oynatma listesi bağlantısı</value>
+  </data>
+  <data name="WatcherEditor_LookUp" xml:space="preserve">
+    <value>Bul</value>
+  </data>
+  <data name="WatcherEditor_Parts" xml:space="preserve">
+    <value>İndirilecekler</value>
+  </data>
+  <data name="WatcherEditor_NeedsAPart" xml:space="preserve">
+    <value>En az birini seçin.</value>
+  </data>
+  <data name="WatcherEditor_PlaylistParts" xml:space="preserve">
+    <value>Oynatma listesinin yeni videoları indirilir.</value>
+  </data>
+  <data name="WatcherEditor_BackfillBefore" xml:space="preserve">
+    <value>Var olan en yeni</value>
+  </data>
+  <data name="WatcherEditor_BackfillAfter" xml:space="preserve">
+    <value>videoyu da indir</value>
+  </data>
+  <data name="WatcherEditor_Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>YouTube&apos;a giriş yap</value>
+  </data>
+  <data name="Login_Hint" xml:space="preserve">
+    <value>Google hesabınızla giriş yapın. Giriş bitince bu pencere kendiliğinden kapanır.</value>
+  </data>
+  <data name="Login_Starting" xml:space="preserve">
+    <value>Açılıyor…</value>
+  </data>
+  <data name="Login_WaitingForProfile" xml:space="preserve">
+    <value>Oturum yenilemesinin bitmesi bekleniyor…</value>
+  </data>
+  <data name="Login_Finishing" xml:space="preserve">
+    <value>Giriş yapıldı, tamamlanıyor…</value>
+  </data>
+  <data name="Account_LoggedIn" xml:space="preserve">
+    <value>YouTube&apos;a giriş yapıldı.</value>
+  </data>
+  <data name="Account_Imported" xml:space="preserve">
+    <value>{0} çerez içe aktarıldı.</value>
+  </data>
+  <data name="Account_ImportedSkipped" xml:space="preserve">
+    <value>{0} çerez içe aktarıldı. Çerez olmayan satırlar atlandı: {1}.</value>
+  </data>
+  <data name="Account_LoggedOut" xml:space="preserve">
+    <value>Çıkış yapıldı.</value>
+  </data>
+  <data name="Account_ProfileNotDeleted" xml:space="preserve">
+    <value>Çıkış yapıldı, ancak giriş penceresinin verileri silinemedi. Yeniden çıkış yapmayı deneyin.</value>
+  </data>
+  <data name="Account_RuntimeMissing" xml:space="preserve">
+    <value>Giriş penceresi için Microsoft Edge WebView2 Runtime gerekiyor, ancak yüklü değil. Yükleyin ya da bir cookies.txt dosyası içe aktarın.</value>
+  </data>
+  <data name="Account_LoginFailed" xml:space="preserve">
+    <value>Giriş penceresi açılamadı. Bunun yerine bir cookies.txt dosyası içe aktarabilirsiniz.</value>
+  </data>
+  <data name="Account_ReadFailed" xml:space="preserve">
+    <value>Dosya okunamadı: {0}</value>
+  </data>
+  <data name="Account_Status" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Account_LogIn" xml:space="preserve">
+    <value>YouTube&apos;a giriş yap…</value>
+  </data>
+  <data name="Account_LogOut" xml:space="preserve">
+    <value>Çıkış yap</value>
+  </data>
+  <data name="Account_Import" xml:space="preserve">
+    <value>cookies.txt içe aktar…</value>
+  </data>
+  <data name="Account_Hint" xml:space="preserve">
+    <value>Üyelere özel ve Premium videolar için giriş gerekir. Giriş, tarayıcınızdan ayrı bir pencerede yapılır.</value>
+  </data>
+  <data name="Account_ImportHint" xml:space="preserve">
+    <value>Giriş penceresi çalışmazsa, bir tarayıcı eklentisiyle dışa aktarılmış (Netscape biçiminde) bir cookies.txt dosyasını içe aktarabilirsiniz.</value>
+  </data>
+  <data name="Account_ConfirmLogOutTitle" xml:space="preserve">
+    <value>Çıkış yap</value>
+  </data>
+  <data name="Account_ConfirmLogOut" xml:space="preserve">
+    <value>YouTube girişi bu uygulamadan silinsin mi? Üyelere özel videolar için yeniden giriş yapmanız gerekecek.</value>
+  </data>
+  <data name="Account_ImportFilter" xml:space="preserve">
+    <value>Çerez dosyaları (*.txt)|*.txt|Tüm dosyalar (*.*)|*.*</value>
+  </data>
+  <data name="AuthStatus_Valid" xml:space="preserve">
+    <value>Giriş yapıldı</value>
+  </data>
+  <data name="AuthStatus_ValidAs" xml:space="preserve">
+    <value>{0} olarak giriş yapıldı</value>
+  </data>
+  <data name="AuthStatus_NotLoggedIn" xml:space="preserve">
+    <value>Giriş yapılmadı</value>
+  </data>
+  <data name="AuthStatus_Expired" xml:space="preserve">
+    <value>Girişin süresi doldu</value>
+  </data>
+  <data name="AuthStatus_Unknown" xml:space="preserve">
+    <value>Giriş doğrulanıyor…</value>
+  </data>
+  <data name="Status_Auth" xml:space="preserve">
+    <value>YouTube: {0}</value>
+  </data>
+  <data name="Status_LogIn" xml:space="preserve">
+    <value>Giriş yap</value>
+  </data>
+  <data name="Banner_UpdateAvailable" xml:space="preserve">
+    <value>Yeni sürüm hazır: {0}. Güncellemek için uygulama yeniden başlatılır; süren indirmeler durur ve yeniden başlatınca devam eder.</value>
+    <comment>App update banner. {0}: the new version.</comment>
+  </data>
+  <data name="Banner_UpdateDownloading" xml:space="preserve">
+    <value>Güncelleme indiriliyor ({0}): %{1}</value>
+    <comment>App update banner. {0}: the new version, {1}: percent.</comment>
+  </data>
+  <data name="Banner_UpdateApplying" xml:space="preserve">
+    <value>Güncelleme uygulanıyor, uygulama yeniden başlatılıyor…</value>
+    <comment>App update banner while the engine stops and the app exits.</comment>
+  </data>
+  <data name="Banner_UpdateFailed" xml:space="preserve">
+    <value>{0} sürümüne güncellenemedi. Ayrıntılar günlükte.</value>
+    <comment>App update banner after a failed download or apply. {0}: the new version.</comment>
+  </data>
+  <data name="Banner_RestartToUpdate" xml:space="preserve">
+    <value>Yeniden başlat ve güncelle</value>
+    <comment>App update banner button.</comment>
+  </data>
+  <data name="Updates_AppVersion" xml:space="preserve">
+    <value>Uygulama sürümü</value>
+  </data>
+  <data name="Updates_DevBuild" xml:space="preserve">
+    <value>geliştirme sürümü</value>
+  </data>
+  <data name="Updates_CheckNow" xml:space="preserve">
+    <value>Şimdi denetle</value>
+  </data>
+  <data name="Updates_Disabled" xml:space="preserve">
+    <value>Güncellemeler yalnızca kurulu uygulamada denetlenir.</value>
+  </data>
+  <data name="Updates_Checking" xml:space="preserve">
+    <value>Güncellemeler denetleniyor…</value>
+  </data>
+  <data name="Updates_UpToDate" xml:space="preserve">
+    <value>Uygulama güncel.</value>
+  </data>
+  <data name="Updates_CheckFailed" xml:space="preserve">
+    <value>Güncellemeler denetlenemedi. Ayrıntılar günlükte.</value>
+  </data>
+  <data name="Updates_Tools" xml:space="preserve">
+    <value>Araçlar</value>
+  </data>
+  <data name="Updates_NotInstalled" xml:space="preserve">
+    <value>kurulu değil</value>
+  </data>
+  <data name="Updates_NotManaged" xml:space="preserve">
+    <value>motor yapılandırmasında ayarlı, güncellenmez</value>
+  </data>
+  <data name="Updates_PreviousVersion" xml:space="preserve">
+    <value>önceki: {0}</value>
+  </data>
+  <data name="Updates_LastCheck" xml:space="preserve">
+    <value>denetlendi: {0}</value>
+  </data>
+  <data name="Updates_CheckTools" xml:space="preserve">
+    <value>Araç güncellemelerini denetle</value>
+  </data>
+  <data name="Updates_ToolsChecking" xml:space="preserve">
+    <value>Araçlar arka planda denetleniyor; bitince liste güncellenir.</value>
+  </data>
+  <data name="Updates_Channel" xml:space="preserve">
+    <value>yt-dlp kanalı</value>
+  </data>
+  <data name="Updates_Stable" xml:space="preserve">
+    <value>Kararlı (Stable)</value>
+  </data>
+  <data name="Updates_Nightly" xml:space="preserve">
+    <value>Gecelik (Nightly)</value>
+  </data>
+  <data name="Updates_NightlyHint" xml:space="preserve">
+    <value>Gecelik sürümü yalnızca indirmeler bozulduysa ve düzeltme henüz kararlı sürüme ulaşmadıysa seçin. Kanal değişince o kanalın son sürümü arka planda kurulur.</value>
+  </data>
+  <data name="Updates_Rollback" xml:space="preserve">
+    <value>yt-dlp'yi geri al</value>
+  </data>
+  <data name="Updates_RollbackHint" xml:space="preserve">
+    <value>Yeni yt-dlp sürümü indirmeleri bozduysa önceki sürüme döner.</value>
+  </data>
+  <data name="Updates_ConfirmRollback" xml:space="preserve">
+    <value>yt-dlp {0} sürümünden {1} sürümüne dönülsün mü?</value>
+  </data>
+  <data name="Updates_RolledBack" xml:space="preserve">
+    <value>yt-dlp artık {0} sürümünde.</value>
+  </data>
+  <data name="Diagnostics_Filter" xml:space="preserve">
+    <value>Zip dosyaları (*.zip)|*.zip</value>
+  </data>
+  <data name="Diagnostics_Failed" xml:space="preserve">
+    <value>Tanılama verileri dışa aktarılamadı: {0}</value>
+  </data>
+  <data name="FirstRun_Title" xml:space="preserve">
+    <value>Youtube İndirgeç kurulumu</value>
+  </data>
+  <data name="FirstRun_Step" xml:space="preserve">
+    <value>Adım {0} / {1}</value>
+  </data>
+  <data name="FirstRun_Back" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="FirstRun_Next" xml:space="preserve">
+    <value>İleri</value>
+  </data>
+  <data name="FirstRun_Skip" xml:space="preserve">
+    <value>Atla</value>
+  </data>
+  <data name="FirstRun_Finish" xml:space="preserve">
+    <value>Bitir</value>
+  </data>
+  <data name="FirstRun_Language" xml:space="preserve">
+    <value>Dil / Language</value>
+  </data>
+  <data name="FirstRun_LanguageText" xml:space="preserve">
+    <value>Uygulamanın dilini seçin. Daha sonra Ayarlar → Genel&apos;den değiştirebilirsiniz.</value>
+  </data>
+  <data name="FirstRun_Welcome" xml:space="preserve">
+    <value>Hoş geldiniz</value>
+  </data>
+  <data name="FirstRun_WelcomeText" xml:space="preserve">
+    <value>Youtube İndirgeç; YouTube videolarını, oynatma listelerini ve kanalları indirir, takip ettiğiniz kanallardaki yeni videoları da kendiliğinden indirir. Birkaç adımda hazır.</value>
+  </data>
+  <data name="FirstRun_Folder" xml:space="preserve">
+    <value>İndirme klasörü</value>
+  </data>
+  <data name="FirstRun_FolderText" xml:space="preserve">
+    <value>İndirilenler bu klasöre, her kanal için ayrı bir alt klasöre kaydedilir.</value>
+  </data>
+  <data name="FirstRun_Browse" xml:space="preserve">
+    <value>Gözat…</value>
+  </data>
+  <data name="FirstRun_Tools" xml:space="preserve">
+    <value>Araçlar</value>
+  </data>
+  <data name="FirstRun_ToolsText" xml:space="preserve">
+    <value>İndirmek için yt-dlp, Deno ve FFmpeg gerekiyor. Şimdi indirilip doğrulanıyorlar.</value>
+  </data>
+  <data name="FirstRun_ToolsReady" xml:space="preserve">
+    <value>Tüm araçlar hazır.</value>
+  </data>
+  <data name="FirstRun_ToolsPending" xml:space="preserve">
+    <value>Devam edebilirsiniz; kurulum arka planda sürer.</value>
+  </data>
+  <data name="FirstRun_ToolWaiting" xml:space="preserve">
+    <value>Bekliyor…</value>
+  </data>
+  <data name="FirstRun_ToolInstalled" xml:space="preserve">
+    <value>Yüklü ({0})</value>
+  </data>
+  <data name="FirstRun_ToolDownloading" xml:space="preserve">
+    <value>İndiriliyor… %{0}</value>
+  </data>
+  <data name="FirstRun_ToolDownloadingNoSize" xml:space="preserve">
+    <value>İndiriliyor…</value>
+  </data>
+  <data name="FirstRun_ToolVerifying" xml:space="preserve">
+    <value>Doğrulanıyor…</value>
+  </data>
+  <data name="FirstRun_ToolExtracting" xml:space="preserve">
+    <value>Açılıyor…</value>
+  </data>
+  <data name="FirstRun_ToolTesting" xml:space="preserve">
+    <value>Test ediliyor…</value>
+  </data>
+  <data name="FirstRun_ToolSwitching" xml:space="preserve">
+    <value>Tamamlanıyor…</value>
+  </data>
+  <data name="FirstRun_ToolFailed" xml:space="preserve">
+    <value>Yüklenemedi.</value>
+  </data>
+  <data name="FirstRun_Retry" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="FirstRun_Login" xml:space="preserve">
+    <value>YouTube girişi</value>
+  </data>
+  <data name="FirstRun_LoginText" xml:space="preserve">
+    <value>İsteğe bağlı. Giriş yalnızca kanal üyelerine özel videolar ve YouTube Premium kalitesi için gerekir. Giriş, uygulamanın kendi tarayıcı penceresinde yapılır; şifreniz uygulamaya kaydedilmez.</value>
+  </data>
+  <data name="FirstRun_LogInButton" xml:space="preserve">
+    <value>Giriş yap</value>
+  </data>
+  <data name="FirstRun_RuntimeNeeded" xml:space="preserve">
+    <value>Giriş penceresi için Microsoft Edge WebView2 Runtime gerekiyor. Giriş yap önce onu yükler.</value>
+  </data>
+  <data name="FirstRun_RuntimeInstalling" xml:space="preserve">
+    <value>WebView2 Runtime yükleniyor…</value>
+  </data>
+  <data name="FirstRun_RuntimeDownloadFailed" xml:space="preserve">
+    <value>WebView2 Runtime indirilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin ya da bu adımı atlayın.</value>
+  </data>
+  <data name="FirstRun_RuntimeInstallFailed" xml:space="preserve">
+    <value>WebView2 Runtime yüklenemedi. Daha sonra Ayarlar → Hesap&apos;tan bir cookies.txt dosyası içe aktarabilirsiniz.</value>
+  </data>
+  <data name="FirstRun_LoginLater" xml:space="preserve">
+    <value>Daha sonra Ayarlar → Hesap&apos;tan da giriş yapabilirsiniz.</value>
+  </data>
+  <data name="FirstRun_Autostart" xml:space="preserve">
+    <value>Windows ile başlat</value>
+  </data>
+  <data name="FirstRun_AutostartText" xml:space="preserve">
+    <value>Uygulama Windows açılınca sistem tepsisinde başlar; böylece takip edilen kanallar kontrol edilir ve yarım kalan indirmeler sürer.</value>
+  </data>
+  <data name="FirstRun_Done" xml:space="preserve">
+    <value>Hazır</value>
+  </data>
+  <data name="FirstRun_DoneText" xml:space="preserve">
+    <value>Bir video indirmek için bağlantısını kopyalayıp Ekle&apos;ye tıklayın. Tüm ayarlar Ayarlar penceresinde.</value>
+  </data>
+  <data name="FirstRun_DoneToolsPending" xml:space="preserve">
+    <value>Araçların kurulumu arka planda sürüyor; indirmeler araçlar hazır olunca başlar.</value>
+  </data>
+  <data name="FirstRun_LanguageSubtitle" xml:space="preserve">
+    <value>Bir dil seçin / Choose a language</value>
+  </data>
+  <data name="FirstRun_WelcomeSubtitle" xml:space="preserve">
+    <value>Bu sihirbaz ilk ayarları yapar.</value>
+  </data>
+  <data name="FirstRun_FolderSubtitle" xml:space="preserve">
+    <value>İndirilenlerin kaydedileceği klasörü seçin.</value>
+  </data>
+  <data name="FirstRun_ToolsSubtitle" xml:space="preserve">
+    <value>İndirme için gereken araçlar yükleniyor.</value>
+  </data>
+  <data name="FirstRun_LoginSubtitle" xml:space="preserve">
+    <value>Üyelere özel videolar ve Premium kalitesi için.</value>
+  </data>
+  <data name="FirstRun_AutostartSubtitle" xml:space="preserve">
+    <value>Uygulamanın Windows açılınca başlayıp başlamayacağını seçin.</value>
+  </data>
+  <data name="FirstRun_DoneSubtitle" xml:space="preserve">
+    <value>Kurulum tamamlandı.</value>
+  </data>
+  <data name="FirstRun_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Login_Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+</root>
