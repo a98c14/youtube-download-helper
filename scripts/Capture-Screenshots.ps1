@@ -10,16 +10,20 @@
     with PrintWindow into <OutputDir>/<Prefix><name>.png. Dialogs are opened through UI Automation (their toolbar
     button) and closed again. The app and the engine it started are stopped at the end, and the data folder is deleted.
 
-    Window names: Main, Settings, Watchers, Add. Main and Settings are the ones the redesign issues compare.
+    Window names: Main, Settings, Watchers, Add, AddResults, Picker, PickerTabs. Main and Settings are the ones the
+    redesign issues compare. AddResults submits a valid, an already queued and an invalid line in the Add dialog and
+    captures its results; Picker opens a 30-video playlist (one entry already queued, so it shows the marker) and
+    PickerTabs a channel URL without a tab, both through the Add dialog.
 
 .EXAMPLE
     ./scripts/Capture-Screenshots.ps1 -OutputDir docs/screenshots/102 -Prefix before-
     ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows Main, Settings, Watchers, Add -Language en -NoBuild
+    ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows AddResults, Picker, PickerTabs -NoSampleItems
 #>
 param(
     [string] $OutputDir = 'screenshots',
     [string] $Prefix = '',
-    [ValidateSet('Main', 'Settings', 'Watchers', 'Add')]
+    [ValidateSet('Main', 'Settings', 'Watchers', 'Add', 'AddResults', 'Picker', 'PickerTabs')]
     [string[]] $Windows = @('Main', 'Settings'),
     # The UI language (tr or en); the app's default when omitted.
     [string] $Language,
@@ -280,7 +284,50 @@ try {
         Write-Host "Scroll test: rows $($grid.GetCurrentPattern([System.Windows.Automation.GridPattern]::Pattern).Current.RowCount), 201 steps down $down ms, up $($watch.ElapsedMilliseconds) ms"
     }
     $toolbarKey = @{ Settings = 'Toolbar_Settings'; Watchers = 'Toolbar_Watchers'; Add = 'Toolbar_Add' }
-    $titleKey = @{ Settings = 'Settings_Title'; Watchers = 'Watchers_Title'; Add = 'Add_Title' }
+    $titleKey = @{ Settings = 'Settings_Title'; Watchers = 'Watchers_Title'; Add = 'Add_Title'; Picker = 'Picker_Title' }
+
+    function Find-Dialog([string] $titleKeyName, [IntPtr[]] $except) {
+        $titles = Get-Label $titleKeyName
+        Wait-Until {
+            [YdhCapture.Native]::Windows($appId) | Where-Object { $except -notcontains $_ -and $titles -contains [YdhCapture.Native]::Title($_) } |
+                Select-Object -First 1
+        } 20 "the $titleKeyName window"
+    }
+
+    function Close-Dialog([IntPtr] $hwnd) {
+        [YdhCapture.Native]::Close($hwnd)
+        Wait-Until { -not ([YdhCapture.Native]::Windows($appId) -contains $hwnd) } 10 'a dialog to close' | Out-Null
+    }
+
+    # Opens a dialog through its toolbar button (the parent of the text element showing its label).
+    function Open-Dialog([string] $name) {
+        $labels = Get-Label $toolbarKey[$name]
+        $text = $mainElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
+            Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Text -and $labels -contains $_.Current.Name } |
+            Select-Object -First 1
+        if (-not $text) { return $null }
+        $button = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($text)
+        while ($button -and $button.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) {
+            $button = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($button)
+        }
+        $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Find-Dialog $titleKey[$name] @($main)
+    }
+
+    function Find-ById([IntPtr] $hwnd, [string] $id) {
+        $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+        Wait-Until {
+            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
+        } 10 "the element '$id'"
+    }
+
+    # Types the URL lines into the Add dialog and presses Add (UI Automation invokes asynchronously, so a picker it
+    # opens doesn't block).
+    function Submit-Add([IntPtr] $add, [string[]] $lines) {
+        (Find-ById $add 'UrlBox').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($lines -join "`r`n")
+        (Find-ById $add 'AddButton').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
 
     foreach ($name in $Windows) {
         $path = Join-Path $OutputDir "$Prefix$($name.ToLowerInvariant()).png"
@@ -289,29 +336,52 @@ try {
             continue
         }
 
-        # The toolbar button is the parent of the text element showing its label.
-        $labels = Get-Label $toolbarKey[$name]
-        $text = $mainElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
-            Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Text -and $labels -contains $_.Current.Name } |
-            Select-Object -First 1
-        if (-not $text) { Write-Warning "No toolbar button for $name; skipped."; continue }
-        $button = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($text)
-        while ($button -and $button.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) {
-            $button = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($button)
-        }
-        $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $dialogName = if ($name -in 'AddResults', 'Picker', 'PickerTabs') { 'Add' } else { $name }
+        $dialog = Open-Dialog $dialogName
+        if (-not $dialog) { Write-Warning "No toolbar button for $dialogName; skipped."; continue }
 
-        $titles = Get-Label $titleKey[$name]
-        $dialog = Wait-Until {
-            [YdhCapture.Native]::Windows($appId) | Where-Object { $_ -ne $main -and $titles -contains [YdhCapture.Native]::Title($_) } |
-                Select-Object -First 1
-        } 15 "the $name window"
-        Start-Sleep -Milliseconds 1500
-        Save-Window $dialog $path
-        [YdhCapture.Native]::Close($dialog)
-        Wait-Until { -not ([YdhCapture.Native]::Windows($appId) -contains $dialog) } 10 "the $name window to close" | Out-Null
-    }
-}
+        switch ($name) {
+            'AddResults' {
+                # A new video, one already in the queue (the URL queued here first) and a line that is no URL.
+                $queued = 'https://fake.test/success?id=fkaddqueued&title=Already%20queued%20video&channel=Fake%20Channel'
+                $body = @{ urls = @($queued); paused = $true } | ConvertTo-Json
+                Invoke-RestMethod -Method Post -Uri "$api/items" -Headers $headers -ContentType 'application/json' -Body $body | Out-Null
+                Submit-Add $dialog @(
+                    'https://fake.test/success?id=fkaddnew001&title=A%20new%20video%20to%20download&channel=Fake%20Channel',
+                    $queued,
+                    'hello world')
+                $addRoot = [System.Windows.Automation.AutomationElement]::FromHandle($dialog)
+                Wait-Until {
+                    $results = $addRoot.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'ResultList'))
+                    $results -and -not $results.Current.IsOffscreen
+                } 30 'the Add results' | Out-Null
+                Start-Sleep -Milliseconds 1500
+                Save-Window $dialog $path
+            }
+            { $_ -in 'Picker', 'PickerTabs' } {
+                $url = if ($name -eq 'Picker') { 'https://fake.test/playlist?count=30&title=Sample%20playlist&channel=Fake%20Channel' }
+                       else { 'https://fake.test/channel/tabs?title=Sample%20channel&channel=Sample%20channel' }
+                if ($name -eq 'Picker') {
+                    # Queue the playlist's third entry first, so the picker marks it.
+                    $resolved = Invoke-RestMethod -Method Post -Uri "$api/resolve" -Headers $headers -ContentType 'application/json' -Body (@{ url = $url } | ConvertTo-Json)
+                    $body = @{ urls = @($resolved.entries[2].url); paused = $true } | ConvertTo-Json
+                    Invoke-RestMethod -Method Post -Uri "$api/items" -Headers $headers -ContentType 'application/json' -Body $body | Out-Null
+                }
+                Submit-Add $dialog @($url)
+                $picker = Find-Dialog $titleKey.Picker @($main, $dialog)
+                Start-Sleep -Milliseconds 2000
+                Save-Window $picker $path
+                Close-Dialog $picker
+                Start-Sleep -Milliseconds 500
+            }
+            default {
+                Start-Sleep -Milliseconds 1500
+                Save-Window $dialog $path
+            }
+        }
+        Close-Dialog $dialog
+    }}
 finally {
     # The app restarts a stopped engine, so it goes first.
     if ($app) { Stop-Process -Id $app.ProcessId -Force -ErrorAction SilentlyContinue }

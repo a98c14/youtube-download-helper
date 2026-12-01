@@ -34,7 +34,7 @@ public sealed class AddWindowTests
             ((TextBox)window.FindName("UrlBox")).Text = "https://www.youtube.com/watch?v=bbbbbbbbbbb";
             Assert.True(((Button)window.FindName("AddButton")).IsEnabled);
 
-            var results = (ListView)window.FindName("ResultList");
+            var results = (DataGrid)window.FindName("ResultList");
             Assert.Equal(Visibility.Visible, results.Visibility);
             Assert.Equal(2, results.Items.Count);
         })));
@@ -60,9 +60,9 @@ public sealed class AddWindowTests
             Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("TabsPanel")).Visibility);
             Assert.Equal(Visibility.Collapsed, ((Button)window.FindName("BackButton")).Visibility);
 
-            var list = (ListBox)window.FindName("VideoList");
+            var list = (DataGrid)window.FindName("VideoList");
             Assert.Equal(5000, list.Items.Count);
-            var rows = Descendants<ListBoxItem>(list).ToList();
+            var rows = Descendants<DataGridRow>(list).ToList();
             Assert.InRange(rows.Count, 1, 100);
 
             Assert.Equal(4999, picker.SelectedCount);
@@ -90,10 +90,13 @@ public sealed class AddWindowTests
         var errors = BindingErrors.Record(() => MainWindowTests.OnStaThread(() => Shown(shell, new PlaylistPickerWindow(picker), window =>
         {
             Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("TabsPanel")).Visibility);
-            Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("VideoList")).Visibility);
-            var tabs = (ListBox)window.FindName("TabList");
+            Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("VideoPanel")).Visibility);
+            var tabs = (DataGrid)window.FindName("TabList");
             Assert.Equal(2, tabs.Items.Count);
-            Assert.All(Descendants<Button>(tabs), b => Assert.True(b.IsEnabled));
+            // The tabs' Open links (the table's own select-all corner button is hidden).
+            var open = Descendants<Button>(tabs).Where(b => b.Visibility == Visibility.Visible).ToList();
+            Assert.Equal(2, open.Count);
+            Assert.All(open, b => Assert.True(b.IsEnabled));
         })));
 
         Assert.Empty(errors);
