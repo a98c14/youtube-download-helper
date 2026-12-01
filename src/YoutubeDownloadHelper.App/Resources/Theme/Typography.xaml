@@ -9,6 +9,8 @@
   <sys:Double x:Key="FontSizeSmall">11</sys:Double>
   <sys:Double x:Key="FontSizeNormal">12</sys:Double>
   <sys:Double x:Key="FontSizeLarge">15</sys:Double>
+  <!-- Logs and raw yt-dlp output (details pane): Consolas 11px. -->
+  <FontFamily x:Key="MonospaceFontFamily">Consolas</FontFamily>
 
   <!-- Every window sets Style="{StaticResource AppWindow}" (implicit Window styles don't reach derived windows).
        The font inherits from here to every element. -->

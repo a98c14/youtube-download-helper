@@ -29,7 +29,16 @@ param(
     [ValidateSet('Debug', 'Release')]
     [string] $Configuration = 'Debug',
     [switch] $NoBuild,
-    [switch] $NoSampleItems
+    [switch] $NoSampleItems,
+    # Extra paused items queued after the samples (e.g. 1000, to look at a long, scrolled table).
+    [int] $BulkItems = 0,
+    # Selects the row with this title before capturing, so the details pane shows it.
+    [string] $SelectTitle,
+    # Runs the app DPI-unaware (__COMPAT_LAYER=DPIUNAWARE) and captures without DPI scaling, which gives a 100%
+    # (96 DPI) picture on a monitor scaled above 100%.
+    [switch] $Unscaled,
+    # Scrolls the queue table from top to bottom in 200 steps (UI Automation) and prints how long it took.
+    [switch] $ScrollTest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -63,6 +72,7 @@ namespace YdhCapture
         [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr hwnd);
         [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
         [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
         [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out RECT rect, int size);
 
@@ -88,13 +98,21 @@ namespace YdhCapture
             return text.ToString();
         }
 
-        public static void Resize(IntPtr hwnd, int width, int height)
+        [DllImport("user32.dll")] private static extern uint GetDpiForSystem();
+
+        // The monitor scale (1.5 at 150%), also for a DPI-unaware window that DWM stretches.
+        public static double SystemScale() { return GetDpiForSystem() / 96.0; }
+
+        public static void Resize(IntPtr hwnd, int width, int height, bool unaware)
         {
-            var scale = GetDpiForWindow(hwnd) / 96.0;
+            var scale = unaware ? SystemScale() : GetDpiForWindow(hwnd) / 96.0;
             SetWindowPos(hwnd, IntPtr.Zero, 40, 40, (int)(width * scale), (int)(height * scale), 0x0004 /* NOZORDER */);
         }
 
         public static void Front(IntPtr hwnd) { SetForegroundWindow(hwnd); }
+
+        // Off the window, so no hover state shows in the picture.
+        public static void MouseAway() { SetCursorPos(0, 0); }
 
         public static void Close(IntPtr hwnd) { SendMessage(hwnd, 0x0010 /* WM_CLOSE */, IntPtr.Zero, IntPtr.Zero); }
 
@@ -115,6 +133,7 @@ namespace YdhCapture
 '@
 }
 [YdhCapture.Native]::UsePhysicalPixels()
+if ($Unscaled) { $env:__COMPAT_LAYER = 'DPIUNAWARE' }
 
 function Save-Window([IntPtr] $hwnd, [string] $path) {
     $b = [YdhCapture.Native]::Bounds($hwnd)
@@ -123,7 +142,10 @@ function Save-Window([IntPtr] $hwnd, [string] $path) {
         $g = [System.Drawing.Graphics]::FromImage($full)
         $hdc = $g.GetHdc()
         try { [YdhCapture.Native]::Print($hwnd, $hdc) | Out-Null } finally { $g.ReleaseHdc($hdc); $g.Dispose() }
-        $visible = $full.Clone([System.Drawing.Rectangle]::new($b[2], $b[3], $b[4], $b[5]), $full.PixelFormat)
+        # A DPI-unaware window prints its own 96 DPI picture, unstretched, in the top-left corner.
+        $k = if ($Unscaled) { [YdhCapture.Native]::SystemScale() } else { 1 }
+        $crop = [System.Drawing.Rectangle]::new([int]($b[2] / $k), [int]($b[3] / $k), [int]($b[4] / $k), [int]($b[5] / $k))
+        $visible = $full.Clone($crop, $full.PixelFormat)
         try { $visible.Save($path, [System.Drawing.Imaging.ImageFormat]::Png) } finally { $visible.Dispose() }
     }
     finally { $full.Dispose() }
@@ -159,6 +181,7 @@ $devArgs = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'Start-DevApp.ps1')
 if ($NoBuild) { $devArgs += '-NoBuild' }
 $pwsh = (Get-Process -Id $PID).Path
 $dev = Start-Process -FilePath $pwsh -ArgumentList ($devArgs | ForEach-Object { "`"$_`"" }) -WindowStyle Hidden -PassThru
+if ($Unscaled) { Remove-Item Env:__COMPAT_LAYER }
 
 $app = $null
 $info = $null
@@ -212,11 +235,50 @@ try {
         Start-Sleep -Seconds 4
     }
 
-    if ($Width -gt 0 -and $Height -gt 0) { [YdhCapture.Native]::Resize($main, $Width, $Height) }
+    for ($i = 0; $i -lt $BulkItems; $i += 100) {
+        $urls = foreach ($n in $i..([Math]::Min($i + 100, $BulkItems) - 1)) {
+            $id = 'fkb' + $n.ToString('00000000', [Globalization.CultureInfo]::InvariantCulture)
+            "https://fake.test/success?id=$id&title=Bulk%20item%20$n&channel=Bulk%20Channel"
+        }
+        $body = @{ urls = @($urls); paused = $true } | ConvertTo-Json
+        Invoke-RestMethod -Method Post -Uri "$api/items" -Headers $headers -ContentType 'application/json' -Body $body | Out-Null
+    }
+    if ($BulkItems -gt 0) { Start-Sleep -Seconds 3 }
+
+    if ($Width -gt 0 -and $Height -gt 0) { [YdhCapture.Native]::Resize($main, $Width, $Height, [bool] $Unscaled) }
     [YdhCapture.Native]::Front($main)
+    [YdhCapture.Native]::MouseAway()
     Start-Sleep -Seconds 1
 
     $mainElement = [System.Windows.Automation.AutomationElement]::FromHandle($main)
+    if ($SelectTitle) {
+        # The cell text's DataItem ancestor is the row.
+        $cell = Wait-Until {
+            $mainElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $SelectTitle))
+        } 15 "the row '$SelectTitle'"
+        $row = $cell
+        while ($row -and $row.Current.ControlType -ne [System.Windows.Automation.ControlType]::DataItem) {
+            $row = [System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)
+        }
+        if ($row) {
+            $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            Start-Sleep -Milliseconds 800
+        }
+        else { Write-Warning "No row for '$SelectTitle'." }
+    }
+
+    if ($ScrollTest) {
+        $grid = $mainElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'QueueGrid'))
+        $scroll = $grid.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        foreach ($step in 0..200) { $scroll.SetScrollPercent(-1, $step / 2.0) }
+        $down = $watch.ElapsedMilliseconds
+        $watch.Restart()
+        foreach ($step in 0..200) { $scroll.SetScrollPercent(-1, 100 - $step / 2.0) }
+        Write-Host "Scroll test: rows $($grid.GetCurrentPattern([System.Windows.Automation.GridPattern]::Pattern).Current.RowCount), 201 steps down $down ms, up $($watch.ElapsedMilliseconds) ms"
+    }
     $toolbarKey = @{ Settings = 'Toolbar_Settings'; Watchers = 'Toolbar_Watchers'; Add = 'Toolbar_Add' }
     $titleKey = @{ Settings = 'Settings_Title'; Watchers = 'Watchers_Title'; Add = 'Add_Title' }
 

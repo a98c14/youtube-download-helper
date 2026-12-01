@@ -778,7 +778,9 @@ own dictionaries in `App/Resources/Theme/` sit on top of it, merged in this orde
 - `Icons.xaml`: 16×16 vector icons (`Icon*` geometries, 1.5px stroke) drawn with the `Icon`/`SmallIcon` path styles.
 - `Controls.xaml`: base control styles (`Button`, `TextBox`, `ComboBox`, `ToolBarButtonStyle`, `IconButtonStyle`,
   `AccentButtonStyle`).
-- `Controls.Main.xaml`: the main window's styles (toolbar band and buttons, search box, sidebar, status bar, banners).
+- `Controls.Main.xaml`: the main window's styles (toolbar band and buttons, search box, sidebar, queue table, progress
+  cell, details pane, status bar, banners). The progress fill follows the row's state: green while it runs or waits in
+  the queue, yellow when paused, waiting or failed part way, blue when done.
 
 **Views use theme keys only:** no literal colours, font sizes or icon fonts in a view, and no private copies of the
 shared text styles (a view may still set a margin). A new colour or style goes into the theme first. App tests check

@@ -103,6 +103,15 @@
   <SolidColorBrush x:Key="TableAlternateRowBrush" Color="#F7F9FC" />
   <SolidColorBrush x:Key="TableHeaderDividerBrush" Color="#D5D5D5" />
   <SolidColorBrush x:Key="TableColumnDividerBrush" Color="#E5E5E5" />
+  <LinearGradientBrush x:Key="TableHeaderBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#FFFFFF" Offset="0" />
+    <GradientStop Color="#F3F5F8" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="TableHeaderSortedBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#F4F9FE" Offset="0" />
+    <GradientStop Color="#E3EEFA" Offset="1" />
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="TableRowHoverBrush" Color="#E5F3FF" />
 
   <!-- Progress bar -->
   <SolidColorBrush x:Key="ProgressTrackBrush" Color="#E6E6E6" />

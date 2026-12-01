@@ -217,7 +217,6 @@
         <Grid Grid.Row="3">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="196" MinWidth="140" MaxWidth="400" />
-            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" MinWidth="300" />
           </Grid.ColumnDefinitions>
 
@@ -264,9 +263,9 @@
             </ScrollViewer>
           </Border>
 
-          <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="Transparent" />
+          <GridSplitter Grid.Column="0" Style="{StaticResource SidebarSplitter}" />
 
-          <Grid Grid.Column="2" Margin="0,0,8,0">
+          <Grid Grid.Column="1">
             <Grid.RowDefinitions>
               <RowDefinition Height="*" MinHeight="120" />
               <RowDefinition Height="Auto" />
@@ -281,7 +280,7 @@
                       CanUserAddRows="False" CanUserDeleteRows="False"
                       CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
                       CanUserResizeRows="False"
-                      HeadersVisibility="Column" GridLinesVisibility="None"
+                      Style="{StaticResource QueueGrid}"
                       ClipboardCopyMode="None"
                       EnableRowVirtualization="True" EnableColumnVirtualization="True"
                       VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
@@ -297,45 +296,19 @@
                 <DataGridTextColumn Header="{v:Loc Column_Position}" SortMemberPath="Position" Binding="{Binding PositionText, Mode=OneWay}"
                                     Width="48" MinWidth="36" ElementStyle="{StaticResource NumberCell}" />
                 <DataGridTextColumn Header="{v:Loc Column_Title}" SortMemberPath="Title" Binding="{Binding Title, Mode=OneWay}"
-                                    Width="*" MinWidth="120">
-                  <DataGridTextColumn.ElementStyle>
-                    <Style TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
-                      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                      <Setter Property="ToolTip" Value="{Binding Title, Mode=OneWay}" />
-                    </Style>
-                  </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
+                                    Width="*" MinWidth="120" ElementStyle="{StaticResource QueueTitleText}" />
                 <DataGridTextColumn Header="{v:Loc Column_Channel}" SortMemberPath="Channel" Binding="{Binding Channel, Mode=OneWay}"
                                     Width="120" MinWidth="50" />
                 <DataGridTextColumn Header="{v:Loc Column_Status}" SortMemberPath="Status" Binding="{Binding StatusText, Mode=OneWay}"
-                                    Width="130" MinWidth="60">
-                  <DataGridTextColumn.ElementStyle>
-                    <Style TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
-                      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                      <Setter Property="ToolTip" Value="{Binding ErrorText, Mode=OneWay}" />
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasError, Mode=OneWay}" Value="True">
-                          <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding IsWaiting, Mode=OneWay}" Value="True">
-                          <Setter Property="Foreground" Value="{DynamicResource WaitingTextBrush}" />
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
+                                    Width="130" MinWidth="60" ElementStyle="{StaticResource QueueStatusText}" />
                 <DataGridTemplateColumn Header="{v:Loc Column_Progress}" SortMemberPath="Progress" Width="130" MinWidth="70">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate DataType="vm:QueueItemViewModel">
-                      <Grid Margin="6,0" VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition Width="*" />
-                          <ColumnDefinition Width="40" />
-                        </Grid.ColumnDefinitions>
-                        <ProgressBar Minimum="0" Maximum="100" VerticalAlignment="Center"
+                      <Grid VerticalAlignment="Center">
+                        <ProgressBar Style="{StaticResource QueueProgressBar}"
                                      Value="{Binding ProgressValue, Mode=OneWay}"
                                      IsIndeterminate="{Binding IsProgressIndeterminate, Mode=OneWay}" />
-                        <TextBlock Grid.Column="1" Text="{Binding ProgressText, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ProgressText, Mode=OneWay}" Style="{StaticResource ProgressText}" />
                       </Grid>
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
@@ -360,28 +333,34 @@
                        Foreground="{DynamicResource TextSecondaryBrush}" IsHitTestVisible="False" TextWrapping="Wrap" Margin="24"
                        Visibility="{Binding Queue.ShowNoMatch, Converter={StaticResource Visible}}" />
 
-            <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="Transparent" />
+            <GridSplitter Grid.Row="1" Style="{StaticResource DetailsSplitter}" />
 
-            <!-- Details pane (PLAN.md §7.1): General, Attempts & errors, Log. -->
-            <Grid Grid.Row="2" Margin="0,0,0,8">
+            <!-- Details pane (PLAN.md §7.1): Windows 7 tabs General, Attempts & errors, Log on the window-grey strip. -->
+            <Border Grid.Row="2" Style="{StaticResource DetailsPane}">
+              <Grid>
               <TextBlock Text="{Binding Details.PlaceholderText}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"
                          Visibility="{Binding Details.HasItem, Converter={StaticResource Hidden}}" />
-              <TabControl x:Name="DetailsTabs" Visibility="{Binding Details.HasItem, Converter={StaticResource Visible}}">
+              <TabControl x:Name="DetailsTabs" Style="{StaticResource DetailsTabs}" Visibility="{Binding Details.HasItem, Converter={StaticResource Visible}}">
                 <TabItem Header="{v:Loc Details_General}">
-                  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,8">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,8">
                     <StackPanel>
-                      <TextBlock Text="{Binding Details.Title, Mode=OneWay}" Style="{StaticResource Value}" FontWeight="SemiBold" FontSize="{StaticResource FontSizeLarge}" />
-                      <WrapPanel>
-                        <Border Style="{StaticResource Badge}" Visibility="{Binding Details.AvailabilityBadge, Converter={StaticResource Present}}">
-                          <TextBlock x:Name="AvailabilityBadge" Text="{Binding Details.AvailabilityBadge}" />
-                        </Border>
-                        <Border Style="{StaticResource Badge}" Visibility="{Binding Details.LiveBadge, Converter={StaticResource Present}}"
-                                Background="{DynamicResource ErrorBackgroundBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}">
-                          <TextBlock Text="{Binding Details.LiveBadge}" />
-                        </Border>
-                      </WrapPanel>
+                      <DockPanel>
+                        <WrapPanel DockPanel.Dock="Right">
+                          <Border Style="{StaticResource Badge}" Visibility="{Binding Details.AvailabilityBadge, Converter={StaticResource Present}}">
+                            <TextBlock x:Name="AvailabilityBadge" Text="{Binding Details.AvailabilityBadge}" />
+                          </Border>
+                          <Border Style="{StaticResource Badge}" Visibility="{Binding Details.LiveBadge, Converter={StaticResource Present}}"
+                                  Background="{DynamicResource ErrorBackgroundBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}">
+                            <TextBlock Text="{Binding Details.LiveBadge}" />
+                          </Border>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Details.Title, Mode=OneWay}" Style="{StaticResource DetailsTitle}" />
+                      </DockPanel>
+                      <!-- Two key/value pairs per row. -->
                       <Grid>
                         <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="Auto" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
@@ -392,45 +371,44 @@
                           <RowDefinition Height="Auto" />
                           <RowDefinition Height="Auto" />
                           <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
-                          <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Text="{v:Loc Details_Status}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Details.StatusText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="1" Text="{v:Loc Details_Error}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="0" Text="{v:Loc Details_Status}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Details.StatusText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{v:Loc Details_Preset}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding Details.PresetText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+
+                        <TextBlock Grid.Row="1" Text="{v:Loc Details_Error}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.ErrorText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Details.ErrorText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Foreground="{DynamicResource ErrorTextBrush}"
-                                 Visibility="{Binding Details.ErrorText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="2" Text="{v:Loc Details_Url}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Details.Url, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="3" Text="{Binding Details.FileLabel}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Details.FileText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="4" Text="{v:Loc Details_Preset}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Details.PresetText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="5" Text="{v:Loc Details_Channel}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Details.ErrorText, Mode=OneWay}" Style="{StaticResource DetailsErrorValue}"
+                                   Visibility="{Binding Details.ErrorText, Converter={StaticResource Present}}" />
+
+                        <TextBlock Grid.Row="2" Text="{v:Loc Details_Url}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Details.Url, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Details.FileLabel}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding Details.FileText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+
+                        <TextBlock Grid.Row="3" Text="{v:Loc Details_Channel}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.ChannelText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Details.ChannelText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Visibility="{Binding Details.ChannelText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="6" Text="{v:Loc Details_Duration}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Details.ChannelText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                   Visibility="{Binding Details.ChannelText, Converter={StaticResource Present}}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{v:Loc Details_Duration}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.DurationText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Details.DurationText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Visibility="{Binding Details.DurationText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="7" Text="{v:Loc Details_UploadDate}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding Details.DurationText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                   Visibility="{Binding Details.DurationText, Converter={StaticResource Present}}" />
+
+                        <TextBlock Grid.Row="4" Text="{v:Loc Details_Added}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Details.AddedText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+                        <TextBlock Grid.Row="4" Grid.Column="2" Text="{v:Loc Details_UploadDate}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.UploadDateText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Details.UploadDateText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Visibility="{Binding Details.UploadDateText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="8" Text="{v:Loc Details_Added}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Details.AddedText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="9" Text="{v:Loc Details_Updated}" Style="{StaticResource Caption}" />
-                        <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding Details.UpdatedText, Mode=OneWay}" Style="{StaticResource Value}" />
-                        <TextBlock Grid.Row="10" Text="{v:Loc Details_NextAttempt}" Style="{StaticResource Caption}"
+                        <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding Details.UploadDateText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                   Visibility="{Binding Details.UploadDateText, Converter={StaticResource Present}}" />
+
+                        <TextBlock Grid.Row="5" Text="{v:Loc Details_Updated}" Style="{StaticResource DetailsKey}" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Details.UpdatedText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
+                        <TextBlock Grid.Row="5" Grid.Column="2" Text="{v:Loc Details_NextAttempt}" Style="{StaticResource DetailsKey}"
                                    Visibility="{Binding Details.NextAttemptText, Converter={StaticResource Present}}" />
-                        <TextBlock Grid.Row="10" Grid.Column="1" Text="{Binding Details.NextAttemptText, Mode=OneWay}" Style="{StaticResource Value}"
-                                 Visibility="{Binding Details.NextAttemptText, Converter={StaticResource Present}}" />
+                        <TextBlock Grid.Row="5" Grid.Column="3" Text="{Binding Details.NextAttemptText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                   Visibility="{Binding Details.NextAttemptText, Converter={StaticResource Present}}" />
                       </Grid>
                     </StackPanel>
                   </ScrollViewer>
@@ -470,7 +448,7 @@
                                 </TextBlock>
                                 <Expander Header="{v:Loc Attempt_Details}" Margin="0,6,0,0"
                                           Visibility="{Binding HasRawOutput, Converter={StaticResource Visible}}">
-                                  <TextBox Text="{Binding RawOutput, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" MaxHeight="220" Margin="0,4,0,0" />
+                                  <TextBox Text="{Binding RawOutput, Mode=OneWay}" Style="{StaticResource LogText}" MaxHeight="220" Margin="0,4,0,0" />
                                 </Expander>
                               </StackPanel>
                             </Border>
@@ -482,21 +460,22 @@
                 </TabItem>
 
                 <TabItem Header="{v:Loc Details_Log}">
-                  <Grid Margin="12,8">
+                  <Grid Margin="8">
                     <Grid.RowDefinitions>
                       <RowDefinition Height="*" />
                       <RowDefinition Height="Auto" />
                       <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <TextBox x:Name="LogText" Text="{Binding Details.LogText, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-                    <TextBlock Grid.Row="1" Text="{v:Loc Log_Output}" Margin="0,8,0,4" FontWeight="SemiBold"
+                    <TextBox x:Name="LogText" Text="{Binding Details.LogText, Mode=OneWay}" Style="{StaticResource LogText}" />
+                    <TextBlock Grid.Row="1" Text="{v:Loc Log_Output}" Style="{StaticResource Strong}" Margin="0,8,0,4"
                                Visibility="{Binding Details.HasOutput, Converter={StaticResource Visible}}" />
-                    <TextBox Grid.Row="2" Text="{Binding Details.OutputText, Mode=OneWay}" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                    <TextBox Grid.Row="2" Text="{Binding Details.OutputText, Mode=OneWay}" Style="{StaticResource LogText}"
                              Visibility="{Binding Details.HasOutput, Converter={StaticResource Visible}}" />
                   </Grid>
                 </TabItem>
               </TabControl>
-            </Grid>
+              </Grid>
+            </Border>
           </Grid>
         </Grid>
       </Grid>
