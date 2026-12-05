@@ -28,6 +28,11 @@ Remove-Item Env:EXPECTED_TEST_CULTURE
 dotnet test --project tests/YoutubeDownloadHelper.Core.Tests --filter-method "*Queue*"
 ```
 
+To try a change by hand against real YouTube, use `scripts/Start-TestBuild.ps1`: it always publishes to
+`artifacts/test-build/` and runs on `%LOCALAPPDATA%\YoutubeDownloadHelperTestData` (never the installed app's data
+folder), resetting the test `state.db` when the migration changed. `scripts/Start-DevApp.ps1` is the same with
+FakeYtDlp. When handing work to the user for a manual check, point them at one of these two scripts.
+
 Regenerate the single `Initial` migration after changing an entity (a test fails while the model and migration
 differ):
 
