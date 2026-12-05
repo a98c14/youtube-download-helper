@@ -35,14 +35,15 @@ folder), resetting the test `state.db` when the migration changed. Reopen that b
 beside it, and it would use the real data folder). `scripts/Start-DevApp.ps1` is the same with
 FakeYtDlp. When handing work to the user for a manual check, point them at one of these two scripts.
 
-Regenerate the single `Initial` migration after changing an entity (a test fails while the model and migration
-differ):
+Add a migration after changing an entity (a test fails while the model and the migrations differ):
 
 ```powershell
 dotnet tool restore
-dotnet ef migrations remove --project src/YoutubeDownloadHelper.Core
-dotnet ef migrations add Initial --project src/YoutubeDownloadHelper.Core --output-dir Persistence/Migrations
+dotnet ef migrations add <Name> --project src/YoutubeDownloadHelper.Core --output-dir Persistence/Migrations
 ```
+
+Review the generated `Up`: a new non-null column needs a default that existing rows can read (enums stored as text
+default to the member name, e.g. `"None"`, never `""`).
 
 Build warnings are errors, and that includes analyzers and the enforced style rules. NuGet audit warnings
 (NU1901–NU1904) stay warnings so a new advisory doesn't break unrelated PRs.
@@ -103,8 +104,10 @@ Test projects may reference anything. `YoutubeDownloadHelper.ArchTests` enforces
    body.
 2. **Plan first:** read the `docs/PLAN.md` sections cited in the issue. If the implementation forces a change to
    the plan, update `PLAN.md` in the same PR and say so in the PR description.
-3. **Schema:** until the first public release there is a single `Initial` EF Core migration. Regenerate it instead
-   of stacking new migrations.
+3. **Schema:** v0.1.0 is released, so installed databases exist. Migrations stack: add a new one per schema change
+   and never edit, regenerate or remove a migration that is on `main` (only your own branch's new one, before merge).
+   A new migration gets a test that upgrades a database from the previous one with rows in it (see
+   `StateDatabaseTests.A_v0_1_0_database_is_upgraded_and_keeps_its_items`).
 4. **Contracts:** add DTOs in new files per feature. Route constants live in the routes class. Avoid reshaping
    DTOs owned by other features.
 5. **Culture:** all non-display string operations are ordinal/invariant (the CA rules above are errors). Core,
