@@ -472,6 +472,8 @@
     <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
     <Setter Property="IsReadOnly" Value="True" />
     <Setter Property="TextWrapping" Value="NoWrap" />
+    <!-- The implicit TextBox style centres content for single-line inputs; a log reads from the top. -->
+    <Setter Property="VerticalContentAlignment" Value="Top" />
     <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
     <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
   </Style>
