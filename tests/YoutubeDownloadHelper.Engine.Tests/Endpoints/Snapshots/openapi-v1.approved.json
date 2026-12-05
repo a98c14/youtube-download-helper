@@ -1018,7 +1018,7 @@
         "tags": [
           "Items"
         ],
-        "summary": "Removes an item from the queue or history. With deleteFiles=true its downloaded file is deleted too.",
+        "summary": "Removes an item from the queue or history. With deleteFiles=true its downloaded file (and transcript) is deleted too.",
         "operationId": "removeItem",
         "parameters": [
           {
@@ -1368,6 +1368,163 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/items/transcript": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Fetches a transcript for completed items (again if they have one), all or nothing.",
+        "description": "202 when a transcript job was queued; 204 when there was nothing to do (an empty ids list, or all being fetched); 400 when ids is missing.",
+        "operationId": "getTranscripts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscriptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/items/{id}/transcript": {
+      "post": {
+        "tags": [
+          "Items"
+        ],
+        "summary": "Fetches a transcript for a completed item (again if it has one).",
+        "description": "202 when the transcript job was queued; 204 when it is already being fetched.",
+        "operationId": "getTranscript",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineMessage"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted"
           },
           "204": {
             "description": "No Content"
@@ -2020,6 +2177,12 @@
           },
           "expandPlaylists": {
             "$ref": "#/components/schemas/PlaylistExpansion"
+          },
+          "transcript": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -2293,6 +2456,12 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "transcript": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -2655,6 +2824,29 @@
               },
               {
                 "$ref": "#/components/schemas/ItemProgressInfo"
+              }
+            ]
+          },
+          "transcript": {
+            "type": "boolean",
+            "default": false
+          },
+          "transcriptState": {
+            "$ref": "#/components/schemas/TranscriptState"
+          },
+          "transcriptPath": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "transcriptError": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EngineMessage"
               }
             ]
           }
@@ -3077,6 +3269,10 @@
           },
           "closeToTray": {
             "type": "boolean"
+          },
+          "saveTranscript": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -3125,6 +3321,12 @@
             ]
           },
           "closeToTray": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "saveTranscript": {
             "type": [
               "null",
               "boolean"
@@ -3231,6 +3433,32 @@
             "$ref": "#/components/schemas/YtDlpChannel"
           }
         }
+      },
+      "TranscriptRequest": {
+        "required": [
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "TranscriptState": {
+        "enum": [
+          "none",
+          "queued",
+          "fetching",
+          "ready",
+          "notAvailable",
+          "failed"
+        ],
+        "default": "none"
       },
       "WatcherBackfill": {
         "enum": [
@@ -3369,6 +3597,10 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "transcript": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -3425,6 +3657,12 @@
             "format": "int32"
           },
           "enabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "transcript": {
             "type": [
               "null",
               "boolean"

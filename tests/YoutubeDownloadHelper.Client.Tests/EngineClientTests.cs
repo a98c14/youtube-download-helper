@@ -9,6 +9,7 @@ using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Resolve;
 using YoutubeDownloadHelper.Contracts.Settings;
 using YoutubeDownloadHelper.Contracts.Tools;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Core.Tools;
 using YoutubeDownloadHelper.Tests.Shared;
@@ -70,6 +71,39 @@ public sealed class EngineClientTests
         await client.RemoveItemAsync(second, deleteFiles: true, Ct);
         Assert.Equal([first], (await client.GetItemsAsync(cancellationToken: Ct)).Items.Select(i => i.Id));
         Assert.Empty((await client.GetHistoryAsync(search: "client", cancellationToken: Ct)).Items);
+    }
+
+    [Fact]
+    public async Task Transcripts_can_be_asked_for_with_a_download_and_for_completed_items()
+    {
+        await using var engine = await TestEngine.StartAsync(fakeTools: true);
+        using var client = CreateClient(engine);
+        var settings = await client.PatchSettingsAsync(new SettingsPatch(SaveTranscript: true), Ct);
+        Assert.True(settings.SaveTranscript);
+
+        // Distinct titles: both download at once, and the same output path would make the fake's final move collide.
+        var added = await client.AddItemsAsync(
+            new AddItemsRequest(Urls: [
+                "https://fake.test/success?id=clienttr001&captions=auto&title=With%20captions",
+                "https://fake.test/success?id=clienttr002&captions=none&title=Without%20captions"]),
+            Ct);
+        var (withCaptions, without) = (added.Results[0].ItemId!.Value, added.Results[1].ItemId!.Value);
+        var ready = await WaitForTranscriptAsync(client, withCaptions, TranscriptState.Ready);
+        Assert.True(ready.Transcript);
+        Assert.True(File.Exists(ready.TranscriptPath));
+        Assert.Equal(ItemState.Completed, ready.State);
+        Assert.Equal(ItemState.Completed, (await WaitForTranscriptAsync(client, without, TranscriptState.NotAvailable)).State);
+
+        await client.GetTranscriptAsync(without, Ct);
+        await client.GetTranscriptsAsync([withCaptions, without], Ct);
+        await WaitForTranscriptAsync(client, withCaptions, TranscriptState.Ready);
+
+        var error = await Assert.ThrowsAsync<EngineApiException>(() => client.GetTranscriptsAsync([withCaptions, 9999], Ct));
+        Assert.Equal(QueueCodes.ItemNotFound, error.Error.Code);
+
+        var watcher = await client.CreateWatcherAsync(new CreateWatcherRequest("https://fake.test/channel", Enabled: false), Ct);
+        Assert.True(watcher.Transcript);
+        Assert.False((await client.PatchWatcherAsync(watcher.Id, new WatcherPatch(Transcript: false), Ct)).Transcript);
     }
 
     [Fact]
@@ -217,6 +251,29 @@ public sealed class EngineClientTests
         using var client = CreateClient(engine);
 
         await client.ShutdownAsync(Ct);
+    }
+
+    private static async Task<ItemInfo> WaitForTranscriptAsync(EngineClient client, long id, TranscriptState state)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        timeout.CancelAfter(WaitTimeout);
+        while (true)
+        {
+            var item = (await client.GetItemAsync(id, Ct)).Item;
+            if (item.TranscriptState == state)
+            {
+                return item;
+            }
+
+            try
+            {
+                await Task.Delay(50, timeout.Token);
+            }
+            catch (OperationCanceledException) when (!Ct.IsCancellationRequested)
+            {
+                Assert.Fail($"Item {id} did not reach transcript state {state}; last seen: {item}");
+            }
+        }
     }
 
     private static async Task<ToolList> WaitForToolsAsync(EngineClient client, Func<ToolList, bool> match)

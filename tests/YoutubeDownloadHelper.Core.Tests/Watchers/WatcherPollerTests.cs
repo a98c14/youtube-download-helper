@@ -1,6 +1,7 @@
 using YoutubeDownloadHelper.Contracts.Auth;
 using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Core.Queue;
 using YoutubeDownloadHelper.Core.Watchers;
@@ -88,6 +89,31 @@ public sealed class WatcherPollerTests
 
         // Nothing new: nothing queued.
         Assert.Empty((await h.Poller.CheckAsync(watcher.Id, Ct))!.Queued);
+    }
+
+    [Fact]
+    public async Task The_watchers_transcript_flag_is_stored_editable_and_applied_to_the_items_it_queues()
+    {
+        await using var h = await WatcherHarness.StartAsync(poller: false);
+        var watcher = await h.CreateAsync(transcript: true);
+        Assert.True(watcher.Transcript);
+        await h.Poller.CheckAsync(watcher.Id, Ct);
+
+        h.SetUploads(6);
+        var queued = Assert.Single((await h.Poller.CheckAsync(watcher.Id, Ct))!.Queued);
+        Assert.True(queued.Transcript);
+        Assert.Equal(TranscriptState.Queued, queued.TranscriptState);
+
+        var changed = await h.Manager.UpdateAsync(watcher.Id, new WatcherChange(Transcript: false), Ct);
+        Assert.False(changed!.Transcript);
+        h.SetUploads(7);
+        queued = Assert.Single((await h.Poller.CheckAsync(watcher.Id, Ct))!.Queued);
+        Assert.False(queued.Transcript);
+        Assert.Equal(TranscriptState.None, queued.TranscriptState);
+
+        // Other changes leave it alone.
+        await h.Manager.UpdateAsync(watcher.Id, new WatcherChange(Transcript: true), Ct);
+        Assert.True((await h.Manager.UpdateAsync(watcher.Id, new WatcherChange(IntervalMinutes: 120), Ct))!.Transcript);
     }
 
     [Fact]

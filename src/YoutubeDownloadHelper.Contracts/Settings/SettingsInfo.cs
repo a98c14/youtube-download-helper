@@ -9,6 +9,9 @@ namespace YoutubeDownloadHelper.Contracts.Settings;
 /// <param name="KeepDownloadingAfterExit">The engine keeps running when the app exits, and does not exit when idle.</param>
 /// <param name="UiLanguage">The app's language: <c>tr-TR</c> or <c>en-US</c>. Not used by the engine.</param>
 /// <param name="CloseToTray">The app's close button minimizes to the tray. Not used by the engine.</param>
+/// <param name="SaveTranscript">
+/// The default of <c>transcript</c> on new items and watchers: write a transcript next to every download (PLAN.md §5.8).
+/// </param>
 public sealed record SettingsInfo(
     string DownloadFolder,
     string DefaultPresetId,
@@ -17,7 +20,8 @@ public sealed record SettingsInfo(
     YtDlpChannel YtDlpChannel,
     bool KeepDownloadingAfterExit,
     string UiLanguage,
-    bool CloseToTray);
+    bool CloseToTray,
+    bool SaveTranscript = false);
 
 /// <summary>
 /// The body of <c>PATCH</c> <see cref="ApiRoutes.Settings"/>: only the settings that are present (not null) change.
@@ -31,7 +35,8 @@ public sealed record SettingsPatch(
     YtDlpChannel? YtDlpChannel = null,
     bool? KeepDownloadingAfterExit = null,
     string? UiLanguage = null,
-    bool? CloseToTray = null);
+    bool? CloseToTray = null,
+    bool? SaveTranscript = null);
 
 /// <summary>The values <see cref="SettingsInfo.UiLanguage"/> accepts.</summary>
 public static class UiLanguages

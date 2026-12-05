@@ -115,10 +115,11 @@ public sealed class WatcherHarness : IAsyncDisposable
         string presetId = "best",
         string? folder = null,
         int intervalMinutes = 60,
-        bool enabled = true)
+        bool enabled = true,
+        bool transcript = false)
     {
         var result = await Manager.CreateAsync(
-            new NewWatcher(url ?? ChannelUrl, include ?? new WatcherIncludes(), presetId, folder, intervalMinutes, enabled, backfill, backfillCount),
+            new NewWatcher(url ?? ChannelUrl, include ?? new WatcherIncludes(), presetId, folder, intervalMinutes, enabled, backfill, backfillCount, transcript),
             Ct);
         Assert.Null(result.Failure);
         return result.Watcher!;

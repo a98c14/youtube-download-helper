@@ -1,4 +1,6 @@
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
+using YoutubeDownloadHelper.Core.Transcripts;
 
 namespace YoutubeDownloadHelper.Core.Persistence;
 
@@ -79,6 +81,39 @@ public sealed class ItemEntity : Entity
     public DateTimeOffset? RemovedAt { get; set; }
 
     public long? WatcherId { get; set; }
+
+    /// <summary>A transcript was asked for with the download: it is queued when the item completes (PLAN.md §5.8).</summary>
+    public bool Transcript { get; set; }
+
+    /// <summary>Where the transcript is; independent of <see cref="State"/> (PLAN.md §5.8).</summary>
+    public TranscriptState TranscriptState { get; set; }
+
+    /// <summary>The transcript file, while <see cref="Contracts.Transcripts.TranscriptState.Ready"/>.</summary>
+    public string? TranscriptPath { get; set; }
+
+    /// <summary>When the transcript was last queued: transcript jobs run oldest first.</summary>
+    public DateTimeOffset? TranscriptQueuedAt { get; set; }
+
+    /// <summary>The transcript job's own retry count (the backoff, PLAN.md §5.2); a new request resets it.</summary>
+    public int TranscriptAttempt { get; set; }
+
+    /// <summary>What a queued transcript job waits for after a failure.</summary>
+    public TranscriptWait TranscriptWait { get; set; }
+
+    /// <summary>The retry time (<see cref="TranscriptWait.Retry"/>) or the tool-fix deadline (<see cref="TranscriptWait.ToolFix"/>).</summary>
+    public DateTimeOffset? TranscriptNextAttemptAt { get; set; }
+
+    /// <summary>The transcript job's last error: its <see cref="Contracts.Errors.ErrorCategory"/> name.</summary>
+    public string? TranscriptErrorCategory { get; set; }
+
+    /// <summary>Stable message code of the transcript job's last error.</summary>
+    public string? TranscriptErrorCode { get; set; }
+
+    /// <summary>The message args as a JSON object.</summary>
+    public string? TranscriptErrorArgsJson { get; set; }
+
+    /// <summary>English fallback message.</summary>
+    public string? TranscriptErrorMessage { get; set; }
 
     /// <summary>Single account in v1; kept for a later multi-account migration (PLAN.md §2).</summary>
     public string AccountId { get; set; } = Accounts.Default;

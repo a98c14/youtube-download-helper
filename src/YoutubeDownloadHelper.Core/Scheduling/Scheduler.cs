@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Messages;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Core.Auth;
 using YoutubeDownloadHelper.Core.Errors;
 using YoutubeDownloadHelper.Core.Events;
@@ -258,6 +259,8 @@ public sealed partial class Scheduler(
             }
         }
 
+        await TranscriptTimersAsync(snapshot, now, Later).ConfigureAwait(false);
+
         SetBlock(QueueBlock.ToolsMissing, !seams.ToolHealth.ToolsReady, Messages.ToolsMissing);
         if (CheckDiskBlock(now) is { } diskCheck)
         {
@@ -328,6 +331,12 @@ public sealed partial class Scheduler(
             }
         }
 
+        if (!stopping.IsCancellationRequested)
+        {
+            settings ??= await settingsStore.LoadAsync(stopping).ConfigureAwait(false);
+            await StartTranscriptsAsync(snapshot, settings, now, Later).ConfigureAwait(false);
+        }
+
         return (next, snapshot.Sequence);
     }
 
@@ -390,8 +399,10 @@ public sealed partial class Scheduler(
                 {
                     case ItemProgressEvent:
                         continue;
-                    case ItemUpdatedEvent updated when !ItemStateMachine.IsRunning(updated.Item.State):
-                        StopJob(updated.Item.Id, updated.Sequence, StopReason.LeftRunning);
+                    case ItemUpdatedEvent updated:
+                        StopJob(updated.Item.Id, updated.Sequence, StopReason.LeftRunning, job => job.IsTranscript
+                            ? updated.Item.State != ItemState.Completed || updated.Item.TranscriptState != TranscriptState.Fetching
+                            : !ItemStateMachine.IsRunning(updated.Item.State));
                         break;
                     case ItemRemovedEvent removed:
                         StopJob(removed.ItemId, removed.Sequence, StopReason.Removed);
@@ -406,13 +417,16 @@ public sealed partial class Scheduler(
         }
     }
 
-    /// <summary>Stops the item's job, unless the event is older than the job (it is about an earlier run).</summary>
-    private void StopJob(long itemId, long sequence, StopReason reason)
+    /// <summary>
+    /// Stops the item's job, unless the event is older than the job (it is about an earlier run) or
+    /// <paramref name="when"/> says the event leaves it running.
+    /// </summary>
+    private void StopJob(long itemId, long sequence, StopReason reason, Func<Job, bool>? when = null)
     {
         Job? job;
         lock (_lock)
         {
-            if (!_jobs.TryGetValue(itemId, out job) || sequence <= job.AfterSequence)
+            if (!_jobs.TryGetValue(itemId, out job) || sequence <= job.AfterSequence || (when is not null && !when(job)))
             {
                 return;
             }
@@ -647,20 +661,22 @@ public sealed partial class Scheduler(
         if (NoteFailure(error))
         {
             // Offline: the item waits for the network without using up a retry.
-            await queue.InterruptAsync(item.Id, error.Error.Code, category, output, CancellationToken.None).ConfigureAwait(false);
+            await InterruptAsync(job, error.Error.Code, category, output).ConfigureAwait(false);
             return outcome;
         }
 
-        var decision = policy.Decide(error, item.Attempt);
+        var decision = policy.Decide(error, job.IsTranscript ? item.TranscriptAttempt : item.Attempt);
         if (decision.Action == RetryAction.BlockDiskFull)
         {
             RaiseDiskBlock(Folders(settings, item), sizeEstimate, fromError: true);
-            await queue.InterruptAsync(item.Id, error.Error.Code, category, output, CancellationToken.None).ConfigureAwait(false);
+            await InterruptAsync(job, error.Error.Code, category, output).ConfigureAwait(false);
             return outcome;
         }
 
         var failure = decision.ToJobFailure(error, output)!;
-        var result = await queue.FailAsync(item.Id, failure, CancellationToken.None).ConfigureAwait(false);
+        var result = job.IsTranscript
+            ? await queue.FailTranscriptAsync(item.Id, failure, CancellationToken.None).ConfigureAwait(false)
+            : await queue.FailAsync(item.Id, failure, CancellationToken.None).ConfigureAwait(false);
         if (result.Succeeded)
         {
             if (decision.Action == RetryAction.WaitForAuth)
@@ -682,8 +698,7 @@ public sealed partial class Scheduler(
         switch (job.Reason)
         {
             case StopReason.Shutdown:
-                await queue.InterruptAsync(job.Item.Id, ItemEventReasons.EngineStopped, cancellationToken: CancellationToken.None)
-                    .ConfigureAwait(false);
+                await InterruptAsync(job, ItemEventReasons.EngineStopped).ConfigureAwait(false);
                 break;
             case StopReason.Removed:
                 // The actor could not delete the folder while yt-dlp held files in it.
@@ -691,6 +706,12 @@ public sealed partial class Scheduler(
                 break;
         }
     }
+
+    /// <summary>A running job goes back to the queue: the item, or for a transcript job only its transcript.</summary>
+    private Task<QueueResult> InterruptAsync(Job job, string reason, string? errorCategory = null, JobOutput? output = null) =>
+        job.IsTranscript
+            ? queue.InterruptTranscriptAsync(job.Item.Id, CancellationToken.None)
+            : queue.InterruptAsync(job.Item.Id, reason, errorCategory, output, CancellationToken.None);
 
     private async Task<bool> IsArchivedAsync(ResolvedVideo video)
     {
@@ -1007,13 +1028,16 @@ public sealed partial class Scheduler(
         Shutdown,
     }
 
-    private sealed class Job(QueueItem item, long afterSequence)
+    private sealed class Job(QueueItem item, long afterSequence, bool isTranscript = false)
     {
         private readonly CancellationTokenSource _cts = new();
         private int _reason;
         private int _cookiesReleased;
 
         public QueueItem Item { get; } = item;
+
+        /// <summary>A transcript job of a <c>Completed</c> item (PLAN.md §5.8), not a download.</summary>
+        public bool IsTranscript { get; } = isTranscript;
 
         /// <summary>The job's cookies file (<see cref="IJobCookieProvider.BeforeJobAsync"/>), or null.</summary>
         public string? CookiesFile { get; set; }

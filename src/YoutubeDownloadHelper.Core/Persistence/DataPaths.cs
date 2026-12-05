@@ -54,6 +54,10 @@ public sealed class DataPaths
     public string JobLogFor(long itemId, int attempt) =>
         Path.Combine(JobLogsDir, string.Create(CultureInfo.InvariantCulture, $"{itemId}-{attempt}.log"));
 
+    /// <summary>The log of an item's transcript job (PLAN.md §5.8), per transcript attempt.</summary>
+    public string TranscriptLogFor(long itemId, int attempt) =>
+        Path.Combine(JobLogsDir, string.Create(CultureInfo.InvariantCulture, $"{itemId}-transcript-{attempt}.log"));
+
     /// <summary>Partial downloads and the per-job cookies file for one item.</summary>
     public string WorkDirFor(long itemId) => Path.Combine(WorkDir, itemId.ToString(CultureInfo.InvariantCulture));
 

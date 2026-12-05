@@ -14,7 +14,7 @@ namespace YoutubeDownloadHelper.App.ViewModels;
 
 /// <summary>
 /// The Add dialog (PLAN.md §7.2): URLs one per line (prefilled from the clipboard when it holds YouTube URLs), the
-/// preset, the destination (empty: the download folder, one subfolder per channel) and "Add paused". YouTube video URLs
+/// preset, "Save a transcript", the destination (empty: the download folder, one subfolder per channel) and "Add paused". YouTube video URLs
 /// and non-URLs go to <c>POST /items</c> as they are (the engine reports invalid ones); every other URL is resolved first:
 /// a video is added as it is, a playlist or channel opens the picker, whose selection is added as <c>videoIds</c> (or
 /// URLs for non-YouTube entries). Each input then has a result row. When everything was added the dialog closes;
@@ -47,6 +47,10 @@ public sealed partial class AddViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _addPaused;
+
+    /// <summary>Save a transcript with each video (PLAN.md §5.8); starts from the <c>saveTranscript</c> setting.</summary>
+    [ObservableProperty]
+    private bool _saveTranscript;
 
     [ObservableProperty]
     private string? _status;
@@ -97,6 +101,7 @@ public sealed partial class AddViewModel : ObservableObject
             var settings = await client.GetSettingsAsync();
             SelectedPreset = Presets.FirstOrDefault(p => string.Equals(p.Id, settings.DefaultPresetId, StringComparison.Ordinal)) ?? SelectedPreset;
             DefaultFolderText = _localization.Format(nameof(Strings.Add_DefaultFolder), settings.DownloadFolder);
+            SaveTranscript = settings.SaveTranscript;
         }
         catch (Exception ex) when (ex is EngineApiException or HttpRequestException or OperationCanceledException or ObjectDisposedException)
         {
@@ -153,7 +158,8 @@ public sealed partial class AddViewModel : ObservableObject
                         VideoIds: batch.VideoIds.Count > 0 ? batch.VideoIds : null,
                         PresetId: SelectedPreset?.Id,
                         Folder: HasCustomFolder ? Folder.Trim() : null,
-                        Paused: AddPaused),
+                        Paused: AddPaused,
+                        Transcript: SaveTranscript),
                     cancellationToken);
                 foreach (var result in response.Results)
                 {

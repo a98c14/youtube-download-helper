@@ -466,12 +466,58 @@
     <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
   </Style>
 
+  <!-- A value with links in the General grid (the transcript line): wraps rather than hiding the links. -->
+  <Style x:Key="DetailsLinkValue" TargetType="TextBlock">
+    <Setter Property="Margin" Value="0,0,24,4" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- The Transcript column's icon (PLAN.md §5.8): one per state, none when no transcript was asked for. -->
+  <Style x:Key="TranscriptStateIcon" TargetType="Path" BasedOn="{StaticResource Icon}">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Visibility" Value="Collapsed" />
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding TranscriptIcon}" Value="Queued">
+        <Setter Property="Visibility" Value="Visible" />
+        <Setter Property="Data" Value="{StaticResource IconClock}" />
+        <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding TranscriptIcon}" Value="Waiting">
+        <Setter Property="Visibility" Value="Visible" />
+        <Setter Property="Data" Value="{StaticResource IconWarning}" />
+        <Setter Property="Stroke" Value="{DynamicResource IconPauseBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding TranscriptIcon}" Value="Fetching">
+        <Setter Property="Visibility" Value="Visible" />
+        <Setter Property="Data" Value="{StaticResource IconRefresh}" />
+        <Setter Property="Stroke" Value="{DynamicResource InfoBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding TranscriptIcon}" Value="Ready">
+        <Setter Property="Visibility" Value="Visible" />
+        <Setter Property="Data" Value="{StaticResource IconTranscript}" />
+        <Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding TranscriptIcon}" Value="NotAvailable">
+        <Setter Property="Visibility" Value="Visible" />
+        <Setter Property="Data" Value="{StaticResource IconNotAvailable}" />
+        <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding TranscriptIcon}" Value="Failed">
+        <Setter Property="Visibility" Value="Visible" />
+        <Setter Property="Data" Value="{StaticResource IconError}" />
+        <Setter Property="Stroke" Value="{DynamicResource ErrorBrush}" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
   <!-- The log and raw yt-dlp output: read-only Consolas 11px, no wrapping. -->
   <Style x:Key="LogText" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
     <Setter Property="FontFamily" Value="{StaticResource MonospaceFontFamily}" />
     <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
     <Setter Property="IsReadOnly" Value="True" />
     <Setter Property="TextWrapping" Value="NoWrap" />
+    <!-- The implicit TextBox style centres content for single-line inputs; a log reads from the top. -->
+    <Setter Property="VerticalContentAlignment" Value="Top" />
     <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
     <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
   </Style>

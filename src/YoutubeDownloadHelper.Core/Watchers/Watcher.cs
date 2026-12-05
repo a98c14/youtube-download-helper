@@ -48,6 +48,9 @@ public sealed record Watcher
 
     public string? FolderOverride { get; init; }
 
+    /// <summary>The items it queues also get a transcript (PLAN.md §5.8).</summary>
+    public bool Transcript { get; init; }
+
     public required int IntervalMinutes { get; init; }
 
     public required bool Enabled { get; init; }
@@ -94,6 +97,7 @@ public sealed record Watcher
         Include = new WatcherIncludes(e.IncludeVideos, e.IncludeShorts, e.IncludePastStreams, e.IncludeMembersOnly),
         PresetId = e.PresetId,
         FolderOverride = e.FolderOverride,
+        Transcript = e.Transcript,
         IntervalMinutes = e.IntervalMinutes,
         Enabled = e.Enabled,
         Backfill = e.Backfill,

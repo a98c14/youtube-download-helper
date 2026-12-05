@@ -58,6 +58,12 @@
         <GroupBox Header="{v:Loc Settings_FilenamePreview}" Style="{StaticResource DialogGroupBox}">
           <TextBox x:Name="FilenamePreviewBox" Text="{Binding FilenamePreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" />
         </GroupBox>
+        <GroupBox Header="{v:Loc Settings_TranscriptsGroup}" Style="{StaticResource DialogGroupBox}">
+          <StackPanel>
+            <CheckBox x:Name="SaveTranscriptBox" Content="{v:Loc Settings_SaveTranscript}" IsChecked="{Binding SaveTranscript}" />
+            <TextBlock Text="{v:Loc Settings_SaveTranscriptHint}" Style="{StaticResource Hint}" Margin="0,4,0,0" />
+          </StackPanel>
+        </GroupBox>
       </StackPanel>
     </DataTemplate>
 

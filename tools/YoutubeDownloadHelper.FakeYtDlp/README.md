@@ -91,15 +91,20 @@ listings fail.
 | `count`, `prefix`, `entry` | `5`, `fk<tab letter>`, `success` | listings |
 | `countfile` | none | listings: the path of a file holding the count, read on every run, so a test adds uploads between two polls of the same URL |
 | `failtab`, `membersfail` | none | listings, see above |
+| `captions` | `none` | video scenarios: the caption tracks (see [Captions](#captions)). `manual`: manual `en`, automatic `en-orig` and `de`; `auto`: the automatic ones only; `429`: as `auto`, but every caption request fails with HTTP 429; `none`: no tracks |
+| `captionsfile` | none | video scenarios: the path of a file holding a `captions` value, read on every run (it wins over `captions`), so a test changes the tracks between two runs of the same URL |
+| `language` | `en`; none with `captions=none` | `-J`: `language` (the original audio language) |
+| `description` | `A video of the fake yt-dlp.` | `-J`: `description` |
 
 ## Command line
 
 Understood: `--version` (prints `2026.10.26`, or `FAKE_YTDLP_VERSION` if set), `-J` / `-j`, `--flat-playlist`,
 `--playlist-end`, `--no-playlist`, `--ignore-no-formats-error`, `-q`, `--progress`, `--no-progress`,
 `--progress-template`, `--print` / `-O`, `-P` (`temp:` / `home:` / plain), `-o`, `--cookies`, `-x`,
-`--audio-format`, `--embed-metadata`, `--embed-chapters`, `--embed-thumbnail`, `--encoding`. Everything else is
-ignored; options known to take values (`--ffmpeg-location`, `--js-runtimes`, `--replace-in-metadata` with 3, …)
-consume them. No URL: the yt-dlp usage error, exit code 2.
+`--audio-format`, `--embed-metadata`, `--embed-chapters`, `--embed-thumbnail`, `--encoding`, `--skip-download`,
+`-i` / `--ignore-errors`, `--write-subs`, `--write-auto-subs`, `--sub-langs`, `--sub-format`, `-P subtitle:`,
+`-o subtitle:` (see [Captions](#captions)). Everything else is ignored; options known to take values
+(`--ffmpeg-location`, `--js-runtimes`, `--replace-in-metadata` with 3, …) consume them. No URL: the yt-dlp usage error, exit code 2.
 
 Behaviour copied from yt-dlp:
 
@@ -116,9 +121,28 @@ Behaviour copied from yt-dlp:
 - **Encoding:** with `--encoding utf-8`, UTF-8. Without it, cp1252 with unsupported characters (`İ`, `ı`, emoji)
   silently dropped, as `yt-dlp.exe` does (spike #33). Lines end with `\n` on both streams.
 - **Files:** formats download to `<temp>/<name>.f<format>.<ext>.part`, are renamed when complete, merged into
-  `<temp>/<name>.<ext>`, then moved to `<home>`. The work folder is left without files.
+  `<temp>/<name>.<ext>`, then moved to `<home>`. The work folder is left without files. Two runs at once with the
+  same final path (same `title`, `channel` and `upload_date`) crash on that move, so give parallel items distinct
+  titles.
 - **Cookies:** the `--cookies` file is saved back on every exit that isn't a kill, with a yt-dlp header and every
   `#HttpOnly_` prefix dropped (PLAN.md §5.7).
+
+## Captions
+
+For the transcript job (PLAN.md §5.8, spike `docs/spikes/transcripts.md`). Under `-J`, `subtitles` and
+`automatic_captions` list the tracks of the `captions` mode, each with a `json3` and a `vtt` format.
+
+- `--write-subs` writes manual tracks, `--write-auto-subs` automatic ones; `--sub-langs` is a comma-separated list
+  of regexes that must match the whole key (default `en.*`). `--sub-format` is accepted; the files are always VTT.
+  A key that is both manual and automatic is written once, as manual.
+- Each chosen track goes to `<-P subtitle: (else home:, else the current folder)>/<-o subtitle: template without
+  .vtt>.<key>.vtt` (default template `%(title)s [%(id)s].%(ext)s`). Manual tracks get the spike's real manual
+  capture (plain cues), automatic ones its real automatic capture (rolling, with word timings).
+- No matching track: `[info] There are no subtitles for the requested languages`, exit 0, no file.
+- `captions=429`: `Unable to download video subtitles for '<key>': HTTP Error 429: Too Many Requests` as a
+  `WARNING:` with `-i` (exit 0, no file), else as an `ERROR:` (exit 1).
+- `--skip-download`: after the captions, prints any `after_video` `--print` and exits 0 without downloading. Without
+  it, the download runs as usual after the captions.
 
 ## Where the error text comes from
 

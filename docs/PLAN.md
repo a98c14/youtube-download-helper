@@ -30,7 +30,7 @@ around a headless engine that any UI or program can drive. Primary differentiato
 | Deferred to v2+ | Notes for the architecture |
 |---|---|
 | Livestream recording (wait for start, `--live-from-start`) | State machine reserves `WaitingForStream` / `Recording`. v1 has no special handling: live/upcoming URLs go through the normal pipeline, and whatever yt-dlp does or reports is shown. |
-| Subtitles, SponsorBlock | Presets are an engine-side abstraction, so options can be added without API breaks. |
+| Subtitle files for players (sidecar `.srt`, embedding), a caption language setting, SponsorBlock | Presets are an engine-side abstraction, so options can be added without API breaks. Subtitles reuse the transcripts' caption step and job kind (§5.8). |
 | Speed limits / schedules, concurrency UI | Scheduler already owns concurrency; limits plug into the runner's arguments. |
 | `ydh` CLI, browser extension, LAN access | The HTTP API is the integration point; these are just clients. |
 | Clipboard monitoring, drag & drop | UI-only features. |
@@ -51,6 +51,7 @@ around a headless engine that any UI or program can drive. Primary differentiato
 | Watchers | Subscribe to a channel or playlist; new uploads (incl. members-only) auto-queue. |
 | Quality | Presets only. |
 | Extras (v1) | Embedded metadata, thumbnail, and chapters; a download archive that skips duplicates. |
+| Transcripts | Optional `<video name>.transcript.md` from the video's own caption track (original language, manual over automatic), with a download or later for completed items (§5.8). |
 | Files | `<Download folder>\<Channel>\<YYYY-MM-DD> - <Title>.<ext>`; per-watcher folder override. |
 | Queue controls | Pause, resume, reorder. Concurrency fixed at 2 (settings file only). |
 | Background | Tray icon, opt-in start with Windows, toast notifications. Exit stops the engine by default. |
@@ -545,6 +546,118 @@ Then a re-login is unavoidable, but it stays one click.
   reached only after the recovery ladder below.
 - "Log out" deletes the stored cookies **and** the WebView2 profile.
 
+### 5.8 Transcripts
+
+A transcript is a clean, readable `.md` of what a video says, next to the downloaded file, for reading or for an
+LLM. It is **not** a subtitle file: sidecar `.srt` and embedding are the follow-up (§2), which reuses the caption
+step and the job kind below. YouTube's transcript panel shows the same caption track yt-dlp downloads, so the engine
+downloads that track (VTT) and writes the transcript itself. Spike #114: `docs/spikes/transcripts.md`.
+
+**Track selection** (`Core/Transcripts/CaptionSelector.cs`, from the resolve JSON every download and transcript job
+already runs; `CaptionListing` reads `language`, `subtitles`, `automatic_captions` and the formats'
+`language_preference`):
+
+- The **original language** is `language`; else the language of the format with `language_preference` ≥ 10 (the
+  original audio track of a dubbed video); else that of the only `<lang>-orig` key; else that of the first manual
+  track. None → no track.
+- A **manual** track (`subtitles`) in that language wins: the exact tag first, else the same primary language
+  (`en-US` ↔ `en`, `tr` ↔ `tr-KZrcWfPZoKc`), the first in yt-dlp's order (`CC1` before `DTVCC1`).
+- Else the **automatic** `<lang>-orig` track (YouTube's untranslated speech recognition), matched the same way (a
+  dubbed video has one `-orig` per audio track).
+- Never another automatic key (translations, or HLS copies of manual tracks on old videos), never `all`, never more
+  than one track. No language setting yet. No track → transcript `NotAvailable` (not an error). A manual track in
+  another language is not used.
+- A key's language drops `-orig` and YouTube's track id (`CaptionSelector.LanguageOf`: `tr-KZrcWfPZoKc` → `tr`,
+  `es-419` stays).
+
+**Caption options** (`YtDlpCommandBuilder.Captions`, snapshot-tested; only in the caption job, never in a download):
+`--skip-download --ignore-no-formats-error -i` · `--write-subs` (manual) **or** `--write-auto-subs` (automatic), never
+both · `--sub-langs <key>` (a full-match regex, so the key is escaped: `CaptionTrack.SubLangsPattern`) ·
+`--sub-format vtt` · `-P subtitle:<work folder>` · `-o subtitle:captions.%(ext)s` (`YtDlpTemplates.CaptionOutput`).
+Under `-i` a failed caption request is only `WARNING: Unable to download video subtitles for '<key>': …` (exit 0);
+real errors still give `ERROR:` and exit 1. The engine turns that warning into an `ERROR:` line for the classifier.
+
+**Files:** the caption lands at `<work folder>\captions.<key>.vtt` (`TranscriptFiles.CaptionPath`); the engine
+reads that path and never `requested_subtitles` (its `filepath` is not where the file ends up). The transcript is
+`<video name>.transcript.md` next to the video (`TranscriptFiles.PathFor`: the video's name without its extension),
+UTF-8 without BOM, `\n` line endings; it replaces an existing one. The caption file is deleted after the
+transcript is written (and the work folder with the item's other leftovers, §5.4).
+
+**With a download** (`transcript: true` on the item): the download command is **unchanged** (no caption options, no
+`-i`). When the download completes (`Completed`, as always), the engine queues the same caption job as for an existing
+item (below). So a caption failure can never affect the download, and `-i` never hides a download error; the price is
+one extra yt-dlp run (resolve + caption request) per video. A failed transcript is retried by that job's own policy;
+"Get transcript" starts it over.
+
+**For an existing item** (job kind `Transcript`): `POST /items/{id}/transcript` or the batch
+`POST /items/transcript { ids[] }`, for `Completed` items only (also when it already has a transcript: "Get
+again"). It runs a resolve (metadata and track choice, with the job's cookies) and then
+`yt-dlp --skip-download --ignore-no-formats-error` with the caption options (format selection still runs with
+`--skip-download`; the flag keeps a broken format from failing the job). It is a **scheduled job**: the same
+concurrency limit (2) and queue blocks as downloads, picked only when no download is waiting, oldest request first.
+Errors go through the classifier with the normal retry and backoff (transient → `Queued` again after the backoff,
+auth → waits for login, tool broken → waits for a fix), using a transcript attempt counter of its own. The item's
+`state` stays `Completed`; the archive and history are unaffected. The `.md` goes next to `file_path`; if the file
+is gone, into the folder it was in.
+
+**Transcript state** (per item, in the item DTO and its `item.*` events): `None` (not asked for) · `Queued` ·
+`Fetching` · `Ready` (with the path) · `NotAvailable` (the video has no caption in its language) · `Failed` (with
+`{ code, args, message }`). A download with `transcript: true` is `Queued` from when it is added; its caption job
+starts after the download completes (`Fetching`, then `Ready` / `NotAvailable` / `Failed`). A download that fails
+leaves it `Queued`, so a retried download still gets it; a skipped one (archive) goes back to `None`. A job waiting
+after an error stays `Queued` with an internal `transcript_wait` (`Retry` / `Auth` / `ToolFix`) and its error set. Crash recovery puts `Fetching` back to `Queued`. `DELETE /items/{id}?deleteFiles=true`
+deletes the transcript too.
+
+**Settings and options:** setting `saveTranscript` (bool, default off) is the default of `transcript` on
+`POST /items` and on watchers (`POST`/`PATCH /watchers`, applied to the items a watcher queues).
+
+**UI:** the Add dialog and the watcher editor have "Save a transcript (text file for reading or AI tools)" under
+the preset (from the setting; an existing watcher shows its own flag); Settings → Downloads has the group
+"Transcripts and subtitles". The queue table's **Transcript** column is off by default (column chooser): an icon per
+state (clock = queued, amber warning = queued after an error, refresh = fetching, green document = ready, crossed
+circle = not available, red error = failed; none for `None`), the state in words as its tooltip. The row menu has
+"Open transcript" (one `Ready` row) and "Get transcript" for the selected `Completed` rows that are not `Fetching`
+(one batch request); it reads "Get transcript again" when every one of them already had one asked for. Details →
+General shows a Transcript line when one was asked for: "Ready — Open · Show in folder", "Not available (this video
+has no captions)", "Waiting: <error>", or "Failed: <error> — Try again".
+
+**Parsing** (`Core/Transcripts/`, pure, tested on the spike's real captures):
+
+- `VttParser`: cues with their timings (`hh:mm:ss.ttt` or `mm:ss.ttt`), header, `NOTE`, `STYLE` and `REGION`
+  blocks skipped, tags stripped (`<c>`, inline timestamps, `<v …>`), HTML entities decoded, white space collapsed.
+  A track with inline timestamps is **rolling** (all automatic tracks, and broadcast manual ones like `CC1`).
+- `TranscriptLines`: in a rolling track a cue's first line is dropped when it is not blank and equals the last line
+  taken, and its other non-blank lines are new (held on 17,700 cues of 4 tracks); a plain track gives one line per
+  cue, nothing removed.
+- `TranscriptMarkdown`: the layout below.
+
+**Markdown layout** (pinned by the approval snapshots in `tests/…Core.Tests/Transcripts/Snapshots/`):
+
+```
+# <title, or the video id>
+
+- **Channel:** <channel>
+- **URL:** <webpage_url>
+- **Uploaded:** <yyyy-MM-dd>
+- **Duration:** <mm:ss or h:mm:ss>
+- **Captions:** manual, <language>   |   automatic (speech recognition), <language>
+
+## Description
+
+<the description as written; lines that Markdown would read as a heading or heading underline get a "\">
+
+## <chapter title>        ← one per chapter, in order, empty ones too; without chapters one "## Transcript"
+
+[mm:ss] <paragraph>
+
+[h:mm:ss] <paragraph>     ← from one hour on
+```
+
+Missing fields (and an empty description) are left out. Labels are fixed English, whatever the UI language (user decision: the engine never writes UI-language text). A line goes to the last chapter that
+starts at or before it (earlier lines to the first). A paragraph ends at a sentence end (`.`, `?`, `!`, `…`) after
+350 characters, at any line after 700 (captions without punctuation), and before a `>>` speaker mark (the mark is
+dropped). The timestamp is the start of the paragraph's first line, truncated to the second.
+
 ---
 
 ## 6. Engine API
@@ -588,7 +701,8 @@ document at `/openapi/v1.json` for non-.NET clients (no `servers` entry: the bas
 | `GET /items/{id}` | Detail incl. transitions, attempts (runs, from the `item_events` rows) and the output tail |
 | `POST /items/{id}/pause` · `/resume` · `/retry` | Item control. `204`; `404` `queue.itemNotFound`; `409` `queue.invalidTransition` |
 | `POST /items/{id}/move` `{to: "top"\|"bottom"\|"before", beforeId?}` | Reorder |
-| `DELETE /items/{id}?deleteFiles=` | Remove → `Removed`; also deletes the downloaded file when `deleteFiles` |
+| `DELETE /items/{id}?deleteFiles=` | Remove → `Removed`; also deletes the downloaded file (and its transcript) when `deleteFiles` |
+| `POST /items/{id}/transcript` · `POST /items/transcript` `{ids[]}` | Fetch a transcript for `Completed` items (§5.8), again if they have one: `202`, or `204` when nothing was queued (an empty `ids`, or all already `Fetching`); `400` when `ids` is missing; `404` `queue.itemNotFound`, `409` `queue.invalidTransition` (the batch is all or nothing). `POST /items` and the watchers take an optional `transcript` (default: the `saveTranscript` setting) |
 | `POST /queue/pause` · `/queue/resume` | Global control |
 | `GET/POST /watchers` · `GET/PATCH/DELETE /watchers/{id}` · `POST /watchers/{id}/check` | Watchers (§5.5). `POST` takes `{ url, include?, presetId?, folderOverride?, intervalMinutes?, enabled?, backfill?, backfillCount? }` and answers `201` with the watcher; `422` with the yt-dlp error or `watcher.notChannelOrPlaylist`, `409` `watcher.alreadyWatched`, `503` `resolve.toolsMissing`. `PATCH` changes `include`, `presetId`, `folderOverride` (empty clears it), `intervalMinutes`, `enabled`, all or nothing. `DELETE` answers `204` (its items stay); `check` answers `202` (`watcher.checked` follows). Unknown ids are `404` `watcher.notFound` |
 | `GET /auth` · `PUT /auth/cookies` · `DELETE /auth/cookies` · `POST /auth/verify` | Auth (status, import, log out, verify). `PUT` takes `{ cookies: [{ domain, path, name, value, secure, httpOnly, expires }] }` (the login window; a leading dot on the domain makes a domain cookie) or `{ netscape }` (a cookies.txt), exactly one; answers `{ auth, stored, skippedLines }`, `422` `auth.noYouTubeCookies` when nothing is on `youtube.com`. `DELETE` answers `204`. `verify` answers `{ auth, recovering }` (§5.7) |
@@ -860,8 +974,11 @@ indexes.
 
 Tables: `items` (url, extractor, video_id, title, channel, upload_date, availability, preset_id, folder,
 state, position, attempt, next_attempt_at, error_category, error_message, file_path, size, removed_at,
-watcher_id?, account_id) · `item_events` (transitions; the event that ends a yt-dlp run also has its exit code
-and last 200 output lines) · `watchers` · `settings` (key → JSON) · `tools` (tool, current,
+watcher_id?, account_id, transcript, transcript_state, transcript_path, transcript_attempt,
+transcript_queued_at, transcript_wait, transcript_next_attempt_at, transcript_error_category/code/args/message
+(§5.8)) · `item_events` (transitions; the event that
+ends a yt-dlp run also has its exit code and last 200 output lines) · `watchers` (… transcript) · `settings` (key →
+JSON) · `tools` (tool, current,
 previous, channel, last_check) · `schema_info`. The download archive is a query over `items` (§5.4), not a
 table; history is `Completed` and `Skipped` items, newest `updated_at` first. Items are never hard-deleted:
 removing one sets `state = Removed` and `removed_at`, clears `file_path`, and writes an `item_events` row.

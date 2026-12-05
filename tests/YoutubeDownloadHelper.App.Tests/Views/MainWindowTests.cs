@@ -22,9 +22,12 @@ public sealed class MainWindowTests
         {
             var grid = (DataGrid)window.FindName("QueueGrid");
             Assert.Equal(
-                ["Position", "Title", "Channel", "Status", "Progress", "Size", "Speed", "Eta", "Preset", "Added"],
+                ["Position", "Title", "Channel", "Status", "Progress", "Size", "Speed", "Eta", "Preset", "Added", "Transcript"],
                 grid.Columns.Select(c => c.SortMemberPath));
-            Assert.Equal(["#", "Başlık", "Kanal", "Durum", "İlerleme", "Boyut", "Hız", "Kalan", "Kalite", "Eklenme"], grid.Columns.Select(c => c.Header));
+            Assert.Equal(["#", "Başlık", "Kanal", "Durum", "İlerleme", "Boyut", "Hız", "Kalan", "Kalite", "Eklenme", "Transkript"], grid.Columns.Select(c => c.Header));
+
+            // The Transcript column is off until chosen (PLAN.md §5.8).
+            Assert.Equal(["Transcript"], grid.Columns.Where(c => c.Visibility != Visibility.Visible).Select(c => c.SortMemberPath));
             Assert.Equal(ListSortDirection.Ascending, grid.Columns[0].SortDirection);
             Assert.Equal(DataGridSelectionMode.Extended, grid.SelectionMode);
             Assert.True(grid.EnableRowVirtualization);
@@ -49,7 +52,7 @@ public sealed class MainWindowTests
             });
 
             var saved = shell.Preferences.Load().QueueColumns!;
-            Assert.Equal(10, saved.Count);
+            Assert.Equal(11, saved.Count);
             Assert.Equal(222, saved.Single(c => c.Key == "Channel").Width);
             Assert.False(saved.Single(c => c.Key == "Size").Visible);
             Assert.Equal(0, saved.Single(c => c.Key == "Added").DisplayIndex);

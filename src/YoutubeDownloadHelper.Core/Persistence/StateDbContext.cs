@@ -2,6 +2,8 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
+using YoutubeDownloadHelper.Core.Transcripts;
 
 namespace YoutubeDownloadHelper.Core.Persistence;
 
@@ -37,6 +39,8 @@ public sealed class StateDbContext(DbContextOptions<StateDbContext> options) : D
     {
         configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UnixMillisecondsConverter>();
         configurationBuilder.Properties<ItemState>().HaveConversion<string>();
+        configurationBuilder.Properties<TranscriptState>().HaveConversion<string>();
+        configurationBuilder.Properties<TranscriptWait>().HaveConversion<string>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -47,6 +51,7 @@ public sealed class StateDbContext(DbContextOptions<StateDbContext> options) : D
             e.HasIndex(i => new { i.State, i.Position });
             e.HasIndex(i => new { i.Extractor, i.VideoId });
             e.HasIndex(i => new { i.UpdatedAt, i.Id });
+            e.HasIndex(i => i.TranscriptState);
             e.HasOne(i => i.Watcher).WithMany().HasForeignKey(i => i.WatcherId).OnDelete(DeleteBehavior.SetNull);
             e.HasMany(i => i.Events).WithOne().HasForeignKey(ev => ev.ItemId).OnDelete(DeleteBehavior.Cascade);
         });

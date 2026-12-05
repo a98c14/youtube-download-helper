@@ -37,6 +37,7 @@ public sealed class SettingsEditor(SettingsStore store, PresetRegistry presets, 
                 KeepDownloadingAfterExit = patch.KeepDownloadingAfterExit ?? current.KeepDownloadingAfterExit,
                 UiLanguage = patch.UiLanguage ?? current.UiLanguage,
                 CloseToTray = patch.CloseToTray ?? current.CloseToTray,
+                SaveTranscript = patch.SaveTranscript ?? current.SaveTranscript,
             };
 
             if (updated != current)

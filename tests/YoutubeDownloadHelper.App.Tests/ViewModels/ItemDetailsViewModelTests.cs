@@ -1,9 +1,11 @@
 using YoutubeDownloadHelper.App.Tests.Fakes;
 using YoutubeDownloadHelper.App.ViewModels;
+using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Events;
 using YoutubeDownloadHelper.Contracts.Presets;
 using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Settings;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using static YoutubeDownloadHelper.App.Tests.Fakes.TestItems;
 
 namespace YoutubeDownloadHelper.App.Tests.ViewModels;
@@ -55,6 +57,47 @@ public sealed class ItemDetailsViewModelTests : IAsyncDisposable
         Select(1, 2);
         Assert.False(Details.HasItem);
         Assert.Equal("2 öğe seçili.", Details.PlaceholderText);
+    }
+
+    [Fact]
+    public async Task The_transcript_line_shows_its_state_with_the_links_that_apply()
+    {
+        await StartAsync(
+            Item(1, ItemState.Completed, 0),
+            Item(2, ItemState.Completed, 0) with { Transcript = true, TranscriptState = TranscriptState.Queued },
+            Item(3, ItemState.Completed, 0) with
+            {
+                TranscriptState = TranscriptState.Queued,
+                TranscriptError = Error(ErrorCodes.RateLimited, "Rate limited"),
+            },
+            Item(4, ItemState.Completed, 0) with { TranscriptState = TranscriptState.Fetching },
+            Item(5, ItemState.Completed, 0) with { TranscriptState = TranscriptState.Ready, TranscriptPath = @"C:\İndirmeler\Kanal\e.transcript.md" },
+            Item(6, ItemState.Completed, 0) with { TranscriptState = TranscriptState.NotAvailable },
+            Item(7, ItemState.Completed, 0) with { TranscriptState = TranscriptState.Failed, TranscriptError = Error(TranscriptCodes.NoFile, "No file") });
+
+        (string? Text, bool Plain, bool Open, bool Failed) Line(long id)
+        {
+            Select(id);
+            return (Details.TranscriptText, Details.IsTranscriptPlain, Details.CanOpenTranscript, Details.IsTranscriptFailed);
+        }
+
+        // None asked for: no line.
+        Assert.Equal((null, false, false, false), Line(1));
+        Assert.Equal(("Sırada", true, false, false), Line(2));
+        Assert.Equal(("Bekliyor: YouTube bu bağlantıdan gelen istekleri geçici olarak sınırlıyor.", true, false, false), Line(3));
+        Assert.Equal(("Alınıyor…", true, false, false), Line(4));
+        Assert.Equal(("Hazır", false, true, false), Line(5));
+        Assert.Equal(("Yok (bu videonun altyazısı yok)", true, false, false), Line(6));
+        Assert.Equal(("Alınamadı: Transkriptin konacağı indirilmiş dosya yok.", false, false, true), Line(7));
+
+        // The links are the queue's commands for the selected row.
+        Select(5);
+        _shell.Queue.OpenTranscriptCommand.Execute(null);
+        _shell.Queue.ShowTranscriptInFolderCommand.Execute(null);
+        Assert.Equal([@"file:C:\İndirmeler\Kanal\e.transcript.md", @"select:C:\İndirmeler\Kanal\e.transcript.md"], _shell.Shell.Opened);
+        Select(7);
+        await _shell.Queue.GetTranscriptCommand.ExecuteAsync(null);
+        Assert.Equal("""POST /api/v1/items/transcript {"ids":[7]}""", Assert.Single(_shell.Engine.Bodies));
     }
 
     [Fact]

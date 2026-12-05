@@ -6,6 +6,7 @@ using YoutubeDownloadHelper.Contracts.Api;
 using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Events;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Settings;
 using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Engine.Tests.Events;
 using YoutubeDownloadHelper.Tests.Shared;
@@ -169,6 +170,38 @@ public sealed class WatchersEndpointTests
             Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
             var error = await TestJson.ReadErrorAsync(again);
             Assert.Equal((WatcherCodes.AlreadyWatched, "1"), (error.Code, error.Args["watcherId"]));
+        }
+    }
+
+    [Fact]
+    public async Task The_transcript_flag_defaults_to_the_setting_and_can_be_changed()
+    {
+        await using var engine = await TestEngine.StartAsync(fakeTools: true);
+        using var client = engine.CreateClient();
+
+        WatcherInfo watcher;
+        using (var created = await client.PostAsJsonAsync(ApiRoutes.Watchers, new CreateWatcherRequest("https://fake.test/channel", Enabled: false), TestJson.Options, Ct))
+        {
+            watcher = await TestJson.ReadAsync<WatcherInfo>(created);
+        }
+
+        Assert.False(watcher.Transcript);
+        using (var patched = await client.PatchAsJsonAsync(ApiRoutes.WatcherPath(ApiRoutes.Watcher, watcher.Id), new WatcherPatch(Transcript: true), TestJson.Options, Ct))
+        {
+            Assert.True((await TestJson.ReadAsync<WatcherInfo>(patched)).Transcript);
+        }
+
+        Assert.True((await client.GetFromJsonAsync<WatcherInfo>(ApiRoutes.WatcherPath(ApiRoutes.Watcher, watcher.Id), TestJson.Options, Ct))!.Transcript);
+
+        using (var setting = await client.PatchAsJsonAsync(ApiRoutes.Settings, new SettingsPatch(SaveTranscript: true), TestJson.Options, Ct))
+        {
+            Assert.Equal(HttpStatusCode.OK, setting.StatusCode);
+        }
+
+        using (var byDefault = await client.PostAsJsonAsync(ApiRoutes.Watchers, new CreateWatcherRequest("https://fake.test/playlist?list=PLfake", Enabled: false), TestJson.Options, Ct))
+        {
+            Assert.Equal(HttpStatusCode.Created, byDefault.StatusCode);
+            Assert.True((await TestJson.ReadAsync<WatcherInfo>(byDefault)).Transcript);
         }
     }
 

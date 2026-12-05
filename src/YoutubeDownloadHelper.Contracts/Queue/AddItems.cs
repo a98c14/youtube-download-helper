@@ -12,6 +12,10 @@ namespace YoutubeDownloadHelper.Contracts.Queue;
 /// <param name="Folder">A destination folder for these items; by default the download folder setting.</param>
 /// <param name="Paused">Add the items <see cref="ItemState.Paused"/>.</param>
 /// <param name="Force">Add (and download) videos that are already queued or downloaded.</param>
+/// <param name="Transcript">
+/// Also write a transcript next to each video once it is downloaded (PLAN.md §5.8); by default the
+/// <c>saveTranscript</c> setting.
+/// </param>
 /// <param name="ExpandPlaylists">
 /// <see cref="PlaylistExpansion.All"/>: every URL that is not a YouTube video URL is resolved first, and a playlist or
 /// channel (tab) is replaced by all its videos. To add a selection instead, resolve the URL (<c>POST /resolve</c>) and
@@ -24,7 +28,8 @@ public sealed record AddItemsRequest(
     string? Folder = null,
     bool Paused = false,
     bool Force = false,
-    PlaylistExpansion ExpandPlaylists = PlaylistExpansion.None);
+    PlaylistExpansion ExpandPlaylists = PlaylistExpansion.None,
+    bool? Transcript = null);
 
 /// <summary>What <c>POST /items</c> does with playlist and channel URLs.</summary>
 public enum PlaylistExpansion

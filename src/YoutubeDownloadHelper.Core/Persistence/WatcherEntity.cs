@@ -35,6 +35,9 @@ public sealed class WatcherEntity : Entity
 
     public string? FolderOverride { get; set; }
 
+    /// <summary>The items it queues also get a transcript (PLAN.md §5.8).</summary>
+    public bool Transcript { get; set; }
+
     public int IntervalMinutes { get; set; } = DefaultIntervalMinutes;
 
     public bool Enabled { get; set; } = true;

@@ -30,6 +30,9 @@ public sealed record EngineSettings
 
     public bool CloseToTray { get; init; } = true;
 
+    /// <summary>The default of <c>transcript</c> on new items and watchers (PLAN.md §5.8).</summary>
+    public bool SaveTranscript { get; init; }
+
     /// <summary>The defaults, with the download folder at <c>%USERPROFILE%\Downloads\Youtube İndirgeç</c>.</summary>
     public static EngineSettings Defaults(string userProfile) =>
         new() { DownloadFolder = Path.Combine(userProfile, "Downloads", AppIdentity.DownloadFolderName) };

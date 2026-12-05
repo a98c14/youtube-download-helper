@@ -19,7 +19,8 @@ public sealed record NewWatcher(
     int IntervalMinutes,
     bool Enabled,
     WatcherBackfill Backfill,
-    int? BackfillCount);
+    int? BackfillCount,
+    bool Transcript = false);
 
 /// <summary>Changes to a watcher; null fields stay. An empty <see cref="FolderOverride"/> clears it.</summary>
 public sealed record WatcherChange(
@@ -27,7 +28,8 @@ public sealed record WatcherChange(
     string? PresetId = null,
     string? FolderOverride = null,
     int? IntervalMinutes = null,
-    bool? Enabled = null);
+    bool? Enabled = null,
+    bool? Transcript = null);
 
 /// <summary>Why a watcher could not be created.</summary>
 public enum WatcherCreateFailure
@@ -120,6 +122,7 @@ public sealed partial class WatcherManager(
             Title = isChannel ? listing.Channel ?? listing.Title : listing.Title ?? listing.Channel,
             PresetId = request.PresetId,
             FolderOverride = request.FolderOverride,
+            Transcript = request.Transcript,
             IntervalMinutes = request.IntervalMinutes,
             Enabled = request.Enabled,
             Backfill = request.Backfill,
@@ -188,6 +191,7 @@ public sealed partial class WatcherManager(
                 entity.FolderOverride = folder.Length == 0 ? null : folder;
             }
 
+            entity.Transcript = change.Transcript ?? entity.Transcript;
             entity.IntervalMinutes = change.IntervalMinutes ?? entity.IntervalMinutes;
             entity.Enabled = change.Enabled ?? entity.Enabled;
             entity.SeededTabs &= Watcher.From(entity).Tabs;
@@ -312,6 +316,7 @@ public sealed partial class WatcherManager(
             watcher.PresetId,
             watcher.FolderOverride,
             WatcherId: watcher.Id,
+            Transcript: watcher.Transcript,
             Metadata: new ItemMetadata(
                 candidate.Key.Extractor,
                 candidate.Key.VideoId,

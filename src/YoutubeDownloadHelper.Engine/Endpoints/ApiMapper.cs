@@ -1,6 +1,7 @@
 using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Settings;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Contracts.Watchers;
 using YoutubeDownloadHelper.Core.Persistence;
 using YoutubeDownloadHelper.Core.Queue;
@@ -41,7 +42,11 @@ public static class ApiMapper
             item.WatcherId,
             item.CreatedAt,
             item.UpdatedAt,
-            progress is not null && ItemStateMachine.IsRunning(item.State) ? ToInfo(progress) : null);
+            progress is not null && ItemStateMachine.IsRunning(item.State) ? ToInfo(progress) : null,
+            item.Transcript,
+            item.TranscriptState,
+            item.TranscriptState == TranscriptState.Ready ? item.TranscriptPath : null,
+            item.TranscriptError);
     }
 
     public static ItemProgressInfo ToInfo(ItemProgress progress)
@@ -114,7 +119,8 @@ public static class ApiMapper
             settings.YtDlpChannel,
             settings.KeepDownloadingAfterExit,
             settings.UiLanguage,
-            settings.CloseToTray);
+            settings.CloseToTray,
+            settings.SaveTranscript);
     }
 
     public static WatcherInfo ToInfo(Watcher watcher)
@@ -138,7 +144,8 @@ public static class ApiMapper
             watcher.LastCheckedAt,
             watcher.LastError,
             watcher.NeedsLogin,
-            watcher.Enabled ? watcher.NextCheckAt : null);
+            watcher.Enabled ? watcher.NextCheckAt : null,
+            watcher.Transcript);
     }
 
     private static IReadOnlyList<string> SplitLines(string? text) =>

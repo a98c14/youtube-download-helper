@@ -87,10 +87,12 @@ public static class WatchersEndpoints
         }
 
         var presetId = request.PresetId;
-        if (presetId is null)
+        var transcript = request.Transcript;
+        if (presetId is null || transcript is null)
         {
             var settings = await settingsStore.LoadAsync(cancellationToken);
-            presetId = presets.Contains(settings.DefaultPresetId) ? settings.DefaultPresetId : presets.Default.Id;
+            presetId ??= presets.Contains(settings.DefaultPresetId) ? settings.DefaultPresetId : presets.Default.Id;
+            transcript ??= settings.SaveTranscript;
         }
 
         var result = await manager.CreateAsync(
@@ -102,7 +104,8 @@ public static class WatchersEndpoints
                 request.IntervalMinutes ?? WatcherLimits.DefaultIntervalMinutes,
                 request.Enabled ?? true,
                 backfill,
-                request.BackfillCount),
+                request.BackfillCount,
+                transcript.Value),
             cancellationToken);
         return result switch
         {
@@ -127,7 +130,7 @@ public static class WatchersEndpoints
 
         var watcher = await manager.UpdateAsync(
             id,
-            new WatcherChange(patch.Include, patch.PresetId, patch.FolderOverride, patch.IntervalMinutes, patch.Enabled),
+            new WatcherChange(patch.Include, patch.PresetId, patch.FolderOverride, patch.IntervalMinutes, patch.Enabled, patch.Transcript),
             cancellationToken);
         return watcher is null ? TypedResults.NotFound(NotFound(id)) : TypedResults.Ok(ApiMapper.ToInfo(watcher));
     }

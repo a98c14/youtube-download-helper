@@ -68,6 +68,10 @@ public sealed partial class WatcherEditorViewModel : ObservableObject
     [ObservableProperty]
     private PresetOption? _selectedPreset;
 
+    /// <summary>The items it queues also get a transcript (PLAN.md §5.8); a new watcher starts from the setting.</summary>
+    [ObservableProperty]
+    private bool _saveTranscript;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCustomFolder))]
     [NotifyCanExecuteChangedFor(nameof(UseDefaultFolderCommand))]
@@ -111,6 +115,7 @@ public sealed partial class WatcherEditorViewModel : ObservableObject
         }
 
         _folder = existing.FolderOverride ?? string.Empty;
+        _saveTranscript = existing.Transcript;
     }
 
     /// <summary>Saved: the dialog closes. The argument is the watcher as the engine answered.</summary>
@@ -137,7 +142,7 @@ public sealed partial class WatcherEditorViewModel : ObservableObject
 
     public int MaxBackfillCount => WatcherLimits.MaxBackfillCount;
 
-    /// <summary>The preset and the default folder from the engine's settings; settings that cannot be read leave the defaults.</summary>
+    /// <summary>The preset, "Save a transcript" and the default folder from the engine's settings; settings that cannot be read leave the defaults.</summary>
     public async Task LoadAsync()
     {
         if (_session.Store.Client is not { } client)
@@ -151,6 +156,7 @@ public sealed partial class WatcherEditorViewModel : ObservableObject
             if (IsNew)
             {
                 SelectedPreset = Presets.FirstOrDefault(p => string.Equals(p.Id, settings.DefaultPresetId, StringComparison.Ordinal)) ?? SelectedPreset;
+                SaveTranscript = settings.SaveTranscript;
             }
 
             DefaultFolderText = _localization.Format(nameof(Strings.Add_DefaultFolder), settings.DownloadFolder);
@@ -264,7 +270,8 @@ public sealed partial class WatcherEditorViewModel : ObservableObject
             PresetId: SelectedPreset?.Id,
             FolderOverride: HasCustomFolder ? Folder.Trim() : null,
             Backfill: Backfill ? WatcherBackfill.LastN : WatcherBackfill.None,
-            BackfillCount: Backfill ? Math.Clamp(BackfillCount, 1, WatcherLimits.MaxBackfillCount) : null));
+            BackfillCount: Backfill ? Math.Clamp(BackfillCount, 1, WatcherLimits.MaxBackfillCount) : null,
+            Transcript: SaveTranscript));
 
     /// <summary>Sends only what changed; nothing changed answers the watcher as it is.</summary>
     private Task<WatcherInfo> PatchAsync(EngineClient client, WatcherInfo existing)
@@ -274,7 +281,8 @@ public sealed partial class WatcherEditorViewModel : ObservableObject
         var patch = new WatcherPatch(
             Include: IsChannel && include != existing.Include ? include : null,
             PresetId: SelectedPreset is { } preset && !string.Equals(preset.Id, existing.PresetId, StringComparison.Ordinal) ? preset.Id : null,
-            FolderOverride: string.Equals(folder, existing.FolderOverride, StringComparison.Ordinal) ? null : folder ?? string.Empty);
+            FolderOverride: string.Equals(folder, existing.FolderOverride, StringComparison.Ordinal) ? null : folder ?? string.Empty,
+            Transcript: SaveTranscript != existing.Transcript ? SaveTranscript : null);
         return patch == new WatcherPatch() ? Task.FromResult(existing) : client.PatchWatcherAsync(existing.Id, patch);
     }
 

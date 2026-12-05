@@ -2,7 +2,9 @@ using System.Text.Json;
 using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Messages;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Core.Persistence;
+using YoutubeDownloadHelper.Core.Transcripts;
 
 namespace YoutubeDownloadHelper.Core.Queue;
 
@@ -55,6 +57,25 @@ public sealed record QueueItem
 
     public long? WatcherId { get; init; }
 
+    /// <summary>A transcript was asked for with the download (PLAN.md §5.8).</summary>
+    public bool Transcript { get; init; }
+
+    public TranscriptState TranscriptState { get; init; }
+
+    public string? TranscriptPath { get; init; }
+
+    public DateTimeOffset? TranscriptQueuedAt { get; init; }
+
+    public int TranscriptAttempt { get; init; }
+
+    public TranscriptWait TranscriptWait { get; init; }
+
+    public DateTimeOffset? TranscriptNextAttemptAt { get; init; }
+
+    public ErrorCategory? TranscriptErrorCategory { get; init; }
+
+    public EngineMessage? TranscriptError { get; init; }
+
     public DateTimeOffset CreatedAt { get; init; }
 
     public DateTimeOffset UpdatedAt { get; init; }
@@ -85,6 +106,17 @@ public sealed record QueueItem
         FilePath = e.FilePath,
         SizeBytes = e.SizeBytes,
         WatcherId = e.WatcherId,
+        Transcript = e.Transcript,
+        TranscriptState = e.TranscriptState,
+        TranscriptPath = e.TranscriptPath,
+        TranscriptQueuedAt = e.TranscriptQueuedAt,
+        TranscriptAttempt = e.TranscriptAttempt,
+        TranscriptWait = e.TranscriptWait,
+        TranscriptNextAttemptAt = e.TranscriptNextAttemptAt,
+        TranscriptErrorCategory = e.TranscriptErrorCategory is null ? null : Enum.Parse<ErrorCategory>(e.TranscriptErrorCategory),
+        TranscriptError = e.TranscriptErrorCode is null
+            ? null
+            : new EngineMessage(e.TranscriptErrorCode, ErrorArgs.Read(e.TranscriptErrorArgsJson), e.TranscriptErrorMessage ?? e.TranscriptErrorCode),
         CreatedAt = e.CreatedAt,
         UpdatedAt = e.UpdatedAt,
     };

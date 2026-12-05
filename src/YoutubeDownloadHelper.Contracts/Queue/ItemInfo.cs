@@ -1,5 +1,6 @@
 using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Messages;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 
 namespace YoutubeDownloadHelper.Contracts.Queue;
 
@@ -30,6 +31,13 @@ namespace YoutubeDownloadHelper.Contracts.Queue;
 /// <param name="CreatedAt">When it was added.</param>
 /// <param name="UpdatedAt">When it last changed; for history items, when they got there.</param>
 /// <param name="Progress">The live progress of a running item; null otherwise.</param>
+/// <param name="Transcript">A transcript was asked for with the download (PLAN.md §5.8).</param>
+/// <param name="TranscriptState">Where the item's transcript is; independent of <paramref name="State"/>.</param>
+/// <param name="TranscriptPath">The transcript file, while <see cref="TranscriptState.Ready"/>.</param>
+/// <param name="TranscriptError">
+/// The last error of the transcript job: why it <see cref="TranscriptState.Failed"/>, or why a
+/// <see cref="TranscriptState.Queued"/> one waits (a retry, a login, a yt-dlp update).
+/// </param>
 public sealed record ItemInfo(
     long Id,
     string Url,
@@ -56,7 +64,11 @@ public sealed record ItemInfo(
     long? WatcherId,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
-    ItemProgressInfo? Progress);
+    ItemProgressInfo? Progress,
+    bool Transcript = false,
+    TranscriptState TranscriptState = TranscriptState.None,
+    string? TranscriptPath = null,
+    EngineMessage? TranscriptError = null);
 
 /// <summary>Live progress of a running item (<c>item.progress</c>). Every number is optional: yt-dlp omits what it doesn't know.</summary>
 /// <param name="Phase">One of <see cref="ProgressPhases"/>.</param>

@@ -141,6 +141,17 @@ internal sealed partial class FakeRun(FakeOptions options, FakeRequest request, 
             return 0;
         }
 
+        if (WriteCaptions(info) is { } captionExit)
+        {
+            return captionExit;
+        }
+
+        if (options.SkipDownload)
+        {
+            Print("after_video", new Plan(info, [], "", "mp4", 0), "mp4", null);
+            return 0;
+        }
+
         if (scenario == "cookie-writeback")
         {
             cookies?.Rotate(request.Text("rotate", "SIDCC,__Secure-1PSIDCC,__Secure-3PSIDCC").Split(','));
@@ -532,6 +543,10 @@ internal sealed partial class FakeRun(FakeOptions options, FakeRequest request, 
         { "filename", PredictedFilename(info) },
         { "_filename", PredictedFilename(info) },
         { "_type", "video" },
+        { "description", request.Text("description", "A video of the fake yt-dlp.") },
+        { "language", CaptionMode == "none" && !request.Has("language") ? null : request.Text("language", "en") },
+        { "subtitles", CaptionTracks(manual: true) },
+        { "automatic_captions", CaptionTracks(manual: false) },
     };
 
     /// <summary>

@@ -9,6 +9,7 @@ using YoutubeDownloadHelper.App.Services;
 using YoutubeDownloadHelper.Client;
 using YoutubeDownloadHelper.Client.Store;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Contracts.Watchers;
 
 namespace YoutubeDownloadHelper.App.ViewModels;
@@ -285,6 +286,45 @@ public sealed partial class QueueViewModel : ObservableObject
         }
     }
 
+    /// <summary>Opens the selected item's transcript (PLAN.md §5.8).</summary>
+    [RelayCommand(CanExecute = nameof(CanOpenTranscript))]
+    private void OpenTranscript()
+    {
+        var path = _selected[0].Item.TranscriptPath!;
+        if (!_shell.OpenFile(path))
+        {
+            Notice = _localization.Format(nameof(Strings.Notice_OpenFailed), path);
+        }
+    }
+
+    /// <summary>Explorer on the selected item's transcript.</summary>
+    [RelayCommand(CanExecute = nameof(CanOpenTranscript))]
+    private void ShowTranscriptInFolder()
+    {
+        var path = _selected[0].Item.TranscriptPath!;
+        if (!_shell.ShowInFolder(path))
+        {
+            Notice = _localization.Format(nameof(Strings.Notice_OpenFailed), path);
+        }
+    }
+
+    /// <summary>
+    /// "Get transcript" (again) for the selected <c>Completed</c> items, in one all-or-nothing request (PLAN.md §5.8); the
+    /// others in the selection are left out, so Ctrl+A in the Completed filter covers the whole history.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanGetTranscript))]
+    private Task GetTranscriptAsync()
+    {
+        var ids = _selected.Where(r => r.CanGetTranscript).Select(r => r.Id).ToList();
+        return ids.Count == 0 ? Task.CompletedTask : SendAsync([client => client.GetTranscriptsAsync(ids)]);
+    }
+
+    /// <summary>"Get transcript again" when every selected item it applies to already had one asked for, else "Get transcript".</summary>
+    public string GetTranscriptHeader =>
+        _localization[_selected.Where(r => r.CanGetTranscript).ToList() is { Count: > 0 } rows && rows.All(r => r.Item.TranscriptState != TranscriptState.None)
+            ? nameof(Strings.Menu_GetTranscriptAgain)
+            : nameof(Strings.Menu_GetTranscript)];
+
     /// <summary>The selected items' URLs, one per line.</summary>
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void CopyUrl()
@@ -311,6 +351,10 @@ public sealed partial class QueueViewModel : ObservableObject
     private bool CanOpenFile() => _selected is [{ HasFile: true }];
 
     private bool CanOpenFolder() => _selected is [{ HasFile: true } or { Item.Folder.Length: > 0 }];
+
+    private bool CanOpenTranscript() => _selected is [{ HasTranscript: true }];
+
+    private bool CanGetTranscript() => _selected.Any(r => r.CanGetTranscript);
 
     /// <summary>Pauses the whole queue (the user's pause, PLAN.md §5.1; the tray's Pause all).</summary>
     [RelayCommand]
@@ -736,6 +780,10 @@ public sealed partial class QueueViewModel : ObservableObject
         OpenFileCommand.NotifyCanExecuteChanged();
         OpenFolderCommand.NotifyCanExecuteChanged();
         CopyUrlCommand.NotifyCanExecuteChanged();
+        OpenTranscriptCommand.NotifyCanExecuteChanged();
+        ShowTranscriptInFolderCommand.NotifyCanExecuteChanged();
+        GetTranscriptCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(GetTranscriptHeader));
     }
 
     private void RaiseViewState()
@@ -760,5 +808,6 @@ public sealed partial class QueueViewModel : ObservableObject
         // Text columns sort in the UI language.
         Sort(SortColumn, SortDescending);
         OnPropertyChanged(nameof(TotalSpeedText));
+        OnPropertyChanged(nameof(GetTranscriptHeader));
     }
 }

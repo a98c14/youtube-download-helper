@@ -261,6 +261,12 @@
   <data name="queue.invalidTransition" xml:space="preserve">
     <value>Bu öğe şu anki durumunda bunu yapamaz.</value>
   </data>
+  <data name="transcript.writeFailed" xml:space="preserve">
+    <value>Transkript yazılamadı: {reason}</value>
+  </data>
+  <data name="transcript.noFile" xml:space="preserve">
+    <value>Transkriptin konacağı indirilmiş dosya yok.</value>
+  </data>
   <data name="queue.invalidMove" xml:space="preserve">
     <value>Öğe oraya taşınamaz.</value>
   </data>
@@ -1578,5 +1584,81 @@
   </data>
   <data name="Login_Cancel" xml:space="preserve">
     <value>İptal</value>
+  </data>
+  <data name="Add_Transcript" xml:space="preserve">
+    <value>Transkript kaydet (okumak ya da yapay zekâ araçları için metin dosyası)</value>
+    <comment>Add dialog and watcher editor check box, under the preset.</comment>
+  </data>
+  <data name="Settings_TranscriptsGroup" xml:space="preserve">
+    <value>Transkriptler ve altyazılar</value>
+    <comment>Settings → Downloads group.</comment>
+  </data>
+  <data name="Settings_SaveTranscript" xml:space="preserve">
+    <value>Her indirmeyle bir transkript kaydet</value>
+    <comment>Settings check box: the default of the Add dialog's and watcher editor's transcript check box.</comment>
+  </data>
+  <data name="Settings_SaveTranscriptHint" xml:space="preserve">
+    <value>Videonun yanına “Video başlığı.transcript.md” olarak kaydedilir; videonun kendi altyazıları ya da YouTube'un otomatik altyazıları kullanılır.</value>
+    <comment>Settings hint under the transcript check box. The file name ending .transcript.md is fixed.</comment>
+  </data>
+  <data name="Column_Transcript" xml:space="preserve">
+    <value>Transkript</value>
+    <comment>Queue column (off by default): an icon per transcript state.</comment>
+  </data>
+  <data name="Menu_OpenTranscript" xml:space="preserve">
+    <value>Transkripti aç</value>
+    <comment>Row menu.</comment>
+  </data>
+  <data name="Menu_GetTranscript" xml:space="preserve">
+    <value>Transkripti al</value>
+    <comment>Row menu: fetch a transcript for the selected completed items.</comment>
+  </data>
+  <data name="Menu_GetTranscriptAgain" xml:space="preserve">
+    <value>Transkripti yeniden al</value>
+    <comment>Row menu: when every selected completed item already had one asked for.</comment>
+  </data>
+  <data name="Details_Transcript" xml:space="preserve">
+    <value>Transkript</value>
+    <comment>Details label.</comment>
+  </data>
+  <data name="Details_OpenTranscript" xml:space="preserve">
+    <value>Aç</value>
+    <comment>Details link on the transcript line.</comment>
+  </data>
+  <data name="Details_ShowTranscript" xml:space="preserve">
+    <value>Klasörde göster</value>
+    <comment>Details link on the transcript line.</comment>
+  </data>
+  <data name="Details_RetryTranscript" xml:space="preserve">
+    <value>Yeniden dene</value>
+    <comment>Details link on the transcript line, after an error.</comment>
+  </data>
+  <data name="Transcript_Queued" xml:space="preserve">
+    <value>Sırada</value>
+    <comment>Transcript state: waits for the download or a free slot.</comment>
+  </data>
+  <data name="Transcript_Waiting" xml:space="preserve">
+    <value>Bekliyor: {0}</value>
+    <comment>Transcript state: waits after an error. {0} = why (an engine message).</comment>
+  </data>
+  <data name="Transcript_Fetching" xml:space="preserve">
+    <value>Alınıyor…</value>
+    <comment>Transcript state: the caption job is running.</comment>
+  </data>
+  <data name="Transcript_Ready" xml:space="preserve">
+    <value>Hazır</value>
+    <comment>Transcript state.</comment>
+  </data>
+  <data name="Transcript_NotAvailable" xml:space="preserve">
+    <value>Yok (bu videonun altyazısı yok)</value>
+    <comment>Transcript state: no caption track in the video's own language.</comment>
+  </data>
+  <data name="Transcript_Failed" xml:space="preserve">
+    <value>Alınamadı: {0}</value>
+    <comment>Transcript state. {0} = why (an engine message).</comment>
+  </data>
+  <data name="Transcript_FailedUnknown" xml:space="preserve">
+    <value>Alınamadı</value>
+    <comment>Transcript state without a reason.</comment>
   </data>
 </root>

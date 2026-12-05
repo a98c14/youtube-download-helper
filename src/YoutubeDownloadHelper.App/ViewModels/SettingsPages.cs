@@ -101,7 +101,7 @@ public sealed partial class GeneralSettingsViewModel : SettingsPageViewModel
     }
 }
 
-/// <summary>Downloads: the default preset, and a preview of where a download goes with it.</summary>
+/// <summary>Downloads: the default preset, a preview of where a download goes with it, and "Save a transcript" (PLAN.md §5.8).</summary>
 public sealed partial class DownloadsSettingsViewModel : SettingsPageViewModel
 {
     private static readonly string[] PresetOrder = [PresetIds.Best, PresetIds.P1080, PresetIds.P720, PresetIds.AudioM4a, PresetIds.AudioMp3];
@@ -116,6 +116,10 @@ public sealed partial class DownloadsSettingsViewModel : SettingsPageViewModel
 
     [ObservableProperty]
     private IReadOnlyList<PresetOption> _presets = [];
+
+    /// <summary>The <c>saveTranscript</c> setting: the default of "Save a transcript" in the Add dialog and watcher editor.</summary>
+    [ObservableProperty]
+    private bool _saveTranscript;
 
     public DownloadsSettingsViewModel(SettingsServices services, GeneralSettingsViewModel general)
         : base(services.Localization, nameof(Strings.Settings_Downloads))
@@ -152,12 +156,23 @@ public sealed partial class DownloadsSettingsViewModel : SettingsPageViewModel
     {
         _loaded = settings;
         SelectedPreset = Presets.FirstOrDefault(p => string.Equals(p.Id, settings.DefaultPresetId, StringComparison.Ordinal)) ?? Presets[0];
+        SaveTranscript = settings.SaveTranscript;
     }
 
-    public override SettingsPatch AddChanges(SettingsPatch patch) =>
-        _loaded is null || SelectedPreset is null || string.Equals(SelectedPreset.Id, _loaded.DefaultPresetId, StringComparison.Ordinal)
-            ? patch
-            : patch with { DefaultPresetId = SelectedPreset.Id };
+    public override SettingsPatch AddChanges(SettingsPatch patch)
+    {
+        if (_loaded is null)
+        {
+            return patch;
+        }
+
+        if (SelectedPreset is not null && !string.Equals(SelectedPreset.Id, _loaded.DefaultPresetId, StringComparison.Ordinal))
+        {
+            patch = patch with { DefaultPresetId = SelectedPreset.Id };
+        }
+
+        return SaveTranscript == _loaded.SaveTranscript ? patch : patch with { SaveTranscript = SaveTranscript };
+    }
 
     public override void RefreshTexts()
     {

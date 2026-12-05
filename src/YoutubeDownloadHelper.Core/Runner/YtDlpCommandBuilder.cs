@@ -2,6 +2,7 @@ using System.Globalization;
 using YoutubeDownloadHelper.Core.Persistence;
 using YoutubeDownloadHelper.Core.Presets;
 using YoutubeDownloadHelper.Core.Tools;
+using YoutubeDownloadHelper.Core.Transcripts;
 
 namespace YoutubeDownloadHelper.Core.Runner;
 
@@ -62,6 +63,37 @@ public sealed class YtDlpCommandBuilder(DataPaths paths, IToolLocator tools, Pre
 
         var snapshot = tools.Current;
         return new YtDlpCommand(snapshot.YtDlp, [.. Common(snapshot, cookiesFile), "-J", "--no-playlist", .. Url(url)], snapshot);
+    }
+
+    /// <summary>
+    /// The caption run of a transcript job (PLAN.md §5.8, spike #114): no download, exactly <paramref name="track"/> as
+    /// VTT, written to the item's work folder as <c>captions.&lt;key&gt;.vtt</c>
+    /// (<see cref="TranscriptFiles.CaptionPath"/>). <c>--ignore-no-formats-error</c> keeps a format problem from failing
+    /// it (format selection still runs); <c>-i</c> turns a failed caption request into a <c>WARNING:</c> with exit 0,
+    /// while real errors still exit 1.
+    /// </summary>
+    public YtDlpCommand Captions(long itemId, string url, CaptionTrack track, string? cookiesFile = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+        ArgumentNullException.ThrowIfNull(track);
+
+        var snapshot = tools.Current;
+        return new YtDlpCommand(
+            snapshot.YtDlp,
+            [
+                .. Common(snapshot, cookiesFile),
+                "--no-playlist",
+                "--skip-download",
+                "--ignore-no-formats-error",
+                "-i",
+                track.WriteOption,
+                "--sub-langs", track.SubLangsPattern,
+                "--sub-format", "vtt",
+                "-P", "subtitle:" + paths.WorkDirFor(itemId),
+                "-o", "subtitle:" + YtDlpTemplates.CaptionOutput,
+                .. Url(url),
+            ],
+            snapshot);
     }
 
     /// <summary>

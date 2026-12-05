@@ -69,7 +69,7 @@ Test projects may reference anything. `YoutubeDownloadHelper.ArchTests` enforces
 
 - Feature folders; the namespace equals the folder (`YoutubeDownloadHelper.Core.Queue`).
   - Core: `Queue/`, `Scheduling/`, `Runner/`, `Presets/`, `Errors/`, `Archive/`, `Tools/`, `Auth/`, `Watchers/`,
-    `Persistence/`.
+    `Transcripts/`, `Persistence/`.
   - Engine: `Hosting/`, `Endpoints/`, `Events/`.
   - Contracts: one folder per feature, plus `AppIdentity` and the routes class at the root.
   - App: `Views/`, `ViewModels/`, `Services/`, `Resources/`.

@@ -1,0 +1,1731 @@
+{
+  "_fixture_note": "Source: https://www.youtube.com/watch?v=I_GUQdY01b0 (NASA; several dubbed audio tracks, each with its own -orig track). Captured 2026-12-05 with yt-dlp 2026.11.23 -J --no-playlist, no cookies. Trimmed to the fields the transcript code reads; caption and format URLs removed (they hold a signature and the client IP), only the vtt caption formats kept.",
+  "id": "I_GUQdY01b0",
+  "title": "Special Event Announcement (Aug. 14, 2026)",
+  "fulltitle": "Special Event Announcement (Aug. 14, 2026)",
+  "channel": "NASA",
+  "channel_id": "UCLA_DiR1FfKNvjuUpBHmylQ",
+  "uploader": "NASA",
+  "upload_date": "20260814",
+  "duration": 2537,
+  "webpage_url": "https://www.youtube.com/watch?v=I_GUQdY01b0",
+  "availability": "public",
+  "live_status": "was_live",
+  "extractor": "youtube",
+  "extractor_key": "Youtube",
+  "language": "en-US",
+  "description": "We are holding a news conference to preview an upcoming event to be held at NASA's Kennedy Space Center later this year.\n\nThis event will be tied to America’s 250th anniversary, showcasing American leadership in aviation, space exploration, and emerging technologies while bringing together the public, industry leaders, innovators, and the next generation of explorers.\n\nParticipants include:\n- NASA Administrator Jared Isaacman\n- NASA leadership\n- Members of Congress\n\nCredit: NASA",
+  "chapters": [
+    {
+      "start_time": 0,
+      "title": "Event intro",
+      "end_time": 344
+    },
+    {
+      "start_time": 344,
+      "title": "Max Power announcement",
+      "end_time": 660
+    },
+    {
+      "start_time": 660,
+      "title": "Event details",
+      "end_time": 768
+    },
+    {
+      "start_time": 768,
+      "title": "Kennedy Space Center history",
+      "end_time": 970
+    },
+    {
+      "start_time": 970,
+      "title": "Aeronautics presentation",
+      "end_time": 1196
+    },
+    {
+      "start_time": 1196,
+      "title": "Florida Senate remarks",
+      "end_time": 1396
+    },
+    {
+      "start_time": 1396,
+      "title": "House congressional remarks",
+      "end_time": 1591
+    },
+    {
+      "start_time": 1591,
+      "title": "Congressional updates",
+      "end_time": 1714
+    },
+    {
+      "start_time": 1714,
+      "title": "Closing remarks",
+      "end_time": 1832
+    },
+    {
+      "start_time": 1832,
+      "title": "Q&A session",
+      "end_time": 2537
+    }
+  ],
+  "_type": "video",
+  "subtitles": {
+    "en-uYU-mmqFLq8": [
+      {
+        "ext": "vtt",
+        "name": "English - CC1"
+      }
+    ],
+    "en-JkeT_87f4cc": [
+      {
+        "ext": "vtt",
+        "name": "English - DTVCC1"
+      }
+    ]
+  },
+  "automatic_captions": {
+    "ab": [
+      {
+        "ext": "vtt",
+        "name": "Abkhazian"
+      }
+    ],
+    "aa": [
+      {
+        "ext": "vtt",
+        "name": "Afar"
+      }
+    ],
+    "af": [
+      {
+        "ext": "vtt",
+        "name": "Afrikaans"
+      }
+    ],
+    "ak": [
+      {
+        "ext": "vtt",
+        "name": "Akan"
+      }
+    ],
+    "sq": [
+      {
+        "ext": "vtt",
+        "name": "Albanian"
+      }
+    ],
+    "am": [
+      {
+        "ext": "vtt",
+        "name": "Amharic"
+      }
+    ],
+    "ar-orig": [
+      {
+        "ext": "vtt",
+        "name": "Arabic (Original)"
+      }
+    ],
+    "ar": [
+      {
+        "ext": "vtt",
+        "name": "Arabic"
+      }
+    ],
+    "hy": [
+      {
+        "ext": "vtt",
+        "name": "Armenian"
+      }
+    ],
+    "as": [
+      {
+        "ext": "vtt",
+        "name": "Assamese"
+      }
+    ],
+    "ay": [
+      {
+        "ext": "vtt",
+        "name": "Aymara"
+      }
+    ],
+    "az": [
+      {
+        "ext": "vtt",
+        "name": "Azerbaijani"
+      }
+    ],
+    "bn": [
+      {
+        "ext": "vtt",
+        "name": "Bangla"
+      }
+    ],
+    "ba": [
+      {
+        "ext": "vtt",
+        "name": "Bashkir"
+      }
+    ],
+    "eu": [
+      {
+        "ext": "vtt",
+        "name": "Basque"
+      }
+    ],
+    "be": [
+      {
+        "ext": "vtt",
+        "name": "Belarusian"
+      }
+    ],
+    "bho": [
+      {
+        "ext": "vtt",
+        "name": "Bhojpuri"
+      }
+    ],
+    "bs": [
+      {
+        "ext": "vtt",
+        "name": "Bosnian"
+      }
+    ],
+    "br": [
+      {
+        "ext": "vtt",
+        "name": "Breton"
+      }
+    ],
+    "bg": [
+      {
+        "ext": "vtt",
+        "name": "Bulgarian"
+      }
+    ],
+    "my": [
+      {
+        "ext": "vtt",
+        "name": "Burmese"
+      }
+    ],
+    "ca": [
+      {
+        "ext": "vtt",
+        "name": "Catalan"
+      }
+    ],
+    "ceb": [
+      {
+        "ext": "vtt",
+        "name": "Cebuano"
+      }
+    ],
+    "zh-Hans": [
+      {
+        "ext": "vtt",
+        "name": "Chinese (Simplified)"
+      }
+    ],
+    "zh-Hant": [
+      {
+        "ext": "vtt",
+        "name": "Chinese (Traditional)"
+      }
+    ],
+    "co": [
+      {
+        "ext": "vtt",
+        "name": "Corsican"
+      }
+    ],
+    "hr": [
+      {
+        "ext": "vtt",
+        "name": "Croatian"
+      }
+    ],
+    "cs": [
+      {
+        "ext": "vtt",
+        "name": "Czech"
+      }
+    ],
+    "da": [
+      {
+        "ext": "vtt",
+        "name": "Danish"
+      }
+    ],
+    "dv": [
+      {
+        "ext": "vtt",
+        "name": "Divehi"
+      }
+    ],
+    "nl": [
+      {
+        "ext": "vtt",
+        "name": "Dutch"
+      }
+    ],
+    "dz": [
+      {
+        "ext": "vtt",
+        "name": "Dzongkha"
+      }
+    ],
+    "en": [
+      {
+        "ext": "vtt",
+        "name": "English"
+      }
+    ],
+    "eo": [
+      {
+        "ext": "vtt",
+        "name": "Esperanto"
+      }
+    ],
+    "et": [
+      {
+        "ext": "vtt",
+        "name": "Estonian"
+      }
+    ],
+    "ee": [
+      {
+        "ext": "vtt",
+        "name": "Ewe"
+      }
+    ],
+    "fo": [
+      {
+        "ext": "vtt",
+        "name": "Faroese"
+      }
+    ],
+    "fj": [
+      {
+        "ext": "vtt",
+        "name": "Fijian"
+      }
+    ],
+    "fil": [
+      {
+        "ext": "vtt",
+        "name": "Filipino"
+      }
+    ],
+    "fi": [
+      {
+        "ext": "vtt",
+        "name": "Finnish"
+      }
+    ],
+    "fr": [
+      {
+        "ext": "vtt",
+        "name": "French"
+      }
+    ],
+    "gaa": [
+      {
+        "ext": "vtt",
+        "name": "Ga"
+      }
+    ],
+    "gl": [
+      {
+        "ext": "vtt",
+        "name": "Galician"
+      }
+    ],
+    "lg": [
+      {
+        "ext": "vtt",
+        "name": "Ganda"
+      }
+    ],
+    "ka": [
+      {
+        "ext": "vtt",
+        "name": "Georgian"
+      }
+    ],
+    "de": [
+      {
+        "ext": "vtt",
+        "name": "German"
+      }
+    ],
+    "el": [
+      {
+        "ext": "vtt",
+        "name": "Greek"
+      }
+    ],
+    "gn": [
+      {
+        "ext": "vtt",
+        "name": "Guarani"
+      }
+    ],
+    "gu": [
+      {
+        "ext": "vtt",
+        "name": "Gujarati"
+      }
+    ],
+    "ht": [
+      {
+        "ext": "vtt",
+        "name": "Haitian Creole"
+      }
+    ],
+    "ha": [
+      {
+        "ext": "vtt",
+        "name": "Hausa"
+      }
+    ],
+    "haw": [
+      {
+        "ext": "vtt",
+        "name": "Hawaiian"
+      }
+    ],
+    "iw": [
+      {
+        "ext": "vtt",
+        "name": "Hebrew"
+      }
+    ],
+    "hi": [
+      {
+        "ext": "vtt",
+        "name": "Hindi"
+      }
+    ],
+    "hmn": [
+      {
+        "ext": "vtt",
+        "name": "Hmong"
+      }
+    ],
+    "hu": [
+      {
+        "ext": "vtt",
+        "name": "Hungarian"
+      }
+    ],
+    "is": [
+      {
+        "ext": "vtt",
+        "name": "Icelandic"
+      }
+    ],
+    "ig": [
+      {
+        "ext": "vtt",
+        "name": "Igbo"
+      }
+    ],
+    "id": [
+      {
+        "ext": "vtt",
+        "name": "Indonesian"
+      }
+    ],
+    "iu": [
+      {
+        "ext": "vtt",
+        "name": "Inuktitut"
+      }
+    ],
+    "ga": [
+      {
+        "ext": "vtt",
+        "name": "Irish"
+      }
+    ],
+    "it": [
+      {
+        "ext": "vtt",
+        "name": "Italian"
+      }
+    ],
+    "ja": [
+      {
+        "ext": "vtt",
+        "name": "Japanese"
+      }
+    ],
+    "jv": [
+      {
+        "ext": "vtt",
+        "name": "Javanese"
+      }
+    ],
+    "kl": [
+      {
+        "ext": "vtt",
+        "name": "Kalaallisut"
+      }
+    ],
+    "kn": [
+      {
+        "ext": "vtt",
+        "name": "Kannada"
+      }
+    ],
+    "kk": [
+      {
+        "ext": "vtt",
+        "name": "Kazakh"
+      }
+    ],
+    "kha": [
+      {
+        "ext": "vtt",
+        "name": "Khasi"
+      }
+    ],
+    "km": [
+      {
+        "ext": "vtt",
+        "name": "Khmer"
+      }
+    ],
+    "rw": [
+      {
+        "ext": "vtt",
+        "name": "Kinyarwanda"
+      }
+    ],
+    "ko": [
+      {
+        "ext": "vtt",
+        "name": "Korean"
+      }
+    ],
+    "kri": [
+      {
+        "ext": "vtt",
+        "name": "Krio"
+      }
+    ],
+    "ku": [
+      {
+        "ext": "vtt",
+        "name": "Kurdish"
+      }
+    ],
+    "ky": [
+      {
+        "ext": "vtt",
+        "name": "Kyrgyz"
+      }
+    ],
+    "lo": [
+      {
+        "ext": "vtt",
+        "name": "Lao"
+      }
+    ],
+    "la": [
+      {
+        "ext": "vtt",
+        "name": "Latin"
+      }
+    ],
+    "lv": [
+      {
+        "ext": "vtt",
+        "name": "Latvian"
+      }
+    ],
+    "ln": [
+      {
+        "ext": "vtt",
+        "name": "Lingala"
+      }
+    ],
+    "lt": [
+      {
+        "ext": "vtt",
+        "name": "Lithuanian"
+      }
+    ],
+    "lua": [
+      {
+        "ext": "vtt",
+        "name": "Luba-Lulua"
+      }
+    ],
+    "luo": [
+      {
+        "ext": "vtt",
+        "name": "Luo"
+      }
+    ],
+    "lb": [
+      {
+        "ext": "vtt",
+        "name": "Luxembourgish"
+      }
+    ],
+    "mk": [
+      {
+        "ext": "vtt",
+        "name": "Macedonian"
+      }
+    ],
+    "mg": [
+      {
+        "ext": "vtt",
+        "name": "Malagasy"
+      }
+    ],
+    "ms": [
+      {
+        "ext": "vtt",
+        "name": "Malay"
+      }
+    ],
+    "ml": [
+      {
+        "ext": "vtt",
+        "name": "Malayalam"
+      }
+    ],
+    "mt": [
+      {
+        "ext": "vtt",
+        "name": "Maltese"
+      }
+    ],
+    "gv": [
+      {
+        "ext": "vtt",
+        "name": "Manx"
+      }
+    ],
+    "mi": [
+      {
+        "ext": "vtt",
+        "name": "Māori"
+      }
+    ],
+    "mr": [
+      {
+        "ext": "vtt",
+        "name": "Marathi"
+      }
+    ],
+    "mn": [
+      {
+        "ext": "vtt",
+        "name": "Mongolian"
+      }
+    ],
+    "mfe": [
+      {
+        "ext": "vtt",
+        "name": "Morisyen"
+      }
+    ],
+    "ne": [
+      {
+        "ext": "vtt",
+        "name": "Nepali"
+      }
+    ],
+    "new": [
+      {
+        "ext": "vtt",
+        "name": "Newari"
+      }
+    ],
+    "nso": [
+      {
+        "ext": "vtt",
+        "name": "Northern Sotho"
+      }
+    ],
+    "no": [
+      {
+        "ext": "vtt",
+        "name": "Norwegian"
+      }
+    ],
+    "ny": [
+      {
+        "ext": "vtt",
+        "name": "Nyanja"
+      }
+    ],
+    "oc": [
+      {
+        "ext": "vtt",
+        "name": "Occitan"
+      }
+    ],
+    "or": [
+      {
+        "ext": "vtt",
+        "name": "Odia"
+      }
+    ],
+    "om": [
+      {
+        "ext": "vtt",
+        "name": "Oromo"
+      }
+    ],
+    "os": [
+      {
+        "ext": "vtt",
+        "name": "Ossetic"
+      }
+    ],
+    "pam": [
+      {
+        "ext": "vtt",
+        "name": "Pampanga"
+      }
+    ],
+    "ps": [
+      {
+        "ext": "vtt",
+        "name": "Pashto"
+      }
+    ],
+    "fa": [
+      {
+        "ext": "vtt",
+        "name": "Persian"
+      }
+    ],
+    "pl": [
+      {
+        "ext": "vtt",
+        "name": "Polish"
+      }
+    ],
+    "pt": [
+      {
+        "ext": "vtt",
+        "name": "Portuguese"
+      }
+    ],
+    "pt-PT": [
+      {
+        "ext": "vtt",
+        "name": "Portuguese (Portugal)"
+      }
+    ],
+    "pa": [
+      {
+        "ext": "vtt",
+        "name": "Punjabi"
+      }
+    ],
+    "qu": [
+      {
+        "ext": "vtt",
+        "name": "Quechua"
+      }
+    ],
+    "ro": [
+      {
+        "ext": "vtt",
+        "name": "Romanian"
+      }
+    ],
+    "rn": [
+      {
+        "ext": "vtt",
+        "name": "Rundi"
+      }
+    ],
+    "ru": [
+      {
+        "ext": "vtt",
+        "name": "Russian"
+      }
+    ],
+    "sm": [
+      {
+        "ext": "vtt",
+        "name": "Samoan"
+      }
+    ],
+    "sg": [
+      {
+        "ext": "vtt",
+        "name": "Sango"
+      }
+    ],
+    "sa": [
+      {
+        "ext": "vtt",
+        "name": "Sanskrit"
+      }
+    ],
+    "gd": [
+      {
+        "ext": "vtt",
+        "name": "Scottish Gaelic"
+      }
+    ],
+    "sr": [
+      {
+        "ext": "vtt",
+        "name": "Serbian"
+      }
+    ],
+    "crs": [
+      {
+        "ext": "vtt",
+        "name": "Seselwa Creole French"
+      }
+    ],
+    "sn": [
+      {
+        "ext": "vtt",
+        "name": "Shona"
+      }
+    ],
+    "sd": [
+      {
+        "ext": "vtt",
+        "name": "Sindhi"
+      }
+    ],
+    "si": [
+      {
+        "ext": "vtt",
+        "name": "Sinhala"
+      }
+    ],
+    "sk": [
+      {
+        "ext": "vtt",
+        "name": "Slovak"
+      }
+    ],
+    "sl": [
+      {
+        "ext": "vtt",
+        "name": "Slovenian"
+      }
+    ],
+    "so": [
+      {
+        "ext": "vtt",
+        "name": "Somali"
+      }
+    ],
+    "st": [
+      {
+        "ext": "vtt",
+        "name": "Southern Sotho"
+      }
+    ],
+    "es": [
+      {
+        "ext": "vtt",
+        "name": "Spanish"
+      }
+    ],
+    "su": [
+      {
+        "ext": "vtt",
+        "name": "Sundanese"
+      }
+    ],
+    "sw": [
+      {
+        "ext": "vtt",
+        "name": "Swahili"
+      }
+    ],
+    "ss": [
+      {
+        "ext": "vtt",
+        "name": "Swati"
+      }
+    ],
+    "sv": [
+      {
+        "ext": "vtt",
+        "name": "Swedish"
+      }
+    ],
+    "tg": [
+      {
+        "ext": "vtt",
+        "name": "Tajik"
+      }
+    ],
+    "ta": [
+      {
+        "ext": "vtt",
+        "name": "Tamil"
+      }
+    ],
+    "tt": [
+      {
+        "ext": "vtt",
+        "name": "Tatar"
+      }
+    ],
+    "te": [
+      {
+        "ext": "vtt",
+        "name": "Telugu"
+      }
+    ],
+    "th": [
+      {
+        "ext": "vtt",
+        "name": "Thai"
+      }
+    ],
+    "bo": [
+      {
+        "ext": "vtt",
+        "name": "Tibetan"
+      }
+    ],
+    "ti": [
+      {
+        "ext": "vtt",
+        "name": "Tigrinya"
+      }
+    ],
+    "to": [
+      {
+        "ext": "vtt",
+        "name": "Tongan"
+      }
+    ],
+    "ts": [
+      {
+        "ext": "vtt",
+        "name": "Tsonga"
+      }
+    ],
+    "tn": [
+      {
+        "ext": "vtt",
+        "name": "Tswana"
+      }
+    ],
+    "tum": [
+      {
+        "ext": "vtt",
+        "name": "Tumbuka"
+      }
+    ],
+    "tr": [
+      {
+        "ext": "vtt",
+        "name": "Turkish"
+      }
+    ],
+    "tk": [
+      {
+        "ext": "vtt",
+        "name": "Turkmen"
+      }
+    ],
+    "uk": [
+      {
+        "ext": "vtt",
+        "name": "Ukrainian"
+      }
+    ],
+    "ur": [
+      {
+        "ext": "vtt",
+        "name": "Urdu"
+      }
+    ],
+    "ug": [
+      {
+        "ext": "vtt",
+        "name": "Uyghur"
+      }
+    ],
+    "uz": [
+      {
+        "ext": "vtt",
+        "name": "Uzbek"
+      }
+    ],
+    "ve": [
+      {
+        "ext": "vtt",
+        "name": "Venda"
+      }
+    ],
+    "vi": [
+      {
+        "ext": "vtt",
+        "name": "Vietnamese"
+      }
+    ],
+    "war": [
+      {
+        "ext": "vtt",
+        "name": "Waray"
+      }
+    ],
+    "cy": [
+      {
+        "ext": "vtt",
+        "name": "Welsh"
+      }
+    ],
+    "fy": [
+      {
+        "ext": "vtt",
+        "name": "Western Frisian"
+      }
+    ],
+    "wo": [
+      {
+        "ext": "vtt",
+        "name": "Wolof"
+      }
+    ],
+    "xh": [
+      {
+        "ext": "vtt",
+        "name": "Xhosa"
+      }
+    ],
+    "yi": [
+      {
+        "ext": "vtt",
+        "name": "Yiddish"
+      }
+    ],
+    "yo": [
+      {
+        "ext": "vtt",
+        "name": "Yoruba"
+      }
+    ],
+    "zu": [
+      {
+        "ext": "vtt",
+        "name": "Zulu"
+      }
+    ],
+    "bn-orig": [
+      {
+        "ext": "vtt",
+        "name": "Bangla (Original)"
+      }
+    ],
+    "nl-NL-orig": [
+      {
+        "ext": "vtt",
+        "name": "Dutch (Netherlands) (Original)"
+      }
+    ],
+    "nl-NL": [
+      {
+        "ext": "vtt",
+        "name": "Dutch (Netherlands)"
+      }
+    ],
+    "en-orig": [
+      {
+        "ext": "vtt",
+        "name": "English (Original)"
+      }
+    ],
+    "fr-FR-orig": [
+      {
+        "ext": "vtt",
+        "name": "French (France) (Original)"
+      }
+    ],
+    "fr-FR": [
+      {
+        "ext": "vtt",
+        "name": "French (France)"
+      }
+    ],
+    "de-DE-orig": [
+      {
+        "ext": "vtt",
+        "name": "German (Germany) (Original)"
+      }
+    ],
+    "de-DE": [
+      {
+        "ext": "vtt",
+        "name": "German (Germany)"
+      }
+    ],
+    "iw-orig": [
+      {
+        "ext": "vtt",
+        "name": "Hebrew (Original)"
+      }
+    ],
+    "hi-orig": [
+      {
+        "ext": "vtt",
+        "name": "Hindi (Original)"
+      }
+    ],
+    "id-orig": [
+      {
+        "ext": "vtt",
+        "name": "Indonesian (Original)"
+      }
+    ],
+    "it-orig": [
+      {
+        "ext": "vtt",
+        "name": "Italian (Original)"
+      }
+    ],
+    "ja-orig": [
+      {
+        "ext": "vtt",
+        "name": "Japanese (Original)"
+      }
+    ],
+    "ko-orig": [
+      {
+        "ext": "vtt",
+        "name": "Korean (Original)"
+      }
+    ],
+    "ml-orig": [
+      {
+        "ext": "vtt",
+        "name": "Malayalam (Original)"
+      }
+    ],
+    "pl-orig": [
+      {
+        "ext": "vtt",
+        "name": "Polish (Original)"
+      }
+    ],
+    "pt-BR-orig": [
+      {
+        "ext": "vtt",
+        "name": "Portuguese (Brazil) (Original)"
+      }
+    ],
+    "pt-BR": [
+      {
+        "ext": "vtt",
+        "name": "Portuguese (Brazil)"
+      }
+    ],
+    "pa-orig": [
+      {
+        "ext": "vtt",
+        "name": "Punjabi (Original)"
+      }
+    ],
+    "ru-orig": [
+      {
+        "ext": "vtt",
+        "name": "Russian (Original)"
+      }
+    ],
+    "es-US-orig": [
+      {
+        "ext": "vtt",
+        "name": "Spanish (United States) (Original)"
+      }
+    ],
+    "es-US": [
+      {
+        "ext": "vtt",
+        "name": "Spanish (United States)"
+      }
+    ],
+    "ta-orig": [
+      {
+        "ext": "vtt",
+        "name": "Tamil (Original)"
+      }
+    ],
+    "te-orig": [
+      {
+        "ext": "vtt",
+        "name": "Telugu (Original)"
+      }
+    ],
+    "uk-orig": [
+      {
+        "ext": "vtt",
+        "name": "Ukrainian (Original)"
+      }
+    ]
+  },
+  "formats": [
+    {
+      "format_id": "249-drc",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "250-drc",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "139-0",
+      "language": "ar",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-1",
+      "language": "bn",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-2",
+      "language": "de-DE",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-3",
+      "language": "es-US",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-4",
+      "language": "fr-FR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-5",
+      "language": "hi",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-6",
+      "language": "id",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-7",
+      "language": "it",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-8",
+      "language": "iw",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-9",
+      "language": "ja",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-10",
+      "language": "ko",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-11",
+      "language": "ml",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-12",
+      "language": "nl-NL",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-13",
+      "language": "pa",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-14",
+      "language": "pl",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-15",
+      "language": "pt-BR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-16",
+      "language": "ru",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-17",
+      "language": "ta",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-18",
+      "language": "te",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-19",
+      "language": "uk",
+      "language_preference": -1
+    },
+    {
+      "format_id": "139-20",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "249-0",
+      "language": "de-DE",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-1",
+      "language": "fr-FR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-2",
+      "language": "it",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-3",
+      "language": "hi",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-4",
+      "language": "ml",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-5",
+      "language": "es-US",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-6",
+      "language": "pt-BR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-7",
+      "language": "id",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-8",
+      "language": "ko",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-9",
+      "language": "te",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-10",
+      "language": "ja",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-11",
+      "language": "pa",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-12",
+      "language": "bn",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-13",
+      "language": "nl-NL",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-14",
+      "language": "iw",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-15",
+      "language": "pl",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-16",
+      "language": "ru",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-17",
+      "language": "ta",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-18",
+      "language": "uk",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-19",
+      "language": "ar",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-0",
+      "language": "fr-FR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-1",
+      "language": "pt-BR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-2",
+      "language": "de-DE",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-3",
+      "language": "es-US",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-4",
+      "language": "id",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-5",
+      "language": "it",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-6",
+      "language": "hi",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-7",
+      "language": "iw",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-8",
+      "language": "ko",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-9",
+      "language": "nl-NL",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-10",
+      "language": "pl",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-11",
+      "language": "ja",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-12",
+      "language": "ru",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-13",
+      "language": "pa",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-14",
+      "language": "bn",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-15",
+      "language": "ml",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-16",
+      "language": "uk",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-17",
+      "language": "te",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-18",
+      "language": "ar",
+      "language_preference": -1
+    },
+    {
+      "format_id": "250-19",
+      "language": "ta",
+      "language_preference": -1
+    },
+    {
+      "format_id": "249-20",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "250-20",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "140-drc",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "251-drc",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "140-0",
+      "language": "ar",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-1",
+      "language": "bn",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-2",
+      "language": "de-DE",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-3",
+      "language": "es-US",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-4",
+      "language": "fr-FR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-5",
+      "language": "hi",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-6",
+      "language": "id",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-7",
+      "language": "it",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-8",
+      "language": "iw",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-9",
+      "language": "ja",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-10",
+      "language": "ko",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-11",
+      "language": "ml",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-12",
+      "language": "nl-NL",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-13",
+      "language": "pa",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-14",
+      "language": "pl",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-15",
+      "language": "pt-BR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-16",
+      "language": "ru",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-17",
+      "language": "ta",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-18",
+      "language": "te",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-19",
+      "language": "uk",
+      "language_preference": -1
+    },
+    {
+      "format_id": "140-20",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "251-0",
+      "language": "fr-FR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-1",
+      "language": "pt-BR",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-2",
+      "language": "de-DE",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-3",
+      "language": "es-US",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-4",
+      "language": "hi",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-5",
+      "language": "it",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-6",
+      "language": "id",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-7",
+      "language": "iw",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-8",
+      "language": "ko",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-9",
+      "language": "nl-NL",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-10",
+      "language": "ja",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-11",
+      "language": "pl",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-12",
+      "language": "ru",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-13",
+      "language": "pa",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-14",
+      "language": "bn",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-15",
+      "language": "ml",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-16",
+      "language": "te",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-17",
+      "language": "uk",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-18",
+      "language": "ar",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-19",
+      "language": "ta",
+      "language_preference": -1
+    },
+    {
+      "format_id": "251-20",
+      "language": "en-US",
+      "language_preference": 10
+    },
+    {
+      "format_id": "18",
+      "language": "ar",
+      "language_preference": -1
+    }
+  ]
+}
