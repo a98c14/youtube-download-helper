@@ -6,4 +6,10 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
+  <!-- The caption tracks it writes are real captures from spike #114 (each file's NOTE names its source). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\tests\YoutubeDownloadHelper.Core.Tests\Transcripts\Fixtures\me-at-the-zoo.en.vtt" LogicalName="captions.manual.vtt" WithCulture="false" />
+    <EmbeddedResource Include="..\..\tests\YoutubeDownloadHelper.Core.Tests\Transcripts\Fixtures\artemis-acceleration.en-orig.vtt" LogicalName="captions.automatic.vtt" WithCulture="false" />
+  </ItemGroup>
+
 </Project>

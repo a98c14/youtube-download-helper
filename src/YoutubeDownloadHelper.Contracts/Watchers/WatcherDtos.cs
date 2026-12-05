@@ -67,6 +67,7 @@ public static class WatcherLimits
 /// <param name="LastError">Why part of the last poll failed (an <c>error.*</c> code); null when it all worked.</param>
 /// <param name="NeedsLogin">The members-only uploads could not be listed: the user is not logged in, or the login does not give access.</param>
 /// <param name="NextCheckAt">When it polls next, roughly (polls are staggered); null while disabled.</param>
+/// <param name="Transcript">The items it queues also get a transcript (PLAN.md §5.8).</param>
 public sealed record WatcherInfo(
     long Id,
     string Url,
@@ -85,7 +86,8 @@ public sealed record WatcherInfo(
     DateTimeOffset? LastCheckedAt,
     EngineMessage? LastError,
     bool NeedsLogin,
-    DateTimeOffset? NextCheckAt);
+    DateTimeOffset? NextCheckAt,
+    bool Transcript = false);
 
 /// <summary>The answer to <c>GET</c> <see cref="ApiRoutes.Watchers"/>, oldest first.</summary>
 public sealed record WatcherList(IReadOnlyList<WatcherInfo> Watchers);
@@ -103,6 +105,7 @@ public sealed record WatcherList(IReadOnlyList<WatcherInfo> Watchers);
 /// <param name="Enabled">Whether it polls on its own; true by default.</param>
 /// <param name="Backfill">What to do with the videos already there; <see cref="WatcherBackfill.None"/> by default.</param>
 /// <param name="BackfillCount">N for <see cref="WatcherBackfill.LastN"/>, 1 to <see cref="WatcherLimits.MaxBackfillCount"/>.</param>
+/// <param name="Transcript">The items it queues also get a transcript; the <c>saveTranscript</c> setting by default.</param>
 public sealed record CreateWatcherRequest(
     string? Url,
     WatcherIncludes? Include = null,
@@ -111,7 +114,8 @@ public sealed record CreateWatcherRequest(
     int? IntervalMinutes = null,
     bool? Enabled = null,
     WatcherBackfill? Backfill = null,
-    int? BackfillCount = null);
+    int? BackfillCount = null,
+    bool? Transcript = null);
 
 /// <summary>
 /// The body of <c>PATCH</c> <see cref="ApiRoutes.Watcher"/>: only the fields that are present (not null) change, all or
@@ -123,7 +127,8 @@ public sealed record WatcherPatch(
     string? PresetId = null,
     string? FolderOverride = null,
     int? IntervalMinutes = null,
-    bool? Enabled = null);
+    bool? Enabled = null,
+    bool? Transcript = null);
 
 /// <summary>Message codes of the watcher endpoints and polls.</summary>
 public static class WatcherCodes

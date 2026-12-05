@@ -49,6 +49,16 @@ public static class ApiRoutes
     /// <summary><c>POST</c> <see cref="Queue.MoveItemRequest"/>: moves the item in the queue.</summary>
     public const string ItemMove = Item + "/move";
 
+    /// <summary>
+    /// <c>POST</c>: fetches a transcript for a <c>Completed</c> item, again if it has one (PLAN.md §5.8). <c>202</c>, or
+    /// <c>204</c> when it is already being fetched; <c>404</c> <c>queue.itemNotFound</c>; <c>409</c>
+    /// <c>queue.invalidTransition</c>.
+    /// </summary>
+    public const string ItemTranscript = Item + "/transcript";
+
+    /// <summary><c>POST</c> <see cref="Transcripts.TranscriptRequest"/>: <see cref="ItemTranscript"/> for several items, all or nothing.</summary>
+    public const string ItemsTranscript = Items + "/transcript";
+
     /// <summary><c>POST</c>: pauses the whole queue (the <c>pausedByUser</c> block).</summary>
     public const string QueuePause = Base + "/queue/pause";
 

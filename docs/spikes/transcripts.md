@@ -97,11 +97,11 @@ The detection is by content, not by manual/automatic: CC1 is a manual track and 
 The engine passes the track it picked from the resolve JSON (§5.8), never `all`:
 
 ```
-# with a download (added to the download command)
+# the caption options as first tested, added to the download command (NOT used: see decision 4)
 -i --write-subs|--write-auto-subs --sub-langs <escaped key> --sub-format vtt
 -P subtitle:<work folder> -o subtitle:captions.%(ext)s
 
-# a transcript for an existing item (after a resolve)
+# the transcript job, for every transcript (after a resolve)
 --skip-download --ignore-no-formats-error -i --write-subs|--write-auto-subs --sub-langs <escaped key>
 --sub-format vtt -P subtitle:<work folder> -o subtitle:captions.%(ext)s  (+ the common options, cookies)
 ```
@@ -138,12 +138,18 @@ WARNING: Unable to download video subtitles for 'en': HTTP Error 429: Too Many R
    would compete); `--sub-langs` is the regex-escaped key; `--sub-format vtt`.
 3. Files: `-P subtitle:<work folder> -o subtitle:captions.%(ext)s` → `<work>\captions.<key>.vtt`. The engine reads
    that path; it does not use `requested_subtitles`.
-4. `-i` on every run with captions, so a caption failure never fails a download. The engine finds out from the
-   missing file plus the `WARNING: Unable to download video subtitles …` line (classified like other errors).
-5. The transcript-only job uses `--skip-download --ignore-no-formats-error`, so it works when formats are broken.
+4. **Captions are never fetched in the download's run** (decided by the user after the spike). A download with
+   "transcript" on completes as usual, and then the engine queues the same caption job it runs for past items. This
+   keeps `-i` off downloads (where it could hide other errors) at the cost of one extra yt-dlp run (resolve +
+   caption request) per video. `-i` stays on the caption job, where a caption failure shows as the missing file plus
+   the `WARNING: Unable to download video subtitles …` line (classified like other errors).
+5. The caption job uses `--skip-download --ignore-no-formats-error`, so it works when formats are broken.
 6. Parsing: rolling detection by inline timestamps, the first-line rule above, tags stripped, entities decoded,
    `>>` speaker marks become paragraph breaks.
-7. The `dl` lines of a caption download have an empty `i`; the progress tracker must ignore them (part 2).
+7. The `dl` lines of a caption download have an empty `i`. Since captions are not fetched in the download's run
+   (and the caption job has no progress template), the progress tracker never sees them.
+8. The `.md` labels (`Channel`, `Uploaded`, `Captions`, `## Description`, `## Transcript`) are fixed English,
+   whatever the UI language (decided by the user).
 
 ## Fixtures
 

@@ -166,10 +166,12 @@ public sealed class ItemAdder(
     private async Task<List<AddItemResult>> AddCandidatesAsync(List<Candidate> candidates, AddItemsRequest request, CancellationToken cancellationToken)
     {
         var presetId = request.PresetId;
-        if (presetId is null)
+        var transcript = request.Transcript;
+        if (presetId is null || transcript is null)
         {
             var settings = await settingsStore.LoadAsync(cancellationToken);
-            presetId = presets.Contains(settings.DefaultPresetId) ? settings.DefaultPresetId : presets.Default.Id;
+            presetId ??= presets.Contains(settings.DefaultPresetId) ? settings.DefaultPresetId : presets.Default.Id;
+            transcript ??= settings.SaveTranscript;
         }
 
         var index = await duplicates.LoadAsync(
@@ -205,7 +207,8 @@ public sealed class ItemAdder(
             var metadata = candidate.Metadata
                 ?? (candidate.VideoId is null ? null : new ItemMetadata(Extractor: YouTubeUrls.Extractor, VideoId: candidate.VideoId));
             var added = await queue.AddAsync(
-                new AddItemRequest(candidate.Url!, presetId, request.Folder, request.Force, request.Paused, Metadata: metadata),
+                new AddItemRequest(
+                    candidate.Url!, presetId, request.Folder, request.Force, request.Paused, Metadata: metadata, Transcript: transcript.Value),
                 CancellationToken.None);
             results.Add(new AddItemResult(candidate.Input, AddItemOutcome.Added, added.Id, null, candidate.Playlist));
         }

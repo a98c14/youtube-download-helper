@@ -3,17 +3,26 @@ using System.Threading.Channels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Core.Events;
 using YoutubeDownloadHelper.Core.Persistence;
 
 namespace YoutubeDownloadHelper.Core.Queue;
 
 /// <summary>Everything the queue holds, as of event <see cref="Sequence"/>.</summary>
+/// <param name="Items">The queue, in order.</param>
+/// <param name="Progress">Live progress of the running items.</param>
+/// <param name="Paused">Whether the whole queue is paused.</param>
+/// <param name="Sequence">The event sequence number the snapshot is consistent with.</param>
+/// <param name="Transcripts">
+/// <c>Completed</c> items whose transcript job is queued or running (PLAN.md §5.8), oldest request first.
+/// </param>
 public sealed record QueueSnapshot(
     IReadOnlyList<QueueItem> Items,
     IReadOnlyDictionary<long, ItemProgress> Progress,
     bool Paused,
-    long Sequence);
+    long Sequence,
+    IReadOnlyList<QueueItem> Transcripts);
 
 /// <summary>
 /// The queue actor (PLAN.md §4.3): the only component that mutates items. Commands from the API, job workers,
@@ -29,7 +38,7 @@ public sealed record QueueSnapshot(
 /// job when its item leaves a running state (e.g. paused or removed), which it learns from the event bus.
 /// </para>
 /// </summary>
-public sealed class QueueActor(
+public sealed partial class QueueActor(
     IDbContextFactory<StateDbContext> contextFactory,
     DataPaths paths,
     EventBus bus,
@@ -69,12 +78,15 @@ public sealed class QueueActor(
         _db = await contextFactory.CreateDbContextAsync(cancellationToken);
         _active.AddRange(await _db.LoadActiveAsync(cancellationToken));
 
+        await LoadTranscriptsAsync(cancellationToken);
+
         var changes = new Changes();
         foreach (var item in _active.Where(i => ItemStateMachine.IsRunning(i.State)).ToList())
         {
             Fire(item, ItemTrigger.Interrupt, ItemEventReasons.Interrupted, changes);
         }
 
+        InterruptTranscripts(changes);
         await CommitAsync(changes);
         DeleteOrphanWorkDirs();
 
@@ -88,7 +100,8 @@ public sealed class QueueActor(
                 [.. _active.Select(QueueItem.From)],
                 _progress.ToDictionary(p => p.Key, p => p.Value.Latest),
                 _paused,
-                bus.LastSequence)),
+                bus.LastSequence,
+                TranscriptSnapshot())),
             cancellationToken);
 
     // ---- User commands ------------------------------------------------------------------------------------------
@@ -314,6 +327,12 @@ public sealed class QueueActor(
                     changes.FilesToDelete.Add(file);
                 }
 
+                if (deleteFiles && item.TranscriptPath is { } transcript)
+                {
+                    changes.FilesToDelete.Add(transcript);
+                }
+
+                ForgetTranscript(item);
                 item.FilePath = null;
                 item.RemovedAt = time.GetUtcNow();
                 await CommitAsync(changes);
@@ -339,6 +358,8 @@ public sealed class QueueActor(
                 {
                     Fire(item, ItemTrigger.Interrupt, ItemEventReasons.QueuePaused, changes);
                 }
+
+                InterruptTranscripts(changes);
 
                 await CommitAsync(changes);
                 _paused = true;
@@ -398,6 +419,7 @@ public sealed class QueueActor(
                 item.FilePath = filePath;
                 item.SizeBytes = sizeBytes ?? item.SizeBytes;
                 ClearError(item);
+                QueueTranscriptOnCompletion(item);
             },
             output: output,
             cancellationToken: cancellationToken);
@@ -416,7 +438,11 @@ public sealed class QueueActor(
             itemId,
             ItemTrigger.Skip,
             ItemEventReasons.InArchive,
-            item => ApplyMetadata(item, metadata),
+            item =>
+            {
+                ApplyMetadata(item, metadata);
+                item.TranscriptState = TranscriptState.None;
+            },
             output: output,
             cancellationToken: cancellationToken);
 
@@ -500,8 +526,9 @@ public sealed class QueueActor(
                     }
                 }
 
+                ReleaseWaitingTranscripts(trigger, changes);
                 await CommitAsync(changes);
-                return changes.Updated.Count;
+                return changes.Updated.Count + changes.Changed.Count;
             },
             cancellationToken);
     }
@@ -589,6 +616,8 @@ public sealed class QueueActor(
             Folder = request.Folder,
             Force = request.Force,
             WatcherId = request.WatcherId,
+            Transcript = request.Transcript && !request.Seen,
+            TranscriptState = request.Transcript && !request.Seen ? TranscriptState.Queued : TranscriptState.None,
             State = ItemState.Added,
             Position = request.Seen ? 0 : _active.Count + 1,
         };
@@ -735,7 +764,7 @@ public sealed class QueueActor(
                 _progress.Remove(item.Id);
             }
 
-            if (IsInactive(item.State))
+            if (IsInactive(item.State) && !_transcripts.Contains(item))
             {
                 Db.Entry(item).State = EntityState.Detached;
                 TryDeleteDirectory(paths.WorkDirFor(item.Id));
@@ -774,6 +803,7 @@ public sealed class QueueActor(
         _db = await contextFactory.CreateDbContextAsync();
         _active.Clear();
         _active.AddRange(await _db.LoadActiveAsync());
+        await LoadTranscriptsAsync(CancellationToken.None);
 
         var running = _active.Where(i => ItemStateMachine.IsRunning(i.State)).Select(i => i.Id).ToHashSet();
         foreach (var id in _progress.Keys.Where(id => !running.Contains(id)).ToList())

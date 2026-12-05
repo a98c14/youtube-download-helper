@@ -119,6 +119,52 @@ namespace YoutubeDownloadHelper.Core.Persistence.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("title");
 
+                    b.Property<bool>("Transcript")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("transcript");
+
+                    b.Property<int>("TranscriptAttempt")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("transcript_attempt");
+
+                    b.Property<string>("TranscriptErrorArgsJson")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("transcript_error_args_json");
+
+                    b.Property<string>("TranscriptErrorCategory")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("transcript_error_category");
+
+                    b.Property<string>("TranscriptErrorCode")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("transcript_error_code");
+
+                    b.Property<string>("TranscriptErrorMessage")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("transcript_error_message");
+
+                    b.Property<long?>("TranscriptNextAttemptAt")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("transcript_next_attempt_at");
+
+                    b.Property<string>("TranscriptPath")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("transcript_path");
+
+                    b.Property<long?>("TranscriptQueuedAt")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("transcript_queued_at");
+
+                    b.Property<string>("TranscriptState")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("transcript_state");
+
+                    b.Property<string>("TranscriptWait")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("transcript_wait");
+
                     b.Property<long>("UpdatedAt")
                         .HasColumnType("INTEGER")
                         .HasColumnName("updated_at");
@@ -142,6 +188,9 @@ namespace YoutubeDownloadHelper.Core.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_items");
+
+                    b.HasIndex("TranscriptState")
+                        .HasDatabaseName("ix_items_transcript_state");
 
                     b.HasIndex("WatcherId")
                         .HasDatabaseName("ix_items_watcher_id");
@@ -434,6 +483,10 @@ namespace YoutubeDownloadHelper.Core.Persistence.Migrations
                     b.Property<string>("Title")
                         .HasColumnType("TEXT")
                         .HasColumnName("title");
+
+                    b.Property<bool>("Transcript")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("transcript");
 
                     b.Property<long>("UpdatedAt")
                         .HasColumnType("INTEGER")

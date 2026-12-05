@@ -570,12 +570,12 @@ already runs; `CaptionListing` reads `language`, `subtitles`, `automatic_caption
 - A key's language drops `-orig` and YouTube's track id (`CaptionSelector.LanguageOf`: `tr-KZrcWfPZoKc` → `tr`,
   `es-419` stays).
 
-**Caption options** (`YtDlpCommandBuilder`, snapshot-tested): `-i` · `--write-subs` (manual) **or**
-`--write-auto-subs` (automatic), never both · `--sub-langs <key>` (a full-match regex, so the key is escaped:
-`CaptionTrack.SubLangsPattern`) · `--sub-format vtt` · `-P subtitle:<work folder>` ·
-`-o subtitle:captions.%(ext)s` (`YtDlpTemplates.CaptionOutput`). `-i` is what keeps a caption failure from failing
-the download: without it yt-dlp aborts the video when its subtitle request fails (e.g. 429); with it that is a
-`WARNING: Unable to download video subtitles for '<key>': …` and real errors still give `ERROR:` and exit 1.
+**Caption options** (`YtDlpCommandBuilder.Captions`, snapshot-tested; only in the caption job, never in a download):
+`--skip-download --ignore-no-formats-error -i` · `--write-subs` (manual) **or** `--write-auto-subs` (automatic), never
+both · `--sub-langs <key>` (a full-match regex, so the key is escaped: `CaptionTrack.SubLangsPattern`) ·
+`--sub-format vtt` · `-P subtitle:<work folder>` · `-o subtitle:captions.%(ext)s` (`YtDlpTemplates.CaptionOutput`).
+Under `-i` a failed caption request is only `WARNING: Unable to download video subtitles for '<key>': …` (exit 0);
+real errors still give `ERROR:` and exit 1. The engine turns that warning into an `ERROR:` line for the classifier.
 
 **Files:** the caption lands at `<work folder>\captions.<key>.vtt` (`TranscriptFiles.CaptionPath`); the engine
 reads that path and never `requested_subtitles` (its `filepath` is not where the file ends up). The transcript is
@@ -583,13 +583,11 @@ reads that path and never `requested_subtitles` (its `filepath` is not where the
 UTF-8 without BOM, `\n` line endings; it replaces an existing one. The caption file is deleted after the
 transcript is written (and the work folder with the item's other leftovers, §5.4).
 
-**With a download** (`transcript: true` on the item): the resolve picks the track; no track → transcript
-`NotAvailable` and the download runs without caption options. Otherwise the caption options are added to the
-download. After the `moved` line the engine parses the caption and writes the `.md`; a missing caption file is
-`Failed` with the caption `WARNING:` classified (§5.2), or `NotAvailable` without one. A caption failure never fails
-the download: the item ends `Completed`, and its transcript state says what happened. A failed transcript is not
-retried as part of the download; "Get transcript" (below) does that. The caption download emits `dl` progress lines
-with an empty `i` (before the `plan` line); the progress tracker ignores them.
+**With a download** (`transcript: true` on the item): the download command is **unchanged** (no caption options, no
+`-i`). When the download completes (`Completed`, as always), the engine queues the same caption job as for an existing
+item (below). So a caption failure can never affect the download, and `-i` never hides a download error; the price is
+one extra yt-dlp run (resolve + caption request) per video. A failed transcript is retried by that job's own policy;
+"Get transcript" starts it over.
 
 **For an existing item** (job kind `Transcript`): `POST /items/{id}/transcript` or the batch
 `POST /items/transcript { ids[] }`, for `Completed` items only (also when it already has a transcript: "Get
@@ -604,9 +602,10 @@ is gone, into the folder it was in.
 
 **Transcript state** (per item, in the item DTO and its `item.*` events): `None` (not asked for) · `Queued` ·
 `Fetching` · `Ready` (with the path) · `NotAvailable` (the video has no caption in its language) · `Failed` (with
-`{ code, args, message }`). A download with `transcript: true` goes `None → Queued` when added, `Fetching` while it
-runs, and `Ready` / `NotAvailable` / `Failed` when it completes (a download that fails leaves `Queued`, so a retried
-download still writes it). Crash recovery puts `Fetching` back to `Queued`. `DELETE /items/{id}?deleteFiles=true`
+`{ code, args, message }`). A download with `transcript: true` is `Queued` from when it is added; its caption job
+starts after the download completes (`Fetching`, then `Ready` / `NotAvailable` / `Failed`). A download that fails
+leaves it `Queued`, so a retried download still gets it; a skipped one (archive) goes back to `None`. A job waiting
+after an error stays `Queued` with an internal `transcript_wait` (`Retry` / `Auth` / `ToolFix`) and its error set. Crash recovery puts `Fetching` back to `Queued`. `DELETE /items/{id}?deleteFiles=true`
 deletes the transcript too.
 
 **Settings and options:** setting `saveTranscript` (bool, default off) is the default of `transcript` on
@@ -644,7 +643,7 @@ deletes the transcript too.
 [h:mm:ss] <paragraph>     ← from one hour on
 ```
 
-Missing fields (and an empty description) are left out. Labels are English. A line goes to the last chapter that
+Missing fields (and an empty description) are left out. Labels are fixed English, whatever the UI language (user decision: the engine never writes UI-language text). A line goes to the last chapter that
 starts at or before it (earlier lines to the first). A paragraph ends at a sentence end (`.`, `?`, `!`, `…`) after
 350 characters, at any line after 700 (captions without punctuation), and before a `>>` speaker mark (the mark is
 dropped). The timestamp is the start of the paragraph's first line, truncated to the second.
@@ -693,7 +692,7 @@ document at `/openapi/v1.json` for non-.NET clients (no `servers` entry: the bas
 | `POST /items/{id}/pause` · `/resume` · `/retry` | Item control. `204`; `404` `queue.itemNotFound`; `409` `queue.invalidTransition` |
 | `POST /items/{id}/move` `{to: "top"\|"bottom"\|"before", beforeId?}` | Reorder |
 | `DELETE /items/{id}?deleteFiles=` | Remove → `Removed`; also deletes the downloaded file (and its transcript) when `deleteFiles` |
-| `POST /items/{id}/transcript` · `POST /items/transcript` `{ids[]}` | Fetch a transcript for `Completed` items (§5.8), again if they have one: `202`; `404` `queue.itemNotFound`, `409` `queue.invalidTransition` (the batch is all or nothing). `POST /items` and the watchers take an optional `transcript` (default: the `saveTranscript` setting) |
+| `POST /items/{id}/transcript` · `POST /items/transcript` `{ids[]}` | Fetch a transcript for `Completed` items (§5.8), again if they have one: `202`, or `204` when nothing was queued (no ids, or all already `Fetching`); `400` without `ids`; `404` `queue.itemNotFound`, `409` `queue.invalidTransition` (the batch is all or nothing). `POST /items` and the watchers take an optional `transcript` (default: the `saveTranscript` setting) |
 | `POST /queue/pause` · `/queue/resume` | Global control |
 | `GET/POST /watchers` · `GET/PATCH/DELETE /watchers/{id}` · `POST /watchers/{id}/check` | Watchers (§5.5). `POST` takes `{ url, include?, presetId?, folderOverride?, intervalMinutes?, enabled?, backfill?, backfillCount? }` and answers `201` with the watcher; `422` with the yt-dlp error or `watcher.notChannelOrPlaylist`, `409` `watcher.alreadyWatched`, `503` `resolve.toolsMissing`. `PATCH` changes `include`, `presetId`, `folderOverride` (empty clears it), `intervalMinutes`, `enabled`, all or nothing. `DELETE` answers `204` (its items stay); `check` answers `202` (`watcher.checked` follows). Unknown ids are `404` `watcher.notFound` |
 | `GET /auth` · `PUT /auth/cookies` · `DELETE /auth/cookies` · `POST /auth/verify` | Auth (status, import, log out, verify). `PUT` takes `{ cookies: [{ domain, path, name, value, secure, httpOnly, expires }] }` (the login window; a leading dot on the domain makes a domain cookie) or `{ netscape }` (a cookies.txt), exactly one; answers `{ auth, stored, skippedLines }`, `422` `auth.noYouTubeCookies` when nothing is on `youtube.com`. `DELETE` answers `204`. `verify` answers `{ auth, recovering }` (§5.7) |
@@ -966,7 +965,8 @@ indexes.
 Tables: `items` (url, extractor, video_id, title, channel, upload_date, availability, preset_id, folder,
 state, position, attempt, next_attempt_at, error_category, error_message, file_path, size, removed_at,
 watcher_id?, account_id, transcript, transcript_state, transcript_path, transcript_attempt,
-transcript_next_attempt_at, transcript_error_code/args/message (§5.8)) · `item_events` (transitions; the event that
+transcript_queued_at, transcript_wait, transcript_next_attempt_at, transcript_error_category/code/args/message
+(§5.8)) · `item_events` (transitions; the event that
 ends a yt-dlp run also has its exit code and last 200 output lines) · `watchers` (… transcript) · `settings` (key →
 JSON) · `tools` (tool, current,
 previous, channel, last_check) · `schema_info`. The download archive is a query over `items` (§5.4), not a

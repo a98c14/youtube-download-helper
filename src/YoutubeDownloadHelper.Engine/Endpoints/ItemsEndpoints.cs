@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using YoutubeDownloadHelper.Contracts;
 using YoutubeDownloadHelper.Contracts.Messages;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Core.Persistence;
 using YoutubeDownloadHelper.Core.Queue;
 using YoutubeDownloadHelper.Engine.Hosting;
@@ -35,7 +36,7 @@ public static class ItemsEndpoints
             .WithSummary("An item in the queue or in history, with its transitions, its yt-dlp runs and their output.");
         items.MapDelete(ApiRoutes.Item, RemoveAsync)
             .WithName("removeItem")
-            .WithSummary("Removes an item from the queue or history. With deleteFiles=true its downloaded file is deleted too.");
+            .WithSummary("Removes an item from the queue or history. With deleteFiles=true its downloaded file (and transcript) is deleted too.");
         items.MapPost(ApiRoutes.ItemPause, (long id, QueueActor queue, CancellationToken ct) => RunAsync(queue.PauseAsync(id, ct)))
             .WithName("pauseItem")
             .WithSummary("Pauses an item; a running download stops and keeps its partial files.");
@@ -48,6 +49,14 @@ public static class ItemsEndpoints
         items.MapPost(ApiRoutes.ItemMove, MoveAsync)
             .WithName("moveItem")
             .WithSummary("Moves an item to the top, the bottom, or before another item.");
+        items.MapPost(ApiRoutes.ItemsTranscript, RequestTranscriptsAsync)
+            .WithName("getTranscripts")
+            .WithSummary("Fetches a transcript for completed items (again if they have one), all or nothing.")
+            .WithDescription("202 when a transcript job was queued; 204 when there was nothing to do (no ids, or all being fetched).");
+        items.MapPost(ApiRoutes.ItemTranscript, (long id, QueueActor queue, CancellationToken ct) => TranscriptsAsync([id], queue, ct))
+            .WithName("getTranscript")
+            .WithSummary("Fetches a transcript for a completed item (again if it has one).")
+            .WithDescription("202 when the transcript job was queued; 204 when it is already being fetched.");
         return endpoints;
     }
 
@@ -57,6 +66,36 @@ public static class ItemsEndpoints
         var result = await command;
         return result.Rejection switch
         {
+            null => TypedResults.NoContent(),
+            { Code: QueueCodes.ItemNotFound } rejection => TypedResults.NotFound(rejection),
+            var rejection => TypedResults.Conflict(rejection),
+        };
+    }
+
+    private static Task<Results<Accepted, NoContent, BadRequest<EngineMessage>, NotFound<EngineMessage>, Conflict<EngineMessage>>> RequestTranscriptsAsync(
+        TranscriptRequest request,
+        QueueActor queue,
+        CancellationToken cancellationToken)
+    {
+        if (request.Ids is null)
+        {
+            return Task.FromResult<Results<Accepted, NoContent, BadRequest<EngineMessage>, NotFound<EngineMessage>, Conflict<EngineMessage>>>(
+                TypedResults.BadRequest(ApiErrors.InvalidParameter("ids", "The item ids are missing.")));
+        }
+
+        return TranscriptsAsync(request.Ids, queue, cancellationToken);
+    }
+
+    /// <summary>202 when a transcript job was queued, 204 when there was nothing to do; 404 and 409 as for the other item commands.</summary>
+    private static async Task<Results<Accepted, NoContent, BadRequest<EngineMessage>, NotFound<EngineMessage>, Conflict<EngineMessage>>> TranscriptsAsync(
+        IReadOnlyCollection<long> ids,
+        QueueActor queue,
+        CancellationToken cancellationToken)
+    {
+        var (result, queued) = await queue.RequestTranscriptsAsync(ids, cancellationToken);
+        return result.Rejection switch
+        {
+            null when queued > 0 => TypedResults.Accepted((string?)null),
             null => TypedResults.NoContent(),
             { Code: QueueCodes.ItemNotFound } rejection => TypedResults.NotFound(rejection),
             var rejection => TypedResults.Conflict(rejection),

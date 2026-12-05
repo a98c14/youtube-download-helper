@@ -18,7 +18,7 @@ internal sealed class FakeOptions
         ["--sleep-interval"] = 1, ["--max-sleep-interval"] = 1, ["--sleep-requests"] = 1,
         ["--extractor-args"] = 1, ["--user-agent"] = 1, ["--referer"] = 1, ["--add-header"] = 1,
         ["--proxy"] = 1, ["--download-archive"] = 1, ["--exec"] = 1, ["--postprocessor-args"] = 1,
-        ["--ppa"] = 1, ["--cookies-from-browser"] = 1, ["--parse-metadata"] = 1, ["--sub-langs"] = 1,
+        ["--ppa"] = 1, ["--cookies-from-browser"] = 1, ["--parse-metadata"] = 1, ["--sub-langs"] = 1, ["--sub-format"] = 1,
         ["--convert-thumbnails"] = 1, ["--concurrent-fragments"] = 1, ["-N"] = 1, ["--print-to-file"] = 2,
         ["--replace-in-metadata"] = 3, ["--output-na-placeholder"] = 1, ["--config-locations"] = 1,
         ["--batch-file"] = 1, ["-a"] = 1, ["--username"] = 1, ["-u"] = 1, ["--password"] = 1, ["-p"] = 1,
@@ -99,6 +99,27 @@ internal sealed class FakeOptions
 
     /// <summary>Without <c>--progress</c>, a quiet run shows no progress at all (spike #33).</summary>
     public bool ShowProgress => !Has("--no-progress") && (Has("--progress") || !Quiet);
+
+    public bool SkipDownload => Has("--skip-download");
+
+    public bool IgnoreErrors => Has("-i", "--ignore-errors");
+
+    /// <summary><c>--write-subs</c>: manual captions.</summary>
+    public bool WriteSubs => Has("--write-subs", "--write-srt");
+
+    /// <summary><c>--write-auto-subs</c>: automatic captions.</summary>
+    public bool WriteAutoSubs => Has("--write-auto-subs", "--write-automatic-subs");
+
+    /// <summary><c>--sub-langs</c>: comma-separated regular expressions that must match a whole track key; <c>en.*</c> by default.</summary>
+    public IReadOnlyList<string> SubLangs => (Last("--sub-langs") ?? "en.*").Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>The <c>-o subtitle:</c> template, else the default output template.</summary>
+    public string? SubtitleTemplate =>
+        All("-o", "--output").Where(v => v.StartsWith("subtitle:", StringComparison.Ordinal)).Select(v => v["subtitle:".Length..]).LastOrDefault()
+        ?? OutputTemplate;
+
+    /// <summary>The <c>-P subtitle:</c> folder.</summary>
+    public string? SubtitlePath => PathOf("subtitle");
 
     public string? DownloadTemplate => Template("download");
 

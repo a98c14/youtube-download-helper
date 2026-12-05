@@ -1,0 +1,27 @@
+C:\Users\Kullanıcı İ\AppData\Local\YoutubeDownloadHelperData\tools\yt-dlp\yt-dlp.exe
+  --ignore-config
+  --encoding
+  utf-8
+  --cache-dir
+  C:\Users\Kullanıcı İ\AppData\Local\YoutubeDownloadHelperData\cache\yt-dlp
+  --ffmpeg-location
+  C:\Users\Kullanıcı İ\AppData\Local\YoutubeDownloadHelperData\tools\ffmpeg\ffmpeg.exe
+  --js-runtimes
+  deno:C:\Users\Kullanıcı İ\AppData\Local\YoutubeDownloadHelperData\tools\deno\deno.exe
+  --cookies
+  C:\Users\Kullanıcı İ\AppData\Local\YoutubeDownloadHelperData\work\42\cookies.txt
+  --no-playlist
+  --skip-download
+  --ignore-no-formats-error
+  -i
+  --write-subs
+  --sub-langs
+  tr-KZrcWfPZoKc
+  --sub-format
+  vtt
+  -P
+  subtitle:C:\Users\Kullanıcı İ\AppData\Local\YoutubeDownloadHelperData\work\42
+  -o
+  subtitle:captions.%(ext)s
+  --
+  https://www.youtube.com/watch?v=jNQXAC9IVRw

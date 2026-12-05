@@ -6,7 +6,8 @@ namespace YoutubeDownloadHelper.Core.Queue;
 /// <summary>
 /// A new item. <paramref name="Metadata"/> is what <c>/resolve</c> already knows, if anything. With
 /// <paramref name="Seen"/> it is only a watcher's marker (<see cref="Contracts.Queue.ItemState.Seen"/>): never queued, so
-/// the video is not queued later (PLAN.md §5.5).
+/// the video is not queued later (PLAN.md §5.5). With <paramref name="Transcript"/> a transcript is queued when the
+/// download completes (PLAN.md §5.8).
 /// </summary>
 public sealed record AddItemRequest(
     string Url,
@@ -16,7 +17,8 @@ public sealed record AddItemRequest(
     bool Paused = false,
     long? WatcherId = null,
     ItemMetadata? Metadata = null,
-    bool Seen = false);
+    bool Seen = false,
+    bool Transcript = false);
 
 /// <summary>
 /// A video as the download archive and the watchers key it (PLAN.md §5.4): yt-dlp's extractor key, lowercase, and the

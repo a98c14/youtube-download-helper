@@ -25,46 +25,83 @@ Work in progress on `feature/transcripts`, in three parts. The last part deletes
 - Tests: `tests/YoutubeDownloadHelper.Core.Tests/Transcripts/` (fixtures in `Fixtures/`, approval snapshots in
   `Snapshots/`). Whole Core suite: 721 passed, also under `tr-TR`.
 
-## Part 2: engine path, job kind, persistence, API, FakeYtDlp
+## User decisions after part 1
 
-What the spike settled for the command builder (exact strings):
+- **Captions are never fetched in the download's run.** The download command is unchanged (no caption options, no
+  `-i`). A download with `transcript: true` completes as usual, then the engine queues the same `Transcript` job used
+  for past items. Reason: keeps `-i` off downloads; costs one extra yt-dlp run per video. PLAN.md §5.8 and the spike
+  doc (decisions 4, 7, 8) say so. The issue's "download with a transcript" command snapshot is replaced by the
+  `Captions_*` snapshots plus `A_download_never_has_caption_options` (the PR must say this).
+- `.md` labels stay fixed English (PLAN.md §5.8).
 
-- Download with a transcript: append to `Download(...)`:
-  `-i`, `track.WriteOption`, `--sub-langs`, `track.SubLangsPattern`, `--sub-format`, `vtt`,
-  `-P`, `subtitle:` + `paths.WorkDirFor(itemId)`, `-o`, `subtitle:` + `YtDlpTemplates.CaptionOutput`.
-  Only when a track was selected; no track → no caption options, transcript `NotAvailable`.
-  `-i` is required: without it a caption error (429) aborts the whole video. With it real errors still print
-  `ERROR:` and exit 1 (verified for "video unavailable" and "Requested format is not available").
-- Transcript job (`--skip-download`): common options + cookies, `--no-playlist`, `--skip-download`,
-  `--ignore-no-formats-error`, the same caption options, `--` URL. No `-f`/preset arguments needed. Run a
-  resolve first (`Resolve(url, cookies)`) to get the `TranscriptInfo` and the track.
-- Do not parse `requested_subtitles` (its `filepath` is wrong). The caption file is
-  `TranscriptFiles.CaptionPath(work, track.Key)`; missing = failed/not available. `after_move` does **not** fire with
-  `--skip-download` (only `after_video`), so no `moved` line in the transcript job; use the exit code + file.
-- A caption failure under `-i` shows only as `WARNING: Unable to download video subtitles for '<key>': HTTP Error
-  429: Too Many Requests` (exit 0). Feed it to the classifier to decide `Failed` vs retry (the pattern for "HTTP
-  Error 429" should already classify as transient; check that a `WARNING:` line is considered).
-- **Progress:** the caption download emits `dl` lines with `"i":{}` before `plan`. Check `ProgressTracker` ignores
-  them (otherwise the row may flash "Downloading 100%" before the real download).
-- yt-dlp with `--print` is quiet: "There are no subtitles for the requested languages" is not printed.
+## Part 2 (WIP, paused): job kind, persistence, API, FakeYtDlp
 
-Still to design/build (per PLAN §5.8, §6.2, §8):
+State: `dotnet build -c Release` succeeds (warnings as errors). Core 736 tests passed plus the new watcher test
+(17/17 in `WatcherPollerTests`); Engine 155 passed (OpenAPI snapshot updated); **Client: 1 new test fails** (below).
+ArchTests and the `tr-TR` runs were not done.
 
-- Contracts: `TranscriptState` (`None | Queued | Fetching | Ready | NotAvailable | Failed`), optional
-  `transcript`, `transcriptState`, `transcriptPath`, `transcriptError { code, args, message }` on the item DTO;
-  `transcript` on add-items and watcher create/patch requests and on the watcher DTO; `saveTranscript` in settings
-  DTO; route constants for `POST /items/{id}/transcript` and `POST /items/transcript` (body `{ ids[] }`).
-- Persistence: `items` columns (transcript flag, state, path, attempt, next attempt, error code/args/message),
-  `watchers.transcript`, setting `saveTranscript` (default off, not stored unless changed). Regenerate `Initial`.
-- Scheduler: transcript job kind, same 2 slots and queue blocks, after waiting downloads, own retry counter and
-  backoff; crash recovery `Fetching` → `Queued`. Item `state` stays `Completed`.
-- Download completion: after `moved`, parse the caption, write the `.md` with `TranscriptFiles.Encoding`, delete
-  the caption file; never fail the item for it.
-- `DELETE /items/{id}?deleteFiles=true` deletes the transcript.
-- FakeYtDlp scenarios: manual VTT (plain), rolling automatic VTT (copy from the fixtures), no captions,
-  `--skip-download`, caption 429 warning (exit 0, no file). The fake must honour `-P subtitle:` / `-o subtitle:`.
-- Command builder snapshot tests: a download with a transcript, the `--skip-download` caption job.
-- A Core `AddTranscripts()` extension when something needs DI (the Core types are static/pure today).
+### Done
+
+- **Contracts:** `Transcripts/TranscriptState.cs` (`None|Queued|Fetching|Ready|NotAvailable|Failed`),
+  `Transcripts/TranscriptDtos.cs` (`TranscriptRequest(Ids)`, `TranscriptCodes.WriteFailed|NoFile`). Optional fields
+  at the end of existing records: `ItemInfo.Transcript`, `.TranscriptState`, `.TranscriptPath` (only while Ready),
+  `.TranscriptError` (`EngineMessage`: why Failed, or why a Queued job waits); `AddItemsRequest.Transcript` (bool?,
+  default = setting); `CreateWatcherRequest.Transcript` (bool?, default = setting), `WatcherPatch.Transcript`,
+  `WatcherInfo.Transcript`; `SettingsInfo.SaveTranscript` / `SettingsPatch.SaveTranscript` (setting key
+  `saveTranscript`, default off). Routes `ApiRoutes.ItemTranscript` (`/items/{id}/transcript`) and
+  `ApiRoutes.ItemsTranscript` (`/items/transcript`).
+- **Persistence:** `items`: `transcript`, `transcript_state`, `transcript_path`, `transcript_queued_at`,
+  `transcript_attempt`, `transcript_wait` (`Core/Transcripts/TranscriptWait`: None/Retry/Auth/ToolFix),
+  `transcript_next_attempt_at`, `transcript_error_category/code/args_json/message`, index on `transcript_state`;
+  `watchers.transcript`; `EngineSettings.SaveTranscript`. `Initial` migration regenerated.
+- **Queue actor** (`Core/Queue/QueueActor.Transcripts.cs`): tracks Completed items with a Queued/Fetching transcript
+  (`QueueSnapshot.Transcripts`, oldest request first); `RequestTranscriptsAsync(ids)` (all or nothing, 404/409;
+  Fetching ones left alone, others re-queued with attempt 0), `StartTranscriptAsync`, `CompleteTranscriptAsync`,
+  `FailTranscriptAsync`, `InterruptTranscriptAsync`, `TranscriptRetryDueAsync`. Hooks: add with `Transcript` →
+  `Queued`; `CompleteAsync` starts tracking it; `SkipAsync` → `None`; crash recovery and Pause all put `Fetching`
+  back to `Queued`; `ReleaseWaitingAsync` releases Auth/ToolFix waits; `RemoveAsync(deleteFiles)` deletes the `.md`.
+  Transcript changes publish `ItemUpdatedEvent` without a state change (so `item.updated` on SSE) and never touch
+  `updated_at` (history order).
+- **Scheduler** (`Core/Scheduling/Scheduler.Transcripts.cs`): same slots, blocks and YouTube start spacing; starts
+  only when no Queued download is left without a slot; resolve → `CaptionSelector` (no track = `NotAvailable`) →
+  `YtDlpCommandBuilder.Captions(itemId, url, track, cookies)` → `.md` via `TranscriptMarkdown` at
+  `TranscriptFiles.PathFor(file_path)` (folder created if the video is gone) → caption file and work folder deleted.
+  Missing caption file + `WARNING: Unable to download video subtitles` → that line classified as `ERROR:` (429 →
+  transient retry); no warning → `NotAvailable`. Normal classifier/`RetryPolicy` with `transcript_attempt`; an
+  unexpected exception fails the transcript (`error.unknown`). Job stop rule per kind. Log:
+  `logs\jobs\<id>-transcript-<attempt>.log`.
+- **Engine:** `POST /items/{id}/transcript`, `POST /items/transcript` (`202` queued, `204` nothing queued, `400`
+  without ids, `404`, `409`); `transcript` defaults from the setting in `ItemAdder` and watchers POST; settings and
+  watcher PATCH; `ApiMapper` fills the new fields.
+- **Client:** `EngineClient.GetTranscriptAsync(id)`, `GetTranscriptsAsync(ids)`; everything else through the DTO
+  fields above. `EngineStore` needed no change (`item.updated` of a history item already upserts it in `History`).
+- **FakeYtDlp:** URL params `captions=manual|auto|429|none` (default none; manual = manual `en` + automatic
+  `en-orig`/`de`; auto = automatic only; 429 = every caption request fails), `captionsfile=<path>` (its content
+  overrides `captions`, read per run), `language`, `description`. Honours `--write-subs`/`--write-auto-subs`,
+  `--sub-langs` (full-match regexes), `--sub-format`, `-P subtitle:`, `-o subtitle:`, `--skip-download`, `-i` (429 =
+  `WARNING:` exit 0; without `-i` `ERROR:` exit 1). Writes part 1's fixtures, embedded (`WithCulture="false"`).
+- **Tests:** Core `Scheduling/TranscriptJobTests.cs` (12, all pass), `Runner/YtDlpCommandBuilderTests` (`Captions_*`
+  snapshots, `A_download_never_has_caption_options`), `Watchers/WatcherPollerTests` (flag stored/editable/applied);
+  Engine `Endpoints/TranscriptEndpointTests.cs` (SSE states, codes, setting default) and
+  `WatchersEndpointTests.The_transcript_flag_defaults_to_the_setting_and_can_be_changed`; Client
+  `EngineClientTests.Transcripts_can_be_asked_for_with_a_download_and_for_completed_items` (failing).
+
+### Still TODO in part 2
+
+1. Fix the failing Client test (times out after 30 s, TaskCanceled; not investigated). Check that the Client.Tests
+   output has the rebuilt FakeYtDlp and what states the items reach.
+2. Run ArchTests, the full Core/Engine/Client suites, and Core/Engine/Client under `--culture tr-TR`.
+3. FakeYtDlp `README.md`: document `captions`, `captionsfile`, `language`, `description`, `--skip-download` and the
+   subtitle options.
+4. PR notes: replaced "download with a transcript" snapshot; the `204` rule; no new seams.
+
+### Driving transcript states with `scripts/Start-DevApp.ps1` (part 3 screenshots)
+
+Add with "transcript" on, or "Get transcript" on a completed item, with URLs such as
+`https://fake.test/success?id=shot0000001&captions=auto` (Ready, rolling automatic), `…&captions=manual` (Ready,
+manual), `…&captions=none` (NotAvailable), `…&captions=429` (Queued with the rate-limit error during the backoff,
+Failed after 30 s → 2 m → 10 m → 30 m). `captionsfile=<path>` switches the mode between runs. Real
+`youtube.com/watch?v=` URLs map to `success` without captions (NotAvailable).
 
 ## Part 3: UI
 
@@ -76,8 +113,7 @@ Strings in both `.resx`. App tests under `tr-TR`. Screenshots under `docs/screen
 
 ## Open risks / questions for the user
 
-- Header labels in the `.md` are English (`Channel`, `Uploaded`, `Captions`, `## Description`, `## Transcript`),
-  whatever the UI language. Localizing them would make the engine write UI-language text.
+- Header labels in the `.md` are English whatever the UI language: decided by the user (kept).
 - A manual track in a language other than the original is not used (e.g. a Turkish video with only English manual
   captions and no `tr-orig` → `NotAvailable`).
 - Without `language`, no original-audio mark and several `-orig` tracks, the selection gives up (`NotAvailable`).
@@ -87,8 +123,11 @@ Strings in both `.resx`. App tests under `tr-TR`. Screenshots under `docs/screen
 
 ## Manual checks for the final PR
 
-- A public video with manual captions, one with automatic only, a Turkish one: `.md` next to the video, no
-  `captions.*.vtt` left in the work folder.
+- A public video with manual captions, one with automatic only, a Turkish one, with "transcript" on: the download
+  completes first, then the transcript job (Fetching, Ready); `.md` next to the video, no `captions.*.vtt` left; the
+  download's job log has no caption options.
+- The caption job relies on the spike's `-i` behaviour with `--skip-download` (429 = warning, exit 0): confirm once
+  on a real 429 if one shows up.
 - A members-only video with login, transcript on (then "Get transcript again"); and logged out → transcript `Failed`
   (auth).
 - Captions with cookies on a public video: look for PO-token warnings in the job log.

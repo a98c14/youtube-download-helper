@@ -19,9 +19,13 @@ public sealed record QueueResult(EngineMessage? Rejection)
             $"Item {itemId.ToString(CultureInfo.InvariantCulture)} is not in the queue."));
 
     internal static QueueResult InvalidTransition(long itemId, ItemState state, ItemTrigger trigger) =>
+        InvalidTransition(itemId, state, trigger.ToString());
+
+    /// <summary>The same rejection for a command that is not a state machine trigger (e.g. <c>GetTranscript</c>).</summary>
+    internal static QueueResult InvalidTransition(long itemId, ItemState state, string trigger) =>
         new(new EngineMessage(
             QueueCodes.InvalidTransition,
-            Args(("itemId", itemId.ToString(CultureInfo.InvariantCulture)), ("state", state.ToString()), ("trigger", trigger.ToString())),
+            Args(("itemId", itemId.ToString(CultureInfo.InvariantCulture)), ("state", state.ToString()), ("trigger", trigger)),
             $"Item {itemId.ToString(CultureInfo.InvariantCulture)} cannot {trigger} while {state}."));
 
     internal static QueueResult NotRunning(long itemId, ItemState state) =>

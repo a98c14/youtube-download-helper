@@ -13,6 +13,7 @@ using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Resolve;
 using YoutubeDownloadHelper.Contracts.Settings;
 using YoutubeDownloadHelper.Contracts.Tools;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using YoutubeDownloadHelper.Contracts.Watchers;
 
 namespace YoutubeDownloadHelper.Client;
@@ -139,7 +140,21 @@ public sealed class EngineClient : IDisposable
         return SendAsync(HttpMethod.Post, ApiRoutes.ItemPath(ApiRoutes.ItemMove, id), request, cancellationToken);
     }
 
-    /// <summary><c>DELETE /items/{id}</c>: removes the item; with <paramref name="deleteFiles"/> its downloaded file too.</summary>
+    /// <summary>
+    /// <c>POST /items/{id}/transcript</c>: fetches a transcript for a <c>Completed</c> item, again if it has one
+    /// (PLAN.md §5.8). The item's <c>transcriptState</c> follows in <c>item.updated</c> events.
+    /// </summary>
+    public Task GetTranscriptAsync(long id, CancellationToken cancellationToken = default) =>
+        SendAsync(HttpMethod.Post, ApiRoutes.ItemPath(ApiRoutes.ItemTranscript, id), null, cancellationToken);
+
+    /// <summary><c>POST /items/transcript</c>: <see cref="GetTranscriptAsync"/> for several items, all or nothing.</summary>
+    public Task GetTranscriptsAsync(IReadOnlyList<long> ids, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        return SendAsync(HttpMethod.Post, ApiRoutes.ItemsTranscript, new TranscriptRequest(ids), cancellationToken);
+    }
+
+    /// <summary><c>DELETE /items/{id}</c>: removes the item; with <paramref name="deleteFiles"/> its downloaded file (and transcript) too.</summary>
     public Task RemoveItemAsync(long id, bool deleteFiles = false, CancellationToken cancellationToken = default)
     {
         var query = new QueryBuilder().Add("deleteFiles", deleteFiles ? "true" : null);

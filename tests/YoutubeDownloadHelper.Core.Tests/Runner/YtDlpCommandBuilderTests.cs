@@ -7,6 +7,7 @@ using YoutubeDownloadHelper.Core.Persistence;
 using YoutubeDownloadHelper.Core.Presets;
 using YoutubeDownloadHelper.Core.Runner;
 using YoutubeDownloadHelper.Core.Tools;
+using YoutubeDownloadHelper.Core.Transcripts;
 using YoutubeDownloadHelper.Tests.Shared;
 
 namespace YoutubeDownloadHelper.Core.Tests.Runner;
@@ -57,6 +58,25 @@ public sealed class YtDlpCommandBuilderTests
             AppendVideoId = true,
             FolderOverride = @"D:\Arşiv\Podcast İ",
         }));
+
+    /// <summary>
+    /// A transcript is fetched by its own job after the download (PLAN.md §5.8), so the download command never has
+    /// caption options: <see cref="DownloadRequest"/> has nothing that could add them.
+    /// </summary>
+    [Fact]
+    public void A_download_never_has_caption_options()
+    {
+        var args = Builder.Download(Request(PresetIds.Best) with { CookiesFile = CookiesFile }).Arguments;
+        Assert.DoesNotContain(args, a => a.Contains("sub", StringComparison.Ordinal) || a == "-i" || a == "--skip-download");
+    }
+
+    [Fact]
+    public void Captions_automatic_track() =>
+        Snapshot(Builder.Captions(42, Url, new CaptionTrack("en-orig", CaptionKind.Automatic, "en")));
+
+    [Fact]
+    public void Captions_manual_track_with_cookies() =>
+        Snapshot(Builder.Captions(42, Url, new CaptionTrack("tr-KZrcWfPZoKc", CaptionKind.Manual, "tr"), CookiesFile));
 
     [Fact]
     public void Resolve() => Snapshot(Builder.Resolve(Url));
@@ -160,6 +180,7 @@ public sealed class YtDlpCommandBuilderTests
         builder.Resolve(Request(PresetIds.P1080) with { ItemId = -1, CookiesFile = CookiesFile, AppendVideoId = true }),
         builder.FlatListing(Url, 1_000_000, CookiesFile),
         builder.VerifyAuth(CookiesFile),
+        builder.Captions(-1_234_567, Url, new CaptionTrack("tr-İ", CaptionKind.Automatic, "tr"), CookiesFile),
     ];
 
     private static string AllCommands() => string.Join("\n---\n", AllCommandsIn(Builder).Select(Render));
