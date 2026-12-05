@@ -6,9 +6,12 @@
     The development test build: real yt-dlp, ffmpeg and deno, real login, real downloads, without touching the installed
     app. Every run publishes to the same place, so this one script is how a development build is tried by hand:
 
-    - Build:       artifacts/test-build/app (YoutubeDownloadHelper.exe) and artifacts/test-build/engine
+    - Build:       artifacts/test-build/bin/app (YoutubeDownloadHelper.exe) and artifacts/test-build/bin/engine
                    (YoutubeDownloadHelper.Engine.exe), Release, framework-dependent. The app is started with --engine
                    pointing at the engine, because a development build does not have the two side by side.
+    - Shortcut:    artifacts/test-build/Youtube İndirgeç (test).lnk opens the build again with the same arguments.
+                   Never start bin\app\YoutubeDownloadHelper.exe directly: it would look for the engine next to itself
+                   and use the installed app's data folder.
     - Data folder: %LOCALAPPDATA%\YoutubeDownloadHelperTestData (tools, login, settings, queue, logs). Not the
                    installed app's YoutubeDownloadHelperData: until the first release the single Initial migration is
                    regenerated in place, and an older state.db would be missing the new columns. The mutexes are per
@@ -35,8 +38,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $buildRoot = Join-Path $repo 'artifacts/test-build'
-$appDir = Join-Path $buildRoot 'app'
-$engineDir = Join-Path $buildRoot 'engine'
+$appDir = Join-Path $buildRoot 'bin/app'
+$engineDir = Join-Path $buildRoot 'bin/engine'
+# "Youtube İndirgeç (test)", escaped so the file's encoding can't break it.
+$shortcut = Join-Path $buildRoot "Youtube $([char]0x130)ndirge$([char]0xE7) (test).lnk"
 $app = Join-Path $appDir 'YoutubeDownloadHelper.exe'
 $engine = Join-Path $engineDir 'YoutubeDownloadHelper.Engine.exe'
 
@@ -54,13 +59,25 @@ if ($running) {
     $running | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
 }
 
+# A process that was just stopped can hold its files for a moment.
+function Remove-Folder([string] $path) {
+    for ($try = 1; Test-Path $path; $try++) {
+        try { Remove-Item $path -Recurse -Force -ErrorAction Stop }
+        catch { if ($try -ge 20) { throw } Start-Sleep -Milliseconds 500 }
+    }
+}
+
 if (-not $NoBuild) {
     $projects = @{
         $appDir    = 'src/YoutubeDownloadHelper.App/YoutubeDownloadHelper.App.csproj'
         $engineDir = 'src/YoutubeDownloadHelper.Engine/YoutubeDownloadHelper.Engine.csproj'
     }
+    # The earlier layout (app/ and engine/ at the top) had exes that started without --engine/--data-root.
+    foreach ($old in 'app', 'engine') {
+        Remove-Folder (Join-Path $buildRoot $old)
+    }
     foreach ($out in $projects.Keys) {
-        if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+        Remove-Folder $out
         dotnet publish (Join-Path $repo $projects[$out]) -c Release -o $out --nologo -v quiet
         if ($LASTEXITCODE -ne 0) { throw "Publishing $($projects[$out]) failed (exit code $LASTEXITCODE)." }
     }
@@ -93,11 +110,26 @@ if ((Test-Path $stateDb) -and $previousHash -ne $schemaHash) {
 }
 Set-Content $hashFile $schemaHash -NoNewline
 
+# The exes alone would start on the installed app's data folder and look for the engine next to the app. The shortcut
+# carries both arguments, so the test build can be opened again (or pinned) without this script.
+$appArgs = "--data-root `"$DataRoot`" --engine `"$engine`""
+# WScript.Shell saves through the ANSI code page (İ would become I), so save under an ASCII name and rename.
+Get-ChildItem $buildRoot -Filter '*.lnk' | Remove-Item -Force
+$asciiShortcut = Join-Path $buildRoot 'test-build.lnk'
+$link = (New-Object -ComObject WScript.Shell).CreateShortcut($asciiShortcut)
+$link.TargetPath = $app
+$link.Arguments = $appArgs
+$link.WorkingDirectory = $appDir
+$link.IconLocation = "$app,0"
+$link.Description = 'Development test build (test data folder)'
+$link.Save()
+Move-Item $asciiShortcut $shortcut -Force
+
 $commit = git -C $repo rev-parse --short HEAD
 $branch = git -C $repo rev-parse --abbrev-ref HEAD
 $dirty = if (git -C $repo status --porcelain) { ' + uncommitted changes' } else { '' }
 Write-Host "Test build of $branch @ $commit$dirty"
-Write-Host "  app:    $app"
-Write-Host "  data:   $DataRoot (logs in $DataRoot\logs)"
+Write-Host "  open again: $shortcut (not the exe in bin\)"
+Write-Host "  data:       $DataRoot (logs in $DataRoot\logs)"
 
-Start-Process -FilePath $app -ArgumentList '--data-root', "`"$DataRoot`"", '--engine', "`"$engine`""
+Start-Process -FilePath $app -ArgumentList $appArgs -WorkingDirectory $appDir
