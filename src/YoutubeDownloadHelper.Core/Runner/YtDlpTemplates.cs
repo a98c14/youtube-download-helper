@@ -28,6 +28,12 @@ public static class YtDlpTemplates
     /// <summary><see cref="Output"/> with <c> [&lt;videoId&gt;]</c>, for a name that already exists.</summary>
     public const string OutputWithVideoId = @"%(channel)s\%(upload_date>%Y-%m-%d)s - %(title)s [%(id)s].%(ext)s";
 
+    /// <summary>
+    /// The caption file's name, for <c>-o subtitle:</c> with <c>-P subtitle:&lt;work folder&gt;</c>: yt-dlp inserts the
+    /// track key, giving <c>captions.&lt;key&gt;.vtt</c> (spike #114, <c>Transcripts.TranscriptFiles.CaptionPath</c>).
+    /// </summary>
+    public const string CaptionOutput = "captions.%(ext)s";
+
     /// <summary>The feed the auth verification fetches (PLAN.md §5.7); it only lists entries when logged in.</summary>
     public const string SubscriptionsFeedUrl = "https://www.youtube.com/feed/subscriptions";
 }

@@ -23,6 +23,8 @@
     <Compile Include="..\Shared\FakeToolFeed.cs" Link="Shared\FakeToolFeed.cs" />
     <!-- yt-dlp output samples for the error classifier; see fixtures.json for where each came from. -->
     <None Include="Errors\Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Real caption tracks and resolve JSON from spike #114 (docs/spikes/transcripts.md); each notes its source. -->
+    <None Include="Transcripts\Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- Spike #33's raw yt-dlp captures, for the progress parser. -->
     <None Include="..\..\docs\spikes\samples\*.txt" LinkBase="Runner\Samples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
