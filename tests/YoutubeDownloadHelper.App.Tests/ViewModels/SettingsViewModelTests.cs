@@ -126,6 +126,25 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Save_a_transcript_loads_from_the_engine_and_is_sent_when_changed()
+    {
+        await _shell.StartAndWaitAsync();
+        _shell.Engine.Settings = _shell.Engine.Settings with { SaveTranscript = true };
+        await _vm.LoadAsync();
+        await _closeToTray.LastSync;
+        Assert.True(Downloads.SaveTranscript);
+        _shell.Engine.ClearBodies();
+
+        await _vm.ApplyCommand.ExecuteAsync(null);
+        Assert.Empty(_shell.Engine.Bodies);
+
+        Downloads.SaveTranscript = false;
+        await _vm.ApplyCommand.ExecuteAsync(null);
+        Assert.Equal([SettingsPatch + """{"saveTranscript":false}"""], _shell.Engine.Bodies);
+        Assert.False(_shell.Engine.Settings.SaveTranscript);
+    }
+
+    [Fact]
     public async Task Ok_closes_after_saving()
     {
         await _shell.StartAndWaitAsync();

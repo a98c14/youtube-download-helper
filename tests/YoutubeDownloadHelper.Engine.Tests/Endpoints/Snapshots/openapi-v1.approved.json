@@ -1411,7 +1411,7 @@
           "Items"
         ],
         "summary": "Fetches a transcript for completed items (again if they have one), all or nothing.",
-        "description": "202 when a transcript job was queued; 204 when there was nothing to do (no ids, or all being fetched).",
+        "description": "202 when a transcript job was queued; 204 when there was nothing to do (an empty ids list, or all being fetched); 400 when ids is missing.",
         "operationId": "getTranscripts",
         "requestBody": {
           "content": {

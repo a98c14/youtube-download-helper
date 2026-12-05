@@ -90,10 +90,32 @@ public sealed class WatcherEditorViewModelTests : IAsyncDisposable
         await vm.SaveCommand.ExecuteAsync(null);
 
         Assert.Equal(
-            $$"""POST /api/v1/watchers {"url":"{{ChannelUrl}}","include":{"videos":true,"shorts":true,"pastStreams":false,"membersOnly":true},"presetId":"audio-mp3","folderOverride":"E:\\Kanal","backfill":"lastN","backfillCount":30}""",
+            $$"""POST /api/v1/watchers {"url":"{{ChannelUrl}}","include":{"videos":true,"shorts":true,"pastStreams":false,"membersOnly":true},"presetId":"audio-mp3","folderOverride":"E:\\Kanal","backfill":"lastN","backfillCount":30,"transcript":false}""",
             Assert.Single(_shell.Engine.Bodies));
         Assert.Null(vm.Message);
         Assert.NotNull(saved);
+    }
+
+    [Fact]
+    public async Task Save_a_transcript_starts_from_the_setting_for_a_new_watcher_and_is_sent_when_changed()
+    {
+        _shell.Engine.Settings = _shell.Engine.Settings with { SaveTranscript = true };
+        var watcher = Watcher(1, "Kanal A") with { Transcript = false };
+        _shell.Engine.Watchers = [watcher];
+        await _shell.StartAndWaitAsync();
+
+        var created = NewViewModel();
+        await created.LoadAsync();
+        Assert.True(created.SaveTranscript);
+
+        // An existing watcher keeps its own flag, whatever the setting.
+        var edited = new WatcherEditorViewModel(_shell.Session, _shell.Localization, _shell.Prompts, watcher);
+        await edited.LoadAsync();
+        Assert.False(edited.SaveTranscript);
+
+        edited.SaveTranscript = true;
+        await edited.SaveCommand.ExecuteAsync(null);
+        Assert.Equal("""PATCH /api/v1/watchers/1 {"transcript":true}""", Assert.Single(_shell.Engine.Bodies));
     }
 
     [Fact]

@@ -611,6 +611,16 @@ deletes the transcript too.
 **Settings and options:** setting `saveTranscript` (bool, default off) is the default of `transcript` on
 `POST /items` and on watchers (`POST`/`PATCH /watchers`, applied to the items a watcher queues).
 
+**UI:** the Add dialog and the watcher editor have "Save a transcript (text file for reading or AI tools)" under
+the preset (from the setting; an existing watcher shows its own flag); Settings → Downloads has the group
+"Transcripts and subtitles". The queue table's **Transcript** column is off by default (column chooser): an icon per
+state (clock = queued, amber warning = queued after an error, refresh = fetching, green document = ready, crossed
+circle = not available, red error = failed; none for `None`), the state in words as its tooltip. The row menu has
+"Open transcript" (one `Ready` row) and "Get transcript" for the selected `Completed` rows that are not `Fetching`
+(one batch request); it reads "Get transcript again" when every one of them already had one asked for. Details →
+General shows a Transcript line when one was asked for: "Ready — Open · Show in folder", "Not available (this video
+has no captions)", "Waiting: <error>", or "Failed: <error> — Try again".
+
 **Parsing** (`Core/Transcripts/`, pure, tested on the spike's real captures):
 
 - `VttParser`: cues with their timings (`hh:mm:ss.ttt` or `mm:ss.ttt`), header, `NOTE`, `STYLE` and `REGION`
@@ -692,7 +702,7 @@ document at `/openapi/v1.json` for non-.NET clients (no `servers` entry: the bas
 | `POST /items/{id}/pause` · `/resume` · `/retry` | Item control. `204`; `404` `queue.itemNotFound`; `409` `queue.invalidTransition` |
 | `POST /items/{id}/move` `{to: "top"\|"bottom"\|"before", beforeId?}` | Reorder |
 | `DELETE /items/{id}?deleteFiles=` | Remove → `Removed`; also deletes the downloaded file (and its transcript) when `deleteFiles` |
-| `POST /items/{id}/transcript` · `POST /items/transcript` `{ids[]}` | Fetch a transcript for `Completed` items (§5.8), again if they have one: `202`, or `204` when nothing was queued (no ids, or all already `Fetching`); `400` without `ids`; `404` `queue.itemNotFound`, `409` `queue.invalidTransition` (the batch is all or nothing). `POST /items` and the watchers take an optional `transcript` (default: the `saveTranscript` setting) |
+| `POST /items/{id}/transcript` · `POST /items/transcript` `{ids[]}` | Fetch a transcript for `Completed` items (§5.8), again if they have one: `202`, or `204` when nothing was queued (an empty `ids`, or all already `Fetching`); `400` when `ids` is missing; `404` `queue.itemNotFound`, `409` `queue.invalidTransition` (the batch is all or nothing). `POST /items` and the watchers take an optional `transcript` (default: the `saveTranscript` setting) |
 | `POST /queue/pause` · `/queue/resume` | Global control |
 | `GET/POST /watchers` · `GET/PATCH/DELETE /watchers/{id}` · `POST /watchers/{id}/check` | Watchers (§5.5). `POST` takes `{ url, include?, presetId?, folderOverride?, intervalMinutes?, enabled?, backfill?, backfillCount? }` and answers `201` with the watcher; `422` with the yt-dlp error or `watcher.notChannelOrPlaylist`, `409` `watcher.alreadyWatched`, `503` `resolve.toolsMissing`. `PATCH` changes `include`, `presetId`, `folderOverride` (empty clears it), `intervalMinutes`, `enabled`, all or nothing. `DELETE` answers `204` (its items stay); `check` answers `202` (`watcher.checked` follows). Unknown ids are `404` `watcher.notFound` |
 | `GET /auth` · `PUT /auth/cookies` · `DELETE /auth/cookies` · `POST /auth/verify` | Auth (status, import, log out, verify). `PUT` takes `{ cookies: [{ domain, path, name, value, secure, httpOnly, expires }] }` (the login window; a leading dot on the domain makes a domain cookie) or `{ netscape }` (a cookies.txt), exactly one; answers `{ auth, stored, skippedLines }`, `422` `auth.noYouTubeCookies` when nothing is on `youtube.com`. `DELETE` answers `204`. `verify` answers `{ auth, recovering }` (§5.7) |

@@ -55,6 +55,9 @@
   <Geometry x:Key="IconInfo">M1.75,8 A6.25,6.25 0 1 0 14.25,8 A6.25,6.25 0 1 0 1.75,8 Z M8,7.25 L8,11.25 M8,4.65 L8,4.85</Geometry>
   <Geometry x:Key="IconCheck">M3,8.5 L6.5,12 L13,4.5</Geometry>
   <Geometry x:Key="IconEdit">M10.25,2.75 L13.25,5.75 L5.75,13.25 L2.5,13.5 L2.75,10.25 Z M8.75,4.25 L11.75,7.25</Geometry>
+  <Geometry x:Key="IconTranscript">M3.5,1.75 L9.5,1.75 L12.5,4.75 L12.5,14.25 L3.5,14.25 Z M9.5,1.75 L9.5,4.75 L12.5,4.75 M5.75,7.75 L10.25,7.75 M5.75,10 L10.25,10 M5.75,12.25 L8.5,12.25</Geometry>
+  <Geometry x:Key="IconClock">M1.75,8 A6.25,6.25 0 1 0 14.25,8 A6.25,6.25 0 1 0 1.75,8 Z M8,4.5 L8,8 L10.5,9.5</Geometry>
+  <Geometry x:Key="IconNotAvailable">M1.75,8 A6.25,6.25 0 1 0 14.25,8 A6.25,6.25 0 1 0 1.75,8 Z M3.6,3.6 L12.4,12.4</Geometry>
   <Geometry x:Key="IconList">M6,4 L13.5,4 M6,8 L13.5,8 M6,12 L13.5,12 M2.75,4 L3,4 M2.75,8 L3,8 M2.75,12 L3,12</Geometry>
 
 </ResourceDictionary>

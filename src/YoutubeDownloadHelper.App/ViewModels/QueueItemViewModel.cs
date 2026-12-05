@@ -95,6 +95,18 @@ public sealed class QueueItemViewModel : ObservableObject
 
     public string AddedText => _format.DateTime(Item.CreatedAt);
 
+    /// <summary>The Transcript column's icon (PLAN.md §5.8).</summary>
+    public TranscriptIcon TranscriptIcon => TranscriptTexts.Icon(Item);
+
+    /// <summary>The transcript state in words (the column's tooltip); null when none was asked for.</summary>
+    public string? TranscriptText => TranscriptTexts.Text(_localization, Item);
+
+    /// <summary>"Get transcript" applies.</summary>
+    public bool CanGetTranscript => TranscriptTexts.CanGet(Item);
+
+    /// <summary>The transcript is ready to open.</summary>
+    public bool HasTranscript => TranscriptTexts.CanOpen(Item);
+
     /// <summary>Takes the item's new data; false (and nothing raised) when it is the same.</summary>
     public bool Update(ItemInfo item)
     {

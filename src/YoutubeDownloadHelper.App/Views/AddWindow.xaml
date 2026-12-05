@@ -17,7 +17,7 @@
     <v:NonZeroToVisibilityConverter x:Key="NonZero" />
   </Window.Resources>
 
-  <!-- PLAN.md §7.2: URLs, preset, destination, "Add paused", then one result row per input. The common dialog frame
+  <!-- PLAN.md §7.2: URLs, preset, "Save a transcript", destination, "Add paused", then one result row per input. The common dialog frame
        (Controls.Dialogs.xaml): white content, footer band with Add (default) and Cancel. -->
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
@@ -60,25 +60,28 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
 
           <TextBlock Text="{v:Loc Add_Preset}" Style="{StaticResource DialogFieldLabel}" />
           <ComboBox x:Name="PresetBox" Grid.Column="1" ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}"
-                    HorizontalAlignment="Left" MinWidth="220" Margin="0,0,0,8" />
+                    HorizontalAlignment="Left" MinWidth="220" Margin="0,0,0,6" />
+          <CheckBox x:Name="TranscriptBox" Grid.Row="1" Grid.Column="1" Content="{v:Loc Add_Transcript}"
+                    IsChecked="{Binding SaveTranscript}" Margin="0,0,0,10" />
 
-          <TextBlock Grid.Row="1" Text="{v:Loc Add_Folder}" Style="{StaticResource DialogFieldLabel}" />
-          <Grid Grid.Row="1" Grid.Column="1" Margin="0,0,0,8">
+          <TextBlock Grid.Row="2" Text="{v:Loc Add_Folder}" Style="{StaticResource DialogFieldLabel}" />
+          <Grid Grid.Row="2" Grid.Column="1" Margin="0,0,0,8">
             <TextBox x:Name="FolderBox" Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" />
             <TextBlock Text="{Binding DefaultFolderText}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="5,0"
                        TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}"
                        Visibility="{Binding HasCustomFolder, Converter={StaticResource Hidden}}" />
           </Grid>
-          <Button Grid.Row="1" Grid.Column="2" Content="{v:Loc Add_Browse}" Command="{Binding BrowseFolderCommand}"
+          <Button Grid.Row="2" Grid.Column="2" Content="{v:Loc Add_Browse}" Command="{Binding BrowseFolderCommand}"
                   Margin="6,0,0,8" />
-          <Button Grid.Row="1" Grid.Column="3" Content="{v:Loc Add_UseDefaultFolder}" Command="{Binding UseDefaultFolderCommand}"
+          <Button Grid.Row="2" Grid.Column="3" Content="{v:Loc Add_UseDefaultFolder}" Command="{Binding UseDefaultFolderCommand}"
                   Margin="6,0,0,8" />
 
-          <CheckBox x:Name="PausedBox" Grid.Row="2" Grid.Column="1" Content="{v:Loc Add_Paused}" IsChecked="{Binding AddPaused}" />
+          <CheckBox x:Name="PausedBox" Grid.Row="3" Grid.Column="1" Content="{v:Loc Add_Paused}" IsChecked="{Binding AddPaused}" />
         </Grid>
 
         <ContentControl Grid.Row="3" Content="{Binding Message}" Style="{StaticResource DialogErrorMessage}" Margin="0,12,0,0"

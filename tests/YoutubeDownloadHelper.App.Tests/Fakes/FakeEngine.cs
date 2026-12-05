@@ -409,6 +409,7 @@ public sealed class FakeEngine : HttpMessageHandler
                 UiLanguage = patch?.UiLanguage ?? _settings.UiLanguage,
                 KeepDownloadingAfterExit = patch?.KeepDownloadingAfterExit ?? _settings.KeepDownloadingAfterExit,
                 CloseToTray = patch?.CloseToTray ?? _settings.CloseToTray,
+                SaveTranscript = patch?.SaveTranscript ?? _settings.SaveTranscript,
             };
             return Json(_settings);
         }

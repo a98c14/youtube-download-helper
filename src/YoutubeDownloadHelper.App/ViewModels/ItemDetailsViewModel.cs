@@ -6,6 +6,7 @@ using YoutubeDownloadHelper.App.Resources;
 using YoutubeDownloadHelper.App.Services;
 using YoutubeDownloadHelper.Client;
 using YoutubeDownloadHelper.Contracts.Queue;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 
 namespace YoutubeDownloadHelper.App.ViewModels;
 
@@ -98,6 +99,21 @@ public sealed class ItemDetailsViewModel : ObservableObject
 
     /// <summary>When a waiting item is retried (or a tool-fix wait gives up); null otherwise.</summary>
     public string? NextAttemptText => Item is { NextAttemptAt: { } at } item && ItemCommands.IsWaiting(item.State) ? _format.DateTime(at) : null;
+
+    /// <summary>
+    /// The transcript line (PLAN.md §5.8): "Ready", "Not available (…)", why it failed, …; null (no line) when none was
+    /// asked for. Its links (Open · Show in folder, Try again) are the queue's commands for the selected row.
+    /// </summary>
+    public string? TranscriptText => Item is { } item ? TranscriptTexts.Text(_localization, item) : null;
+
+    /// <summary>The transcript failed: the line is an error, with "Try again".</summary>
+    public bool IsTranscriptFailed => Item?.TranscriptState == TranscriptState.Failed;
+
+    /// <summary>The transcript line has no links (queued, fetching, not available).</summary>
+    public bool IsTranscriptPlain => TranscriptText is not null && !IsTranscriptFailed && !CanOpenTranscript;
+
+    /// <summary>The transcript is ready: "Open · Show in folder".</summary>
+    public bool CanOpenTranscript => Item is { } item && TranscriptTexts.CanOpen(item);
 
     /// <summary>"Members" or "Premium"; null for other videos.</summary>
     public string? AvailabilityBadge => ItemTexts.AvailabilityBadge(_localization, Item?.Availability);

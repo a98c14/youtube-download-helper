@@ -1,9 +1,11 @@
 using System.Net;
 using YoutubeDownloadHelper.App.Tests.Fakes;
 using YoutubeDownloadHelper.App.ViewModels;
+using YoutubeDownloadHelper.Contracts.Errors;
 using YoutubeDownloadHelper.Contracts.Events;
 using YoutubeDownloadHelper.Contracts.Queue;
 using YoutubeDownloadHelper.Contracts.Settings;
+using YoutubeDownloadHelper.Contracts.Transcripts;
 using static YoutubeDownloadHelper.App.Tests.Fakes.TestItems;
 
 namespace YoutubeDownloadHelper.App.Tests.ViewModels;
@@ -347,6 +349,68 @@ public sealed class QueueViewModelTests : IAsyncDisposable
             string.Join(Environment.NewLine, Enumerable.Range(1, 4).Select(i => $"https://fake.test/success?id=item{i:0000000}")),
             _shell.Prompts.Clipboard);
         Assert.Null(Queue.Notice);
+    }
+
+    [Fact]
+    public async Task Transcript_commands_follow_the_item_and_transcript_state()
+    {
+        await StartAsync(
+            Item(1, ItemState.Completed, 0),
+            Item(2, ItemState.Completed, 0) with { TranscriptState = TranscriptState.Ready, TranscriptPath = @"C:\İndirmeler\Kanal\b.transcript.md" },
+            Item(3, ItemState.Completed, 0) with { TranscriptState = TranscriptState.Fetching },
+            Item(4, ItemState.Completed, 0) with { TranscriptState = TranscriptState.Failed },
+            Item(5, ItemState.Queued, 1) with { Transcript = true, TranscriptState = TranscriptState.Queued });
+
+        (bool Open, bool Get, string Header) Menu(params long[] ids) => _shell.Read(() =>
+        {
+            Queue.Select(ids.Select(id => Queue.Find(id)!));
+            return (Queue.OpenTranscriptCommand.CanExecute(null), Queue.GetTranscriptCommand.CanExecute(null), Queue.GetTranscriptHeader);
+        });
+
+        Assert.Equal((false, true, "Transkripti al"), Menu(1));
+        Assert.Equal((true, true, "Transkripti yeniden al"), Menu(2));
+        Assert.Equal((false, true, "Transkripti yeniden al"), Menu(4));
+
+        // Being fetched: nothing to get; a download in the queue has no transcript to get yet.
+        Assert.Equal((false, false, "Transkripti al"), Menu(3));
+        Assert.Equal((false, false, "Transkripti al"), Menu(5));
+
+        // Several rows: Open is for one; "again" only when every row it applies to had one asked for.
+        Assert.Equal((false, true, "Transkripti al"), Menu(1, 2));
+        Assert.Equal((false, true, "Transkripti yeniden al"), Menu(2, 3, 4, 5));
+
+        // One request for the rows it applies to (all or nothing on the engine's side): not 3 (fetching) nor 5 (queued).
+        SelectAll();
+        await Queue.GetTranscriptCommand.ExecuteAsync(null);
+        Assert.Equal(["""POST /api/v1/items/transcript {"ids":[4,2,1]}"""], _shell.Engine.Bodies);
+
+        // A transcript that cannot be opened (moved or deleted) is reported.
+        _shell.Shell.Succeeds = false;
+        Menu(2);
+        Queue.OpenTranscriptCommand.Execute(null);
+        Assert.Equal(@"Açılamadı: C:\İndirmeler\Kanal\b.transcript.md", Queue.Notice);
+    }
+
+    [Theory]
+    [InlineData(TranscriptState.None, false, TranscriptIcon.None, null)]
+    [InlineData(TranscriptState.Queued, false, TranscriptIcon.Queued, "Sırada")]
+    [InlineData(TranscriptState.Queued, true, TranscriptIcon.Waiting, "Bekliyor: YouTube bu bağlantıdan gelen istekleri geçici olarak sınırlıyor.")]
+    [InlineData(TranscriptState.Fetching, false, TranscriptIcon.Fetching, "Alınıyor…")]
+    [InlineData(TranscriptState.Ready, false, TranscriptIcon.Ready, "Hazır")]
+    [InlineData(TranscriptState.NotAvailable, false, TranscriptIcon.NotAvailable, "Yok (bu videonun altyazısı yok)")]
+    [InlineData(TranscriptState.Failed, true, TranscriptIcon.Failed, "Alınamadı: YouTube bu bağlantıdan gelen istekleri geçici olarak sınırlıyor.")]
+    [InlineData(TranscriptState.Failed, false, TranscriptIcon.Failed, "Alınamadı")]
+    public async Task The_transcript_column_has_an_icon_and_text_per_state(TranscriptState state, bool error, TranscriptIcon icon, string? text)
+    {
+        await StartAsync(Item(1, ItemState.Completed, 0) with
+        {
+            TranscriptState = state,
+            TranscriptError = error ? Error(ErrorCodes.RateLimited, "Rate limited") : null,
+        });
+
+        var row = _shell.Read(() => Queue.Find(1)!);
+        Assert.Equal(icon, row.TranscriptIcon);
+        Assert.Equal(text, row.TranscriptText);
     }
 
     [Fact]

@@ -16,6 +16,9 @@ public enum QueueColumn
     Eta,
     Preset,
     Added,
+
+    /// <summary>Hidden by default (PLAN.md §5.8).</summary>
+    Transcript,
 }
 
 /// <summary>How the queue table sorts its rows.</summary>
@@ -42,6 +45,7 @@ public static class QueueSort
             QueueColumn.Eta => (a, b) => (a.Eta ?? double.MaxValue).CompareTo(b.Eta ?? double.MaxValue),
             QueueColumn.Preset => (a, b) => text.Compare(a.PresetText, b.PresetText),
             QueueColumn.Added => (a, b) => a.Item.CreatedAt.CompareTo(b.Item.CreatedAt),
+            QueueColumn.Transcript => (a, b) => a.TranscriptIcon.CompareTo(b.TranscriptIcon),
             _ => (_, _) => 0,
         };
 

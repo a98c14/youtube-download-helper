@@ -16,7 +16,8 @@
     results; Picker opens a 30-video playlist (one entry already queued, so it shows the marker) and PickerTabs a channel
     URL without a tab, both through the Add dialog. Settings<Page> selects that page of the Settings window. Watchers
     and WatcherEditor first create three sample watchers; WatcherEditor presses Add in the Watchers window and looks up
-    a channel URL. Wizard starts without the first run marked as done and captures every page of the first-run wizard
+    a channel URL. RowMenu right-clicks the selected row (-SelectTitle, else the first row) and captures the main window
+    with its row menu open (from the screen, as the menu is a popup of its own). Wizard starts without the first run marked as done and captures every page of the first-run wizard
     (wizard-1-language.png … wizard-7-done.png; Next on each page, Skip on "start with Windows" so nothing is
     registered), then finishes it. Login opens the login window from Settings → Account (WebView2 loads Google's
     sign-in page, so it needs the network).
@@ -26,12 +27,13 @@
     ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows Main, Settings, Watchers, Add -Language en -NoBuild
     ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows AddResults, Picker, PickerTabs -NoSampleItems
     ./scripts/Capture-Screenshots.ps1 -OutputDir docs/screenshots/105 -Windows Wizard, Login -Language tr -NoSampleItems
+    ./scripts/Capture-Screenshots.ps1 -OutputDir out -Windows Main, RowMenu -Transcripts -NoSampleItems -SelectTitle 'City walk with captions'
 #>
 param(
     [string] $OutputDir = 'screenshots',
     [string] $Prefix = '',
     [ValidateSet('Main', 'Settings', 'Watchers', 'Add', 'AddResults', 'Picker', 'PickerTabs', 'SettingsGeneral', 'SettingsDownloads',
-        'SettingsAccount', 'SettingsUpdates', 'SettingsAdvanced', 'WatcherEditor', 'Wizard', 'Login')]
+        'SettingsAccount', 'SettingsUpdates', 'SettingsAdvanced', 'WatcherEditor', 'Wizard', 'Login', 'RowMenu')]
     [string[]] $Windows = @('Main', 'Settings'),
     # The UI language (tr or en); the app's default when omitted.
     [string] $Language,
@@ -50,7 +52,12 @@ param(
     # (96 DPI) picture on a monitor scaled above 100%.
     [switch] $Unscaled,
     # Scrolls the queue table from top to bottom in 200 steps (UI Automation) and prints how long it took.
-    [switch] $ScrollTest
+    [switch] $ScrollTest,
+    # Transcripts (#114): turns the saveTranscript setting on, shows the Transcript column (after Status; Speed and ETA
+    # hidden) and queues items whose transcripts end Ready (automatic and manual captions), Not available, Waiting
+    # (caption 429, retried after 30 s, then 2 min), Failed (the .md path is taken by a folder), Queued (a paused
+    # download) and none. Use with -NoSampleItems: the samples' stuck downloads would hold both slots.
+    [switch] $Transcripts
 )
 
 $ErrorActionPreference = 'Stop'
@@ -58,7 +65,7 @@ $repo = Split-Path $PSScriptRoot -Parent
 $OutputDir = [IO.Path]::GetFullPath($OutputDir, (Get-Location).Path)
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 if (-not ('YdhCapture.Native' -as [type])) {
     Add-Type -ReferencedAssemblies System.Collections, System.Runtime.InteropServices -TypeDefinition @'
 using System;
@@ -87,6 +94,22 @@ namespace YdhCapture
         [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
         [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out RECT rect, int size);
+        [DllImport("user32.dll")] private static extern void mouse_event(uint flags, int dx, int dy, uint data, UIntPtr extra);
+
+        public static void RightClick(int x, int y)
+        {
+            SetCursorPos(x, y);
+            mouse_event(0x0008 /* RIGHTDOWN */, 0, 0, 0, UIntPtr.Zero);
+            mouse_event(0x0010 /* RIGHTUP */, 0, 0, 0, UIntPtr.Zero);
+        }
+
+        // The visible frame on the screen: left, top, width, height.
+        public static int[] Frame(IntPtr hwnd)
+        {
+            RECT frame;
+            if (DwmGetWindowAttribute(hwnd, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out frame, Marshal.SizeOf<RECT>()) != 0) GetWindowRect(hwnd, out frame);
+            return new[] { frame.Left, frame.Top, frame.Right - frame.Left, frame.Bottom - frame.Top };
+        }
 
         public static void UsePhysicalPixels() { SetProcessDpiAwarenessContext(new IntPtr(-4)); }
 
@@ -164,6 +187,19 @@ function Save-Window([IntPtr] $hwnd, [string] $path) {
     Write-Host "Saved $path"
 }
 
+# From the screen rather than PrintWindow, so popups over the window (a context menu) are in the picture.
+function Save-Screen([IntPtr] $hwnd, [string] $path) {
+    $f = [YdhCapture.Native]::Frame($hwnd)
+    $bitmap = [System.Drawing.Bitmap]::new($f[2], $f[3], [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    try {
+        $g = [System.Drawing.Graphics]::FromImage($bitmap)
+        try { $g.CopyFromScreen($f[0], $f[1], 0, 0, $bitmap.Size) } finally { $g.Dispose() }
+        $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+    }
+    finally { $bitmap.Dispose() }
+    Write-Host "Saved $path"
+}
+
 function Get-Label([string] $key) {
     # The window titles and toolbar labels in both languages, straight from the .resx files.
     $labels = foreach ($file in 'Strings.resx', 'Strings.en.resx') {
@@ -190,6 +226,14 @@ if ($Windows -contains 'Wizard') { $preferences.Remove('firstRunCompleted') }
 # The engine's uiLanguage wins once the app connects (PLAN.md §7.5), so it is set there too, below.
 $culture = switch ($Language) { 'en' { 'en-US' } 'tr' { 'tr-TR' } default { $Language } }
 if ($Language) { $preferences.uiLanguage = $culture }
+if ($Transcripts) {
+    $columns = @(
+        @('Position', 48, $true), @('Title', 1, $true), @('Channel', 120, $true), @('Status', 130, $true), @('Transcript', 90, $true),
+        @('Progress', 130, $true), @('Size', 75, $true), @('Speed', 85, $false), @('Eta', 75, $false), @('Preset', 95, $true), @('Added', 135, $true))
+    $preferences.queueColumns = @(for ($n = 0; $n -lt $columns.Count; $n++) {
+        @{ key = $columns[$n][0]; width = $columns[$n][1]; visible = $columns[$n][2]; displayIndex = $n; star = $columns[$n][0] -eq 'Title' }
+    })
+}
 $preferences | ConvertTo-Json | Set-Content (Join-Path $dataRoot 'app.json') -Encoding utf8NoBOM
 
 $devArgs = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'Start-DevApp.ps1'), '-DataRoot', $dataRoot, '-Configuration', $Configuration)
@@ -209,6 +253,9 @@ try {
     $api = "$($info.baseUrl)/api/v1"
     if ($Language) {
         Invoke-RestMethod -Method Patch -Uri "$api/settings" -Headers $headers -ContentType 'application/json' -Body (@{ uiLanguage = $culture } | ConvertTo-Json) | Out-Null
+    }
+    if ($Transcripts) {
+        Invoke-RestMethod -Method Patch -Uri "$api/settings" -Headers $headers -ContentType 'application/json' -Body (@{ saveTranscript = $true } | ConvertTo-Json) | Out-Null
     }
 
     $app = Wait-Until {
@@ -281,6 +328,36 @@ try {
         Add-Sample 'https://fake.test/success?id=fkqueue0001&title=Weekly%20news%20roundup&channel=News%20Desk' | Out-Null
         Add-Sample 'https://fake.test/success?id=fkqueue0002&title=Cooking%20pasta%20three%20ways&channel=Home%20Kitchen' | Out-Null
         Start-Sleep -Seconds 4
+    }
+
+    if ($Transcripts) {
+        function Add-Transcript([string] $url, [bool] $transcript = $true, [switch] $Paused) {
+            $body = @{ urls = @($url); transcript = $transcript; paused = [bool] $Paused } | ConvertTo-Json
+            (Invoke-RestMethod -Method Post -Uri "$api/items" -Headers $headers -ContentType 'application/json' -Body $body).results[0].itemId
+        }
+        function Read-Item([long] $id) { (Invoke-RestMethod -Uri "$api/items/$id" -Headers $headers).item }
+        function Wait-Transcript([long] $id, [string[]] $states) {
+            Wait-Until { $item = Read-Item $id; if ($states -contains $item.transcriptState) { $item } } 90 "the transcript of item $id to reach $($states -join '/')"
+        }
+
+        $base = 'https://fake.test/success?size=240M'
+        $ready = Add-Transcript "$base&id=fktrans0001&title=City%20walk%20with%20captions&channel=City%20Walks&captions=auto"
+        $manual = Add-Transcript "$base&id=fktrans0002&title=Interview%20with%20a%20luthier&channel=Workshop%20Notes&captions=manual"
+        $none = Add-Transcript "$base&id=fktrans0003&title=Rain%20sounds%20for%20sleep&channel=Slow%20TV&captions=none"
+        Add-Transcript "$base&id=fktrans0004&title=Weekly%20news%20roundup&channel=News%20Desk" $false | Out-Null
+        $failed = Add-Transcript "$base&id=fktrans0005&title=Building%20a%20bookshelf&channel=Workshop%20Notes&captions=auto" $false
+        foreach ($id in $ready, $manual, $none) { Wait-Transcript $id 'ready', 'notAvailable' | Out-Null }
+
+        # A folder where the .md goes: writing it fails (transcript.writeFailed, not retried).
+        $video = (Wait-Until { $item = Read-Item $failed; if ($item.state -eq 'completed') { $item } } 60 "item $failed to complete").filePath
+        New-Item -ItemType Directory -Force (Join-Path (Split-Path $video) ([IO.Path]::GetFileNameWithoutExtension($video) + '.transcript.md')) | Out-Null
+        Invoke-RestMethod -Method Post -Uri "$api/items/$failed/transcript" -Headers $headers | Out-Null
+        Wait-Transcript $failed 'failed' | Out-Null
+
+        $waiting = Add-Transcript "$base&id=fktrans0006&title=Late%20night%20jazz%20session&channel=Jazz%20Club&captions=429"
+        Wait-Until { $item = Read-Item $waiting; $item.transcriptState -eq 'queued' -and $item.transcriptError } 90 "item $waiting to wait for a retry" | Out-Null
+        Add-Transcript 'https://fake.test/success?id=fktrans0007&title=Cooking%20pasta%20three%20ways&channel=Home%20Kitchen&captions=auto' -Paused | Out-Null
+        Start-Sleep -Seconds 2
     }
 
     for ($i = 0; $i -lt $BulkItems; $i += 100) {
@@ -384,6 +461,24 @@ try {
         $path = Join-Path $OutputDir "$Prefix$(($name -creplace '(?<=[a-z])([A-Z])', '-$1').ToLowerInvariant()).png"
         if ($name -eq 'Main') {
             Save-Window $main $path
+            continue
+        }
+
+        if ($name -eq 'RowMenu') {
+            $grid = Find-ById $main 'QueueGrid'
+            $row = $grid.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection() | Select-Object -First 1
+            if (-not $row) {
+                $row = $grid.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                    [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::DataItem))
+            }
+            $r = $row.Current.BoundingRectangle
+            [YdhCapture.Native]::Front($main)
+            [YdhCapture.Native]::RightClick([int]($r.Left + [Math]::Min(260, $r.Width / 3)), [int]($r.Top + $r.Height / 2))
+            Start-Sleep -Milliseconds 1200
+            Save-Screen $main $path
+            [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+            [YdhCapture.Native]::MouseAway()
+            Start-Sleep -Milliseconds 500
             continue
         }
 

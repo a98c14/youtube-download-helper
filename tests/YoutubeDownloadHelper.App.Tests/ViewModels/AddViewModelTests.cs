@@ -77,12 +77,30 @@ public sealed class AddViewModelTests : IAsyncDisposable
         await vm.AddCommand.ExecuteAsync(null);
 
         Assert.Equal(
-            $$"""POST /api/v1/items {"urls":["{{VideoUrl}}","https://youtu.be/abcdefghijk"],"presetId":"audio-mp3","folder":"D:/Videos","paused":true,"force":false,"expandPlaylists":"none"}""",
+            $$"""POST /api/v1/items {"urls":["{{VideoUrl}}","https://youtu.be/abcdefghijk"],"presetId":"audio-mp3","folder":"D:/Videos","paused":true,"force":false,"expandPlaylists":"none","transcript":false}""",
             Assert.Single(_shell.Engine.Bodies));
         Assert.Empty(_shell.Engine.Resolved);
         Assert.Equal(1, completed);
         Assert.All(vm.Results, r => Assert.Equal("Eklendi", r.Outcome));
         Assert.Null(vm.Message);
+    }
+
+    [Fact]
+    public async Task Save_a_transcript_starts_from_the_setting_and_is_sent_with_the_items()
+    {
+        await _shell.StartAndWaitAsync();
+        var vm = NewViewModel();
+        await vm.LoadAsync();
+        Assert.False(vm.SaveTranscript);
+
+        _shell.Engine.Settings = _shell.Engine.Settings with { SaveTranscript = true };
+        vm = NewViewModel();
+        await vm.LoadAsync();
+        Assert.True(vm.SaveTranscript);
+
+        vm.Urls = VideoUrl;
+        await vm.AddCommand.ExecuteAsync(null);
+        Assert.EndsWith("\"transcript\":true}",Assert.Single(_shell.Engine.Bodies), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -121,7 +139,7 @@ public sealed class AddViewModelTests : IAsyncDisposable
         var picker = Assert.Single(_picker.Shown);
         Assert.Equal("Liste", picker.Title);
         Assert.Equal(
-            """POST /api/v1/items {"urls":["bad-input","https://other.test/x"],"videoIds":["aaaaaaaaaaa","dupdupdupdu"],"presetId":"best","paused":false,"force":false,"expandPlaylists":"none"}""",
+            """POST /api/v1/items {"urls":["bad-input","https://other.test/x"],"videoIds":["aaaaaaaaaaa","dupdupdupdu"],"presetId":"best","paused":false,"force":false,"expandPlaylists":"none","transcript":false}""",
             Assert.Single(_shell.Engine.Bodies));
         Assert.Equal(
             [

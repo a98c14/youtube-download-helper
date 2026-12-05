@@ -27,6 +27,12 @@
         <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconCopyLink}" /></MenuItem.Icon>
       </MenuItem>
       <Separator />
+      <!-- Transcripts (PLAN.md §5.8): open a ready one; get one (again) for the selected Completed items. -->
+      <MenuItem Header="{v:Loc Menu_OpenTranscript}" Command="{Binding Queue.OpenTranscriptCommand}">
+        <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconTranscript}" /></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{Binding Queue.GetTranscriptHeader}" Command="{Binding Queue.GetTranscriptCommand}" />
+      <Separator />
       <MenuItem Header="{v:Loc Menu_Pause}" Command="{Binding Queue.PauseCommand}">
         <MenuItem.Icon><Path Style="{StaticResource MenuIcon}" Data="{StaticResource IconPause}" Stroke="{DynamicResource IconPauseBrush}" /></MenuItem.Icon>
       </MenuItem>
@@ -323,6 +329,15 @@
                                     Width="95" MinWidth="40" />
                 <DataGridTextColumn Header="{v:Loc Column_Added}" SortMemberPath="Added" Binding="{Binding AddedText, Mode=OneWay}"
                                     Width="135" MinWidth="40" />
+                <!-- Off by default (PLAN.md §5.8): an icon per transcript state, the state in words as its tooltip. -->
+                <DataGridTemplateColumn Header="{v:Loc Column_Transcript}" SortMemberPath="Transcript" Width="80" MinWidth="40"
+                                        Visibility="Collapsed">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="vm:QueueItemViewModel">
+                      <Path Style="{StaticResource TranscriptStateIcon}" ToolTip="{Binding TranscriptText, Mode=OneWay}" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
               </DataGrid.Columns>
             </DataGrid>
 
@@ -371,6 +386,7 @@
                           <RowDefinition Height="Auto" />
                           <RowDefinition Height="Auto" />
                           <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Text="{v:Loc Details_Status}" Style="{StaticResource DetailsKey}" />
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Details.StatusText, Mode=OneWay}" Style="{StaticResource DetailsValue}" />
@@ -409,6 +425,23 @@
                                    Visibility="{Binding Details.NextAttemptText, Converter={StaticResource Present}}" />
                         <TextBlock Grid.Row="5" Grid.Column="3" Text="{Binding Details.NextAttemptText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
                                    Visibility="{Binding Details.NextAttemptText, Converter={StaticResource Present}}" />
+
+                        <!-- Transcript (PLAN.md §5.8): the state, with Open · Show in folder when ready, Try again when failed. -->
+                        <TextBlock Grid.Row="6" Text="{v:Loc Details_Transcript}" Style="{StaticResource DetailsKey}"
+                                   Visibility="{Binding Details.TranscriptText, Converter={StaticResource Present}}" />
+                        <Grid Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3"
+                              Visibility="{Binding Details.TranscriptText, Converter={StaticResource Present}}">
+                          <TextBlock x:Name="TranscriptText" Text="{Binding Details.TranscriptText, Mode=OneWay}" Style="{StaticResource DetailsValue}"
+                                     Visibility="{Binding Details.IsTranscriptPlain, Converter={StaticResource Visible}}" />
+                          <TextBlock x:Name="TranscriptReady" Style="{StaticResource DetailsLinkValue}"
+                                     Visibility="{Binding Details.CanOpenTranscript, Converter={StaticResource Visible}}">
+                            <Run Text="{Binding Details.TranscriptText, Mode=OneWay}" /><Run Text=" — " /><Hyperlink x:Name="OpenTranscriptLink" Command="{Binding Queue.OpenTranscriptCommand}"><Run Text="{v:Loc Details_OpenTranscript}" /></Hyperlink><Run Text=" · " /><Hyperlink x:Name="ShowTranscriptLink" Command="{Binding Queue.ShowTranscriptInFolderCommand}"><Run Text="{v:Loc Details_ShowTranscript}" /></Hyperlink>
+                          </TextBlock>
+                          <TextBlock x:Name="TranscriptFailed" Style="{StaticResource DetailsLinkValue}"
+                                     Visibility="{Binding Details.IsTranscriptFailed, Converter={StaticResource Visible}}">
+                            <Run Text="{Binding Details.TranscriptText, Mode=OneWay}" Foreground="{DynamicResource ErrorTextBrush}" /><Run Text=" — " /><Hyperlink x:Name="RetryTranscriptLink" Command="{Binding Queue.GetTranscriptCommand}"><Run Text="{v:Loc Details_RetryTranscript}" /></Hyperlink>
+                          </TextBlock>
+                        </Grid>
                       </Grid>
                     </StackPanel>
                   </ScrollViewer>

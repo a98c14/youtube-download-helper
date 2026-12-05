@@ -52,7 +52,7 @@ public static class ItemsEndpoints
         items.MapPost(ApiRoutes.ItemsTranscript, RequestTranscriptsAsync)
             .WithName("getTranscripts")
             .WithSummary("Fetches a transcript for completed items (again if they have one), all or nothing.")
-            .WithDescription("202 when a transcript job was queued; 204 when there was nothing to do (no ids, or all being fetched).");
+            .WithDescription("202 when a transcript job was queued; 204 when there was nothing to do (an empty ids list, or all being fetched); 400 when ids is missing.");
         items.MapPost(ApiRoutes.ItemTranscript, (long id, QueueActor queue, CancellationToken ct) => TranscriptsAsync([id], queue, ct))
             .WithName("getTranscript")
             .WithSummary("Fetches a transcript for a completed item (again if it has one).")
