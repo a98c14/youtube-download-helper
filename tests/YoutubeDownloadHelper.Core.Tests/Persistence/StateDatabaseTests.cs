@@ -1,5 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using YoutubeDownloadHelper.Core.Persistence;
 
 namespace YoutubeDownloadHelper.Core.Tests.Persistence;
@@ -113,7 +115,43 @@ public sealed class StateDatabaseTests
         Assert.NotEqual("0.0.1", (await check.SchemaInfo.SingleAsync(r => r.Key == SchemaInfoKeys.LastOpenedByVersion, Ct)).Value);
     }
 
-    /// <summary>Fails when an entity changed without regenerating the Initial migration.</summary>
+    /// <summary>
+    /// A state.db made by v0.1.0 (only the Initial migration) is upgraded in place: rows survive, the new transcript
+    /// columns read as "no transcript", and a backup is taken first.
+    /// </summary>
+    [Fact]
+    public async Task A_v0_1_0_database_is_upgraded_and_keeps_its_items()
+    {
+        await using var root = new TestDataRoot();
+        root.Paths.EnsureCreated();
+        await using (var old = root.CreateContext())
+        {
+            await old.GetService<IMigrator>().MigrateAsync(V010Migration, Ct);
+        }
+
+        await ExecuteAsync(root.Paths.StateDb, """
+            INSERT INTO items (url, preset_id, force, state, position, attempt, account_id, created_at, updated_at, title)
+            VALUES ('https://www.youtube.com/watch?v=aaaaaaaaaaa', 'best', 0, 'Completed', 1, 0, '', 1, 1, 'Kept');
+            """);
+
+        await root.Database.InitializeAsync(Ct);
+
+        Assert.EndsWith("-before-" + TranscriptsMigration + ".db", root.Database.LastBackupPath, StringComparison.Ordinal);
+        await using var db = root.CreateContext();
+        Assert.Empty(await db.Database.GetPendingMigrationsAsync(Ct));
+        var item = await db.Items.SingleAsync(Ct);
+        Assert.Equal("Kept", item.Title);
+        Assert.False(item.Transcript);
+        Assert.Equal(Contracts.Transcripts.TranscriptState.None, item.TranscriptState);
+        Assert.Equal(Core.Transcripts.TranscriptWait.None, item.TranscriptWait);
+    }
+
+    /// <summary>The migration v0.1.0 shipped with. It and every later migration must never be edited or regenerated.</summary>
+    private const string V010Migration = "20261129150658_Initial";
+
+    private const string TranscriptsMigration = "20261205131750_Transcripts";
+
+    /// <summary>Fails when an entity changed without adding a migration.</summary>
     [Fact]
     public async Task Model_has_no_changes_missing_from_the_migration()
     {

@@ -11,8 +11,8 @@ using YoutubeDownloadHelper.Core.Persistence;
 namespace YoutubeDownloadHelper.Core.Persistence.Migrations
 {
     [DbContext(typeof(StateDbContext))]
-    [Migration("20261205101350_Initial")]
-    partial class Initial
+    [Migration("20261205131750_Transcripts")]
+    partial class Transcripts
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

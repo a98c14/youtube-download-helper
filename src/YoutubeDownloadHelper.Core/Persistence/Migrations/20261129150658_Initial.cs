@@ -81,7 +81,6 @@ namespace YoutubeDownloadHelper.Core.Persistence.Migrations
                     include_members_only = table.Column<bool>(type: "INTEGER", nullable: false),
                     preset_id = table.Column<string>(type: "TEXT", nullable: false),
                     folder_override = table.Column<string>(type: "TEXT", nullable: true),
-                    transcript = table.Column<bool>(type: "INTEGER", nullable: false),
                     interval_minutes = table.Column<int>(type: "INTEGER", nullable: false),
                     enabled = table.Column<bool>(type: "INTEGER", nullable: false),
                     backfill = table.Column<string>(type: "TEXT", nullable: false),
@@ -132,17 +131,6 @@ namespace YoutubeDownloadHelper.Core.Persistence.Migrations
                     size_bytes = table.Column<long>(type: "INTEGER", nullable: true),
                     removed_at = table.Column<long>(type: "INTEGER", nullable: true),
                     watcher_id = table.Column<long>(type: "INTEGER", nullable: true),
-                    transcript = table.Column<bool>(type: "INTEGER", nullable: false),
-                    transcript_state = table.Column<string>(type: "TEXT", nullable: false),
-                    transcript_path = table.Column<string>(type: "TEXT", nullable: true),
-                    transcript_queued_at = table.Column<long>(type: "INTEGER", nullable: true),
-                    transcript_attempt = table.Column<int>(type: "INTEGER", nullable: false),
-                    transcript_wait = table.Column<string>(type: "TEXT", nullable: false),
-                    transcript_next_attempt_at = table.Column<long>(type: "INTEGER", nullable: true),
-                    transcript_error_category = table.Column<string>(type: "TEXT", nullable: true),
-                    transcript_error_code = table.Column<string>(type: "TEXT", nullable: true),
-                    transcript_error_args_json = table.Column<string>(type: "TEXT", nullable: true),
-                    transcript_error_message = table.Column<string>(type: "TEXT", nullable: true),
                     account_id = table.Column<string>(type: "TEXT", nullable: false),
                     created_at = table.Column<long>(type: "INTEGER", nullable: false),
                     updated_at = table.Column<long>(type: "INTEGER", nullable: false)
@@ -199,11 +187,6 @@ namespace YoutubeDownloadHelper.Core.Persistence.Migrations
                 name: "ix_items_state_position",
                 table: "items",
                 columns: new[] { "state", "position" });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_items_transcript_state",
-                table: "items",
-                column: "transcript_state");
 
             migrationBuilder.CreateIndex(
                 name: "ix_items_updated_at_id",

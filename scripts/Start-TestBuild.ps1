@@ -13,11 +13,12 @@
                    Never start bin\app\YoutubeDownloadHelper.exe directly: it would look for the engine next to itself
                    and use the installed app's data folder.
     - Data folder: %LOCALAPPDATA%\YoutubeDownloadHelperTestData (tools, login, settings, queue, logs). Not the
-                   installed app's YoutubeDownloadHelperData: until the first release the single Initial migration is
-                   regenerated in place, and an older state.db would be missing the new columns. The mutexes are per
-                   data folder, so the installed app can keep running.
-    - Schema:      when the migration files changed since the last run, the test state.db (queue, history, settings)
-                   is moved to <data folder>\schema-reset\<time> and recreated. Login, tools and app.json are kept.
+                   installed app's YoutubeDownloadHelperData: a branch's migrations may still change before they are
+                   merged, and an installed app can't open a database a newer build migrated. The mutexes are per data
+                   folder, so the installed app can keep running.
+    - Schema:      new migrations are applied by the engine. When a migration this test state.db already has was
+                   edited or removed since, the state.db (queue, history, settings) is moved to
+                   <data folder>\schema-reset\<time> and recreated. Login, tools and app.json are kept.
 
     Before building, a test build that is still running (anything started from artifacts/test-build) is stopped.
 
@@ -92,23 +93,27 @@ if ($Reset -and (Test-Path $DataRoot)) {
 }
 New-Item -ItemType Directory -Force $DataRoot | Out-Null
 
-# The single Initial migration is regenerated when the model changes, so a state.db made by an older build looks
-# migrated but lacks columns. Detect that from the migration files and start the database over.
+# A new migration is applied by the engine as usual. But a migration this test database already has that was since
+# edited or removed (a branch reworking its own new migration, or switching to a branch without it) leaves a state.db
+# that looks migrated and isn't: start the database over then.
 $migrations = Get-ChildItem (Join-Path $repo 'src/YoutubeDownloadHelper.Core/Persistence/Migrations') -Filter *.cs |
-    Sort-Object Name
-$schemaHash = ($migrations | Get-FileHash -Algorithm SHA256 | ForEach-Object Hash) -join ''
-$schemaHash = (Get-FileHash -InputStream ([IO.MemoryStream]::new([Text.Encoding]::ASCII.GetBytes($schemaHash)))).Hash
-$hashFile = Join-Path $DataRoot 'test-build-schema.txt'
+    Where-Object Name -NotLike '*ModelSnapshot.cs' | Sort-Object Name
+$current = @{}
+foreach ($file in $migrations) { $current[$file.Name] = (Get-FileHash $file.FullName -Algorithm SHA256).Hash }
+$hashFile = Join-Path $DataRoot 'test-build-migrations.txt'
 $stateDb = Join-Path $DataRoot 'state.db'
-$previousHash = if (Test-Path $hashFile) { (Get-Content $hashFile -Raw).Trim() } else { $null }
-if ((Test-Path $stateDb) -and $previousHash -ne $schemaHash) {
+$known = if (Test-Path $hashFile) { @(Get-Content $hashFile | Where-Object { $_ }) } else { @() }
+$changed = $known | Where-Object { $name, $hash = $_ -split ' ', 2; $current[$name] -ne $hash }
+$unknownState = (Test-Path $stateDb) -and -not (Test-Path $hashFile)
+if ((Test-Path $stateDb) -and ($changed -or $unknownState)) {
     $resetDir = Join-Path $DataRoot ("schema-reset\" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Force $resetDir | Out-Null
     Get-ChildItem $DataRoot -Filter 'state.db*' | Move-Item -Destination $resetDir
-    Write-Host "The database schema changed: the queue, history and settings start over (old state.db in $resetDir)" `
+    Write-Host "An applied migration changed: the queue, history and settings start over (old state.db in $resetDir)" `
         -ForegroundColor Yellow
 }
-Set-Content $hashFile $schemaHash -NoNewline
+$current.Keys | Sort-Object | ForEach-Object { "$_ $($current[$_])" } | Set-Content $hashFile
+Remove-Item (Join-Path $DataRoot 'test-build-schema.txt') -ErrorAction SilentlyContinue
 
 # The exes alone would start on the installed app's data folder and look for the engine next to the app. The shortcut
 # carries both arguments, so the test build can be opened again (or pinned) without this script.
