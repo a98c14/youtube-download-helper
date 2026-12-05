@@ -34,11 +34,10 @@ Work in progress on `feature/transcripts`, in three parts. The last part deletes
   `Captions_*` snapshots plus `A_download_never_has_caption_options` (the PR must say this).
 - `.md` labels stay fixed English (PLAN.md §5.8).
 
-## Part 2 (WIP, paused): job kind, persistence, API, FakeYtDlp
+## Part 2 (done): job kind, persistence, API, FakeYtDlp
 
-State: `dotnet build -c Release` succeeds (warnings as errors). Core 736 tests passed plus the new watcher test
-(17/17 in `WatcherPollerTests`); Engine 155 passed (OpenAPI snapshot updated); **Client: 1 new test fails** (below).
-ArchTests and the `tr-TR` runs were not done.
+State: `dotnet build -c Release` succeeds (warnings as errors). ArchTests 11, Core 737, Engine 155, Client 31, all
+passed; Core/Engine/Client also all passed under `--culture tr-TR`.
 
 ### Done
 
@@ -84,16 +83,19 @@ ArchTests and the `tr-TR` runs were not done.
   snapshots, `A_download_never_has_caption_options`), `Watchers/WatcherPollerTests` (flag stored/editable/applied);
   Engine `Endpoints/TranscriptEndpointTests.cs` (SSE states, codes, setting default) and
   `WatchersEndpointTests.The_transcript_flag_defaults_to_the_setting_and_can_be_changed`; Client
-  `EngineClientTests.Transcripts_can_be_asked_for_with_a_download_and_for_completed_items` (failing).
+  `EngineClientTests.Transcripts_can_be_asked_for_with_a_download_and_for_completed_items`. That test first timed
+  out: its two items downloaded at once to the same final path (same fake title), and FakeYtDlp's final move crashed
+  one of them (`WaitingToolFix`, `error.toolBroken.crashed`). Fixed with distinct `title=` params; the wait helper
+  now fails with the last seen item instead of a bare timeout.
+- **FakeYtDlp README:** URL params `captions`, `captionsfile`, `language`, `description`; a Captions section for the
+  subtitle options, `-i` and `--skip-download`; the same-path note above.
 
-### Still TODO in part 2
+### PR notes (for part 3's PR)
 
-1. Fix the failing Client test (times out after 30 s, TaskCanceled; not investigated). Check that the Client.Tests
-   output has the rebuilt FakeYtDlp and what states the items reach.
-2. Run ArchTests, the full Core/Engine/Client suites, and Core/Engine/Client under `--culture tr-TR`.
-3. FakeYtDlp `README.md`: document `captions`, `captionsfile`, `language`, `description`, `--skip-download` and the
-   subtitle options.
-4. PR notes: replaced "download with a transcript" snapshot; the `204` rule; no new seams.
+- The issue's "download with a transcript" command snapshot is replaced by the `Captions_*` snapshots plus
+  `A_download_never_has_caption_options` (captions never in the download's run; see the user decisions above).
+- The `204` rule: `POST /items/transcript` returns `204` when nothing was queued (all asked items already Fetching).
+- No new seams.
 
 ### Driving transcript states with `scripts/Start-DevApp.ps1` (part 3 screenshots)
 

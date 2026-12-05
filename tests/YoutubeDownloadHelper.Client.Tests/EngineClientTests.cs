@@ -81,8 +81,11 @@ public sealed class EngineClientTests
         var settings = await client.PatchSettingsAsync(new SettingsPatch(SaveTranscript: true), Ct);
         Assert.True(settings.SaveTranscript);
 
+        // Distinct titles: both download at once, and the same output path would make the fake's final move collide.
         var added = await client.AddItemsAsync(
-            new AddItemsRequest(Urls: ["https://fake.test/success?id=clienttr001&captions=auto", "https://fake.test/success?id=clienttr002&captions=none"]),
+            new AddItemsRequest(Urls: [
+                "https://fake.test/success?id=clienttr001&captions=auto&title=With%20captions",
+                "https://fake.test/success?id=clienttr002&captions=none&title=Without%20captions"]),
             Ct);
         var (withCaptions, without) = (added.Results[0].ItemId!.Value, added.Results[1].ItemId!.Value);
         var ready = await WaitForTranscriptAsync(client, withCaptions, TranscriptState.Ready);
@@ -262,7 +265,14 @@ public sealed class EngineClientTests
                 return item;
             }
 
-            await Task.Delay(50, timeout.Token);
+            try
+            {
+                await Task.Delay(50, timeout.Token);
+            }
+            catch (OperationCanceledException) when (!Ct.IsCancellationRequested)
+            {
+                Assert.Fail($"Item {id} did not reach transcript state {state}; last seen: {item}");
+            }
         }
     }
 
